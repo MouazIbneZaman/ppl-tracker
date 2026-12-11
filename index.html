@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang= "en">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <title>PPL Workout Tracker</title>
@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   </script>
   <style>
@@ -119,6 +119,15 @@
       align-items: end;
     }
 
+    @media (max-width: 600px) {
+      .inputs-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .last-session-box {
+        grid-column: 1 / -1;
+      }
+    }
+
     .last-session-box {
       background: rgba(59, 130, 246, 0.1);
       border: 1px solid rgba(59, 130, 246, 0.3);
@@ -155,6 +164,11 @@
 
     button.btn-primary:hover {
       background: var(--accent-hover);
+    }
+
+    button.btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .history-header {
@@ -329,10 +343,6 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.9rem;
-      min-width: 600px;
-    }
-
-    .exercise-accordion-body table {
       min-width: 480px;
     }
 
@@ -388,35 +398,29 @@
       padding: 32px 16px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
     }
 
-    @media (max-width: 640px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-      .inputs-row {
-        grid-template-columns: 1fr 1fr;
-      }
-      .last-session-box {
-        grid-column: 1 / -1;
-      }
+    .sync-status {
+      font-size: 0.78rem;
+      color: #34d399;
+      margin-left: 8px;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>PPL Workout Tracker</h1>
-      <div class="current-date-badge" id="current-date-display">Today</div>
+      <h1>PPL Workout Tracker <span id="syncStatus" class="sync-status">● Connecting...</span></h1>
+      <div class="current-date-badge" id="todayBadge"></div>
     </header>
 
     <div class="card">
-      <form id="workout-form">
+      <form id="workoutForm">
         <div class="form-grid">
           <div>
-            <label for="day-select">Workout Day</label>
-            <select id="day-select" required>
+            <label for="daySelect">Workout Day</label>
+            <select id="daySelect">
               <option value="Push">Push</option>
               <option value="Pull">Pull</option>
               <option value="Legs">Legs</option>
@@ -424,47 +428,31 @@
           </div>
 
           <div>
-            <label for="exercise-select">Exercise</label>
-            <select id="exercise-select" required>
-              <option value="Bench Press">Bench Press</option>
-              <option value="Incline Bench Press">Incline Bench Press</option>
-              <option value="Incline Dumbbell Press">Incline Dumbbell Press</option>
-              <option value="Overhead Extension">Overhead Extension</option>
-              <option value="Triceps Pushdown">Triceps Pushdown</option>
-            </select>
+            <label for="exerciseSelect">Exercise</label>
+            <select id="exerciseSelect"></select>
           </div>
 
-          <div class="full-width inputs-row">
+          <div class="inputs-row full-width">
             <div>
-              <label for="load-input" id="load-label">Weight (kg)</label>
-              <input
-                type="number"
-                id="load-input"
-                step="0.5"
-                min="0"
-                placeholder="e.g. 60"
-                required
-              />
+              <label for="weightInput" id="weightLabel">Weight (kg)</label>
+              <input type="number" id="weightInput" step="0.5" min="0" placeholder="e.g. 20" required />
             </div>
-
             <div>
-              <label for="reps-input">Reps</label>
-              <input type="number" id="reps-input" min="1" placeholder="e.g. 10" required />
+              <label for="repsInput">Reps</label>
+              <input type="number" id="repsInput" min="1" placeholder="e.g. 10" required />
             </div>
-
             <div>
-              <label for="set-input">Set #</label>
-              <input type="number" id="set-input" min="1" value="1" required />
+              <label for="setInput">Set #</label>
+              <input type="number" id="setInput" value="1" min="1" required />
             </div>
-
-            <div class="last-session-box" id="last-session">
+            <div class="last-session-box">
               <span class="title">Last Session</span>
-              <strong id="last-session-value">No previous log</strong>
+              <strong id="lastSessionText">No previous log</strong>
             </div>
           </div>
 
           <div class="full-width">
-            <button type="submit" class="btn-primary">Add Entry</button>
+            <button type="submit" class="btn-primary" id="addEntryBtn">Add Entry</button>
           </div>
         </div>
       </form>
@@ -474,514 +462,522 @@
       <h2>Workout History</h2>
       <div class="history-controls">
         <div class="view-toggle" role="group" aria-label="History view mode">
-          <button type="button" class="view-btn active" id="view-grouped-btn" data-view="grouped">Grouped</button>
-          <button type="button" class="view-btn" id="view-date-btn" data-view="date">By Date</button>
+          <button type="button" class="view-btn active" id="viewGroupedBtn">Grouped</button>
+          <button type="button" class="view-btn" id="viewDateBtn">By Date</button>
         </div>
-        <select id="filter-select" aria-label="Filter by workout day">
+
+        <select id="filterDaySelect" aria-label="Filter by workout day">
           <option value="All">All Days</option>
           <option value="Push">Push</option>
           <option value="Pull">Pull</option>
           <option value="Legs">Legs</option>
         </select>
-        <select id="exercise-filter-select" aria-label="Filter by exercise">
+
+        <select id="filterExerciseSelect" aria-label="Filter by exercise">
           <option value="All">All Exercises</option>
         </select>
       </div>
     </div>
 
-    <div id="history-container"></div>
+    <div id="historyContainer">
+      <div class="empty-state">Loading cloud workouts...</div>
+    </div>
   </div>
 
-  <script>
-    (function () {
-      const EXERCISES = {
-        Push: [
-          "Bench Press",
-          "Incline Bench Press",
-          "Incline Dumbbell Press",
-          "Overhead Extension",
-          "Triceps Pushdown"
-        ],
-        Pull: [
-          "Lat Pulldown",
-          "T-Bar Row",
-          "Seated Cable Row",
-          "Bicep Curls",
-          "Incline Curl",
-          "Preacher Curl"
-        ],
-        Legs: [
-          "Squat",
-          "Lunges",
-          "Overhead Press",
-          "Arnold Press",
-          "Lateral Raise"
-        ]
-      };
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-      const CABLE_EXERCISES = {
-        "Overhead Extension": true,
-        "Triceps Pushdown": true,
-        "Lat Pulldown": true,
-        "Seated Cable Row": true,
-        "Preacher Curl": true
-      };
+    const firebaseConfig = {
+      apiKey: "AIzaSyBhiGSZkQLaeMWUe4Bi6a5GixvorQg8hN8",
+      authDomain: "makes-setup-faster.firebaseapp.com",
+      projectId: "makes-setup-faster",
+      storageBucket: "makes-setup-faster.firebasestorage.app",
+      messagingSenderId: "451602471132",
+      appId: "1:451602471132:web:8d20473bed4a200dffbc19"
+    };
 
-      const STORAGE_KEY = "ppl_workout_logs_v2";
-      let memoryLogs = [];
-      let currentView = "grouped";
-      const collapsedDays = {};
-      const collapsedExercises = {};
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const workoutsCol = collection(db, "workouts");
 
-      const currentDateDisplay = document.getElementById("current-date-display");
-      const daySelect = document.getElementById("day-select");
-      const exerciseSelect = document.getElementById("exercise-select");
-      const loadLabel = document.getElementById("load-label");
-      const loadInput = document.getElementById("load-input");
-      const repsInput = document.getElementById("reps-input");
-      const setInput = document.getElementById("set-input");
-      const lastSessionValue = document.getElementById("last-session-value");
-      const workoutForm = document.getElementById("workout-form");
-      const filterSelect = document.getElementById("filter-select");
-      const exerciseFilterSelect = document.getElementById("exercise-filter-select");
-      const historyContainer = document.getElementById("history-container");
-      const viewGroupedBtn = document.getElementById("view-grouped-btn");
-      const viewDateBtn = document.getElementById("view-date-btn");
+    const EXERCISES = {
+      Push: [
+        "Bench Press",
+        "Incline Bench Press",
+        "Incline Dumbbell Press",
+        "Overhead Extension",
+        "Triceps Pushdown"
+      ],
+      Pull: [
+        "Lat Pulldown",
+        "T-Bar Row",
+        "Seated Cable Row",
+        "Bicep Curls",
+        "Incline Curl",
+        "Preacher Curl"
+      ],
+      Legs: [
+        "Squat",
+        "Lunges",
+        "Overhead Press",
+        "Arnold Press",
+        "Lateral Raise"
+      ]
+    };
 
-      function isCableExercise(exercise) {
-        return Boolean(CABLE_EXERCISES[exercise]);
+    const CABLE_EXERCISES = new Set([
+      "Overhead Extension",
+      "Triceps Pushdown",
+      "Lat Pulldown",
+      "Seated Cable Row",
+      "Preacher Curl"
+    ]);
+
+    let allLogs = [];
+    let currentView = "grouped";
+    const collapsedDays = {};
+    const collapsedExercises = {};
+
+    const syncStatus = document.getElementById("syncStatus");
+    const todayBadge = document.getElementById("todayBadge");
+    const workoutForm = document.getElementById("workoutForm");
+    const daySelect = document.getElementById("daySelect");
+    const exerciseSelect = document.getElementById("exerciseSelect");
+    const weightLabel = document.getElementById("weightLabel");
+    const weightInput = document.getElementById("weightInput");
+    const repsInput = document.getElementById("repsInput");
+    const setInput = document.getElementById("setInput");
+    const lastSessionText = document.getElementById("lastSessionText");
+    const addEntryBtn = document.getElementById("addEntryBtn");
+    const viewGroupedBtn = document.getElementById("viewGroupedBtn");
+    const viewDateBtn = document.getElementById("viewDateBtn");
+    const filterDaySelect = document.getElementById("filterDaySelect");
+    const filterExerciseSelect = document.getElementById("filterExerciseSelect");
+    const historyContainer = document.getElementById("historyContainer");
+
+    function isCableExercise(exercise) {
+      return CABLE_EXERCISES.has(exercise);
+    }
+
+    function formatLoad(value, exercise) {
+      return isCableExercise(exercise) ? `${value} plates` : `${value} kg`;
+    }
+
+    function getTodayInfo() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      const dateStr = `${year}-${month}-${day}`;
+      const weekday = now.toLocaleDateString(undefined, { weekday: "long" });
+      return { dateStr, weekday };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function syncLoadInputMode() {
+      const ex = exerciseSelect.value;
+      if (isCableExercise(ex)) {
+        weightLabel.textContent = "Plates";
+        weightInput.placeholder = "e.g. 6";
+      } else {
+        weightLabel.textContent = "Weight (kg)";
+        weightInput.placeholder = "e.g. 20";
       }
+    }
 
-      function formatLoad(value, exercise) {
-        return isCableExercise(exercise) ? value + " plates" : value + " kg";
-      }
+    function populateExercises() {
+      const day = daySelect.value || "Push";
+      const list = EXERCISES[day] || [];
+      exerciseSelect.innerHTML = list
+        .map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`)
+        .join("");
+      syncLoadInputMode();
+      updateLastSession();
+    }
 
-      function getTodayInfo() {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
-        const dateStr = year + "-" + month + "-" + day;
-        const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-        const weekday = weekdays[now.getDay()];
-        return { dateStr: dateStr, weekday: weekday };
-      }
+    function populateExerciseFilter(resetToAll) {
+      const selectedDay = filterDaySelect.value;
+      const options = [];
 
-      function getLogs() {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            memoryLogs = JSON.parse(raw) || [];
+      if (selectedDay === "All") {
+        ["Push", "Pull", "Legs"].forEach((d) => {
+          (EXERCISES[d] || []).forEach((ex) => {
+            if (!options.includes(ex)) options.push(ex);
+          });
+        });
+        allLogs.forEach((item) => {
+          if (item.exercise && !options.includes(item.exercise)) {
+            options.push(item.exercise);
           }
-        } catch (e) {
-          // Fallback to in-memory storage in restricted sandboxed previews
-        }
-        return memoryLogs;
-      }
-
-      function saveLogs(logs) {
-        memoryLogs = logs;
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-        } catch (e) {
-          // Fallback to in-memory storage in restricted sandboxed previews
-        }
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function syncLoadInputMode() {
-        const ex = exerciseSelect.value;
-        if (isCableExercise(ex)) {
-          loadLabel.textContent = "Plates";
-          loadInput.step = "0.5";
-          loadInput.placeholder = "e.g. 6";
-        } else {
-          loadLabel.textContent = "Weight (kg)";
-          loadInput.step = "0.5";
-          loadInput.placeholder = "e.g. 60";
-        }
-      }
-
-      function populateExercises() {
-        const day = daySelect.value || "Push";
-        const list = EXERCISES[day] || [];
-        exerciseSelect.innerHTML = list
-          .map(function (ex) {
-            return '<option value="' + escapeHtml(ex) + '">' + escapeHtml(ex) + "</option>";
-          })
-          .join("");
-        syncLoadInputMode();
-        updateLastSession();
-      }
-
-      function populateExerciseFilter() {
-        const selectedDay = filterSelect.value;
-        const logs = getLogs();
-        const options = [];
-
-        function addExerciseOption(exName) {
-          if (exName && options.indexOf(exName) === -1) {
-            options.push(exName);
+        });
+      } else {
+        (EXERCISES[selectedDay] || []).forEach((ex) => {
+          if (!options.includes(ex)) options.push(ex);
+        });
+        allLogs.forEach((item) => {
+          if (item.day === selectedDay && item.exercise && !options.includes(item.exercise)) {
+            options.push(item.exercise);
           }
-        }
+        });
+      }
 
-        if (selectedDay === "All") {
-          ["Push", "Pull", "Legs"].forEach(function (dayKey) {
-            (EXERCISES[dayKey] || []).forEach(addExerciseOption);
-          });
-          logs.forEach(function (entry) {
-            addExerciseOption(entry.exercise);
-          });
-        } else {
-          (EXERCISES[selectedDay] || []).forEach(addExerciseOption);
-          logs.forEach(function (entry) {
-            if (entry.day === selectedDay) {
-              addExerciseOption(entry.exercise);
-            }
-          });
-        }
+      const prevValue = resetToAll ? "All" : filterExerciseSelect.value;
+      filterExerciseSelect.innerHTML =
+        `<option value="All">All Exercises</option>` +
+        options.map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`).join("");
 
-        exerciseFilterSelect.innerHTML =
-          '<option value="All">All Exercises</option>' +
-          options
-            .map(function (ex) {
-              return '<option value="' + escapeHtml(ex) + '">' + escapeHtml(ex) + "</option>";
+      filterExerciseSelect.value = !resetToAll && options.includes(prevValue) ? prevValue : "All";
+    }
+
+    function updateLastSession() {
+      const selectedExercise = exerciseSelect.value;
+      const { dateStr: today } = getTodayInfo();
+
+      const prevSessionLogs = allLogs.filter(
+        (item) => item.exercise === selectedExercise && item.date !== today
+      );
+      const matchingLogs = prevSessionLogs.length > 0
+        ? prevSessionLogs
+        : allLogs.filter((item) => item.exercise === selectedExercise);
+
+      if (matchingLogs.length === 0) {
+        lastSessionText.textContent = "No previous log";
+      } else {
+        const latest = matchingLogs[0];
+        lastSessionText.textContent = `${formatLoad(latest.weight, selectedExercise)} × ${latest.reps} reps`;
+      }
+    }
+
+    function renderHierarchicalView(sorted) {
+      const dayOrder = ["Push", "Pull", "Legs"];
+      const dayMap = {};
+
+      sorted.forEach((entry) => {
+        const dayName = entry.day || "Other";
+        if (!dayMap[dayName]) {
+          dayMap[dayName] = { exercises: {}, exerciseOrder: [], totalSets: 0 };
+        }
+        const dayBucket = dayMap[dayName];
+        dayBucket.totalSets += 1;
+
+        const exName = entry.exercise || "Unknown Exercise";
+        if (!dayBucket.exercises[exName]) {
+          dayBucket.exercises[exName] = [];
+          dayBucket.exerciseOrder.push(exName);
+        }
+        dayBucket.exercises[exName].push(entry);
+      });
+
+      const presentDays = dayOrder.filter((d) => Boolean(dayMap[d]));
+      Object.keys(dayMap).forEach((d) => {
+        if (!presentDays.includes(d)) presentDays.push(d);
+      });
+
+      historyContainer.innerHTML = presentDays
+        .map((dayName) => {
+          const dayBucket = dayMap[dayName];
+          const isDayCollapsed = Boolean(collapsedDays[dayName]);
+          const exCount = dayBucket.exerciseOrder.length;
+          const setCount = dayBucket.totalSets;
+
+          const canonical = EXERCISES[dayName] || [];
+          const orderedExercises = canonical
+            .filter((ex) => Boolean(dayBucket.exercises[ex]))
+            .concat(dayBucket.exerciseOrder.filter((ex) => !canonical.includes(ex)));
+
+          const exerciseCardsHtml = orderedExercises
+            .map((exName) => {
+              const entries = dayBucket.exercises[exName];
+              const exKey = `${dayName}::${exName}`;
+              const isExCollapsed = Boolean(collapsedExercises[exKey]);
+              const latestEntry = entries[0];
+              const latestSummary = `${formatLoad(latestEntry.weight, exName)} × ${latestEntry.reps}`;
+
+              const setRows = entries
+                .map(
+                  (entry) => `
+                  <tr>
+                    <td>${escapeHtml(entry.date || "")}${entry.weekday ? ` (${escapeHtml(entry.weekday)})` : ""}</td>
+                    <td>Set ${escapeHtml(entry.set)}</td>
+                    <td>${escapeHtml(formatLoad(entry.weight, entry.exercise))}</td>
+                    <td>${escapeHtml(entry.reps)}</td>
+                    <td>
+                      <button type="button" class="btn-delete" data-delete-id="${escapeHtml(entry.id)}">Delete</button>
+                    </td>
+                  </tr>
+                `
+                )
+                .join("");
+
+              return `
+                <div class="exercise-accordion${isExCollapsed ? " collapsed" : ""}">
+                  <div class="exercise-accordion-header" data-toggle-ex="${escapeHtml(exKey)}">
+                    <div class="exercise-accordion-left">
+                      <span class="chevron">&#9662;</span>
+                      <span>${escapeHtml(exName)}</span>
+                    </div>
+                    <div class="exercise-accordion-meta">
+                      ${entries.length} ${entries.length === 1 ? "set" : "sets"} &bull; Last: ${escapeHtml(latestSummary)}
+                    </div>
+                  </div>
+                  <div class="exercise-accordion-body">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Set</th>
+                          <th>Weight / Plates</th>
+                          <th>Reps</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>${setRows}</tbody>
+                    </table>
+                  </div>
+                </div>
+              `;
             })
             .join("");
-        exerciseFilterSelect.value = "All";
-      }
 
-      function updateLastSession() {
-        const selectedExercise = exerciseSelect.value;
-        const logs = getLogs();
-        const today = getTodayInfo().dateStr;
+          return `
+            <div class="day-hierarchy-card${isDayCollapsed ? " collapsed" : ""}">
+              <div class="day-hierarchy-header" data-toggle-day="${escapeHtml(dayName)}">
+                <div class="day-hierarchy-title">
+                  <span class="chevron">&#9662;</span>
+                  <span class="badge badge-${escapeHtml(dayName)}">${escapeHtml(dayName)} Day</span>
+                </div>
+                <div class="day-hierarchy-meta">
+                  ${exCount} ${exCount === 1 ? "exercise" : "exercises"} &bull; ${setCount} ${setCount === 1 ? "set" : "sets"}
+                </div>
+              </div>
+              <div class="day-hierarchy-body">${exerciseCardsHtml}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
 
-        const prevSessionLogs = logs.filter(function (item) {
-          return item.exercise === selectedExercise && item.date !== today;
-        });
-        const matchingLogs = prevSessionLogs.length > 0
-          ? prevSessionLogs
-          : logs.filter(function (item) {
-              return item.exercise === selectedExercise;
-            });
-
-        if (matchingLogs.length === 0) {
-          lastSessionValue.textContent = "No previous log";
-        } else {
-          const latest = matchingLogs[0];
-          lastSessionValue.textContent = formatLoad(latest.load, selectedExercise) + " × " + latest.reps + " reps";
-        }
-      }
-
-      function renderHierarchicalView(sorted) {
-        const dayOrder = ["Push", "Pull", "Legs"];
-        const dayMap = {};
-
-        sorted.forEach(function (entry) {
-          const dayName = entry.day || "Other";
-          if (!dayMap[dayName]) {
-            dayMap[dayName] = {
-              exercises: {},
-              exerciseOrder: [],
-              totalSets: 0
-            };
-          }
-          const dayBucket = dayMap[dayName];
-          dayBucket.totalSets += 1;
-
-          const exName = entry.exercise || "Unknown Exercise";
-          if (!dayBucket.exercises[exName]) {
-            dayBucket.exercises[exName] = [];
-            dayBucket.exerciseOrder.push(exName);
-          }
-          dayBucket.exercises[exName].push(entry);
-        });
-
-        const presentDays = dayOrder.filter(function (d) {
-          return Boolean(dayMap[d]);
-        });
-        Object.keys(dayMap).forEach(function (d) {
-          if (presentDays.indexOf(d) === -1) presentDays.push(d);
-        });
-
-        historyContainer.innerHTML = presentDays
-          .map(function (dayName) {
-            const dayBucket = dayMap[dayName];
-            const isDayCollapsed = Boolean(collapsedDays[dayName]);
-            const exCount = dayBucket.exerciseOrder.length;
-            const setCount = dayBucket.totalSets;
-
-            const canonical = EXERCISES[dayName] || [];
-            const orderedExercises = canonical
-              .filter(function (ex) {
-                return Boolean(dayBucket.exercises[ex]);
-              })
-              .concat(
-                dayBucket.exerciseOrder.filter(function (ex) {
-                  return canonical.indexOf(ex) === -1;
-                })
-              );
-
-            const exerciseCardsHtml = orderedExercises
-              .map(function (exName) {
-                const entries = dayBucket.exercises[exName];
-                const exKey = dayName + "::" + exName;
-                const isExCollapsed = Boolean(collapsedExercises[exKey]);
-                const latestEntry = entries[0];
-                const latestSummary = formatLoad(latestEntry.load, exName) + " × " + latestEntry.reps;
-
-                const setRows = entries
-                  .map(function (entry) {
-                    return (
-                      "<tr>" +
-                      "<td>" + escapeHtml(entry.date) + " (" + escapeHtml(entry.weekday) + ")</td>" +
-                      "<td>Set " + escapeHtml(entry.set) + "</td>" +
-                      "<td>" + escapeHtml(formatLoad(entry.load, entry.exercise)) + "</td>" +
-                      "<td>" + escapeHtml(entry.reps) + "</td>" +
-                      '<td><button type="button" class="btn-delete" data-delete-id="' + escapeHtml(entry.id) + '">Delete</button></td>' +
-                      "</tr>"
-                    );
-                  })
-                  .join("");
-
-                return (
-                  '<div class="exercise-accordion' + (isExCollapsed ? " collapsed" : "") + '">' +
-                    '<div class="exercise-accordion-header" data-toggle-ex="' + escapeHtml(exKey) + '">' +
-                      '<div class="exercise-accordion-left">' +
-                        '<span class="chevron">&#9662;</span>' +
-                        "<span>" + escapeHtml(exName) + "</span>" +
-                      "</div>" +
-                      '<div class="exercise-accordion-meta">' +
-                        entries.length + (entries.length === 1 ? " set" : " sets") + " &bull; Last: " + escapeHtml(latestSummary) +
-                      "</div>" +
-                    "</div>" +
-                    '<div class="exercise-accordion-body">' +
-                      "<table>" +
-                        "<thead>" +
-                          "<tr>" +
-                            "<th>Date</th>" +
-                            "<th>Set</th>" +
-                            "<th>Weight / Plates</th>" +
-                            "<th>Reps</th>" +
-                            "<th>Action</th>" +
-                          "</tr>" +
-                        "</thead>" +
-                        "<tbody>" + setRows + "</tbody>" +
-                      "</table>" +
-                    "</div>" +
-                  "</div>"
-                );
-              })
-              .join("");
-
-            return (
-              '<div class="day-hierarchy-card' + (isDayCollapsed ? " collapsed" : "") + '">' +
-                '<div class="day-hierarchy-header" data-toggle-day="' + escapeHtml(dayName) + '">' +
-                  '<div class="day-hierarchy-title">' +
-                    '<span class="chevron">&#9662;</span>' +
-                    '<span class="badge badge-' + escapeHtml(dayName) + '">' + escapeHtml(dayName) + " Day</span>" +
-                  "</div>" +
-                  '<div class="day-hierarchy-meta">' +
-                    exCount + (exCount === 1 ? " exercise" : " exercises") + " &bull; " + setCount + (setCount === 1 ? " set" : " sets") +
-                  "</div>" +
-                "</div>" +
-                '<div class="day-hierarchy-body">' + exerciseCardsHtml + "</div>" +
-              "</div>"
-            );
-          })
-          .join("");
-      }
-
-      function renderDateView(sorted) {
-        const groups = {};
-        sorted.forEach(function (entry) {
-          const key = entry.date + " (" + entry.weekday + ")";
-          if (!groups[key]) groups[key] = [];
-          groups[key].push(entry);
-        });
-
-        historyContainer.innerHTML = Object.keys(groups)
-          .map(function (groupTitle) {
-            const entries = groups[groupTitle];
-            const rows = entries
-              .map(function (entry) {
-                return (
-                  "<tr>" +
-                  "<td>" + escapeHtml(entry.date) + "</td>" +
-                  "<td>" + escapeHtml(entry.weekday) + "</td>" +
-                  '<td><span class="badge badge-' + escapeHtml(entry.day) + '">' + escapeHtml(entry.day) + "</span></td>" +
-                  "<td>" + escapeHtml(entry.exercise) + "</td>" +
-                  "<td>" + escapeHtml(entry.set) + "</td>" +
-                  "<td>" + escapeHtml(formatLoad(entry.load, entry.exercise)) + "</td>" +
-                  "<td>" + escapeHtml(entry.reps) + "</td>" +
-                  '<td><button type="button" class="btn-delete" data-delete-id="' + escapeHtml(entry.id) + '">Delete</button></td>' +
-                  "</tr>"
-                );
-              })
-              .join("");
-
-            return (
-              '<div class="date-group">' +
-              '<div class="date-label">' + escapeHtml(groupTitle) + "</div>" +
-              '<div class="table-wrap">' +
-              "<table>" +
-              "<thead>" +
-              "<tr>" +
-              "<th>Date</th>" +
-              "<th>Weekday</th>" +
-              "<th>Day</th>" +
-              "<th>Exercise</th>" +
-              "<th>Set</th>" +
-              "<th>Weight / Plates</th>" +
-              "<th>Reps</th>" +
-              "<th>Action</th>" +
-              "</tr>" +
-              "</thead>" +
-              "<tbody>" + rows + "</tbody>" +
-              "</table>" +
-              "</div>" +
-              "</div>"
-            );
-          })
-          .join("");
-      }
-
-      function renderHistory() {
-        const logs = getLogs();
-        const filter = filterSelect.value;
-        const exerciseFilter = exerciseFilterSelect ? exerciseFilterSelect.value : "All";
-
-        const filtered = logs.filter(function (item) {
-          const dayMatches = filter === "All" || item.day === filter;
-          const exerciseMatches = exerciseFilter === "All" || item.exercise === exerciseFilter;
-          return dayMatches && exerciseMatches;
-        });
-
-        if (filtered.length === 0) {
-          historyContainer.innerHTML = '<div class="empty-state">No workout entries found.</div>';
-          return;
-        }
-
-        const sorted = filtered.slice().sort(function (a, b) {
-          if (b.date !== a.date) return b.date.localeCompare(a.date);
-          return b.id - a.id;
-        });
-
-        if (currentView === "grouped") {
-          renderHierarchicalView(sorted);
-        } else {
-          renderDateView(sorted);
-        }
-      }
-
-      historyContainer.addEventListener("click", function (e) {
-        const deleteBtn = e.target.closest("[data-delete-id]");
-        if (deleteBtn) {
-          const id = Number(deleteBtn.getAttribute("data-delete-id"));
-          const logs = getLogs().filter(function (item) {
-            return item.id !== id;
-          });
-          saveLogs(logs);
-          updateLastSession();
-          renderHistory();
-          return;
-        }
-
-        const exHeader = e.target.closest("[data-toggle-ex]");
-        if (exHeader) {
-          const exKey = exHeader.getAttribute("data-toggle-ex");
-          collapsedExercises[exKey] = !collapsedExercises[exKey];
-          renderHistory();
-          return;
-        }
-
-        const dayHeader = e.target.closest("[data-toggle-day]");
-        if (dayHeader) {
-          const dayName = dayHeader.getAttribute("data-toggle-day");
-          collapsedDays[dayName] = !collapsedDays[dayName];
-          renderHistory();
-        }
+    function renderDateView(sorted) {
+      const groups = {};
+      sorted.forEach((entry) => {
+        const key = `${entry.date || "Unknown Date"}${entry.weekday ? ` (${entry.weekday})` : ""}`;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(entry);
       });
 
-      viewGroupedBtn.addEventListener("click", function () {
-        currentView = "grouped";
-        viewGroupedBtn.classList.add("active");
-        viewDateBtn.classList.remove("active");
-        renderHistory();
+      historyContainer.innerHTML = Object.entries(groups)
+        .map(([groupTitle, entries]) => {
+          const rows = entries
+            .map(
+              (entry) => `
+              <tr>
+                <td>${escapeHtml(entry.date || "")}</td>
+                <td>${escapeHtml(entry.weekday || "")}</td>
+                <td><span class="badge badge-${escapeHtml(entry.day)}">${escapeHtml(entry.day)}</span></td>
+                <td>${escapeHtml(entry.exercise)}</td>
+                <td>${escapeHtml(entry.set)}</td>
+                <td>${escapeHtml(formatLoad(entry.weight, entry.exercise))}</td>
+                <td>${escapeHtml(entry.reps)}</td>
+                <td>
+                  <button type="button" class="btn-delete" data-delete-id="${escapeHtml(entry.id)}">Delete</button>
+                </td>
+              </tr>
+            `
+            )
+            .join("");
+
+          return `
+            <div class="date-group">
+              <div class="date-label">${escapeHtml(groupTitle)}</div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Weekday</th>
+                      <th>Day</th>
+                      <th>Exercise</th>
+                      <th>Set</th>
+                      <th>Weight / Plates</th>
+                      <th>Reps</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderHistory() {
+      const dayFilter = filterDaySelect.value;
+      const exFilter = filterExerciseSelect.value;
+
+      const filtered = allLogs.filter((item) => {
+        const matchesDay = dayFilter === "All" || item.day === dayFilter;
+        const matchesEx = exFilter === "All" || item.exercise === exFilter;
+        return matchesDay && matchesEx;
       });
 
-      viewDateBtn.addEventListener("click", function () {
-        currentView = "date";
-        viewDateBtn.classList.add("active");
-        viewGroupedBtn.classList.remove("active");
-        renderHistory();
+      if (filtered.length === 0) {
+        historyContainer.innerHTML = `<div class="empty-state">No workout entries found.</div>`;
+        return;
+      }
+
+      const sorted = [...filtered].sort((a, b) => {
+        const dateA = a.date || "";
+        const dateB = b.date || "";
+        if (dateB !== dateA) return dateB.localeCompare(dateA);
+        const tsA = a.timestamp?.toMillis ? a.timestamp.toMillis() : Number(a.timestamp || 0);
+        const tsB = b.timestamp?.toMillis ? b.timestamp.toMillis() : Number(b.timestamp || 0);
+        return tsB - tsA;
       });
 
-      workoutForm.addEventListener("submit", function (e) {
-        e.preventDefault();
+      if (currentView === "grouped") {
+        renderHierarchicalView(sorted);
+      } else {
+        renderDateView(sorted);
+      }
+    }
 
-        const todayInfo = getTodayInfo();
-        const newEntry = {
-          id: Date.now(),
-          date: todayInfo.dateStr,
-          weekday: todayInfo.weekday,
+    workoutForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      addEntryBtn.disabled = true;
+
+      try {
+        const { dateStr, weekday } = getTodayInfo();
+        const setNum = parseInt(setInput.value, 10) || 1;
+        await addDoc(workoutsCol, {
           day: daySelect.value,
           exercise: exerciseSelect.value,
-          load: parseFloat(loadInput.value),
+          weight: parseFloat(weightInput.value),
           reps: parseInt(repsInput.value, 10),
-          set: parseInt(setInput.value, 10)
-        };
+          set: setNum,
+          date: dateStr,
+          weekday,
+          timestamp: serverTimestamp()
+        });
 
-        const logs = getLogs();
-        logs.unshift(newEntry);
-        saveLogs(logs);
-
-        setInput.value = newEntry.set + 1;
+        setInput.value = setNum + 1;
         repsInput.value = "";
+      } catch (err) {
+        console.error("Error saving workout:", err);
+        syncStatus.textContent = "● Save error";
+        syncStatus.style.color = "#ef4444";
+      } finally {
+        addEntryBtn.disabled = false;
+      }
+    });
 
-        updateLastSession();
-        renderHistory();
-      });
-
-      daySelect.addEventListener("change", function () {
-        setInput.value = 1;
-        populateExercises();
-      });
-
-      exerciseSelect.addEventListener("change", function () {
-        setInput.value = 1;
-        syncLoadInputMode();
-        updateLastSession();
-      });
-
-      filterSelect.addEventListener("change", function () {
-        populateExerciseFilter();
-        renderHistory();
-      });
-
-      exerciseFilterSelect.addEventListener("change", renderHistory);
-
-      function init() {
-        const todayInfo = getTodayInfo();
-        currentDateDisplay.textContent = todayInfo.weekday + ", " + todayInfo.dateStr;
-        populateExercises();
-        populateExerciseFilter();
-        renderHistory();
+    historyContainer.addEventListener("click", async (e) => {
+      const deleteBtn = e.target.closest("[data-delete-id]");
+      if (deleteBtn) {
+        const docId = deleteBtn.getAttribute("data-delete-id");
+        deleteBtn.disabled = true;
+        try {
+          await deleteDoc(doc(db, "workouts", docId));
+        } catch (err) {
+          console.error("Error deleting workout:", err);
+          deleteBtn.disabled = false;
+        }
+        return;
       }
 
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
-      } else {
-        init();
+      const exHeader = e.target.closest("[data-toggle-ex]");
+      if (exHeader) {
+        const exKey = exHeader.getAttribute("data-toggle-ex");
+        collapsedExercises[exKey] = !collapsedExercises[exKey];
+        renderHistory();
+        return;
       }
-    })();
+
+      const dayHeader = e.target.closest("[data-toggle-day]");
+      if (dayHeader) {
+        const dayName = dayHeader.getAttribute("data-toggle-day");
+        collapsedDays[dayName] = !collapsedDays[dayName];
+        renderHistory();
+      }
+    });
+
+    viewGroupedBtn.addEventListener("click", () => {
+      currentView = "grouped";
+      viewGroupedBtn.classList.add("active");
+      viewDateBtn.classList.remove("active");
+      renderHistory();
+    });
+
+    viewDateBtn.addEventListener("click", () => {
+      currentView = "date";
+      viewDateBtn.classList.add("active");
+      viewGroupedBtn.classList.remove("active");
+      renderHistory();
+    });
+
+    daySelect.addEventListener("change", () => {
+      setInput.value = 1;
+      populateExercises();
+    });
+
+    exerciseSelect.addEventListener("change", () => {
+      setInput.value = 1;
+      syncLoadInputMode();
+      updateLastSession();
+    });
+
+    filterDaySelect.addEventListener("change", () => {
+      populateExerciseFilter(true);
+      renderHistory();
+    });
+
+    filterExerciseSelect.addEventListener("change", renderHistory);
+
+    const { dateStr, weekday } = getTodayInfo();
+    todayBadge.textContent = `${weekday}, ${dateStr}`;
+    populateExercises();
+    populateExerciseFilter(true);
+
+    const q = query(workoutsCol, orderBy("timestamp", "desc"));
+    onSnapshot(
+      q,
+      (snapshot) => {
+        allLogs = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data()
+        }));
+        syncStatus.textContent = "● Cloud synced";
+        syncStatus.style.color = "#34d399";
+        populateExerciseFilter(false);
+        updateLastSession();
+        renderHistory();
+      },
+      (err) => {
+        console.error("Firestore snapshot error:", err);
+        syncStatus.textContent = "● Offline / Rules check";
+        syncStatus.style.color = "#f59e0b";
+        historyContainer.innerHTML = `<div class="empty-state">Unable to load cloud workouts. Check your connection and Firestore security rules.</div>`;
+      }
+    );
   </script>
 </body>
 </html>
