@@ -8,9 +8,20 @@
   <meta name="theme-color" content="#0f1115">
   <link rel="manifest" href="manifest.json">
   <script>
-    // Register service worker only over HTTP/HTTPS origins and ignore errors in restricted/preview frames
-    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    // Automatically unregister any active service workers and delete cached buckets on load
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (registrations) {
+        registrations.forEach(function (registration) {
+          registration.unregister().catch(function () {});
+        });
+      }).catch(function () {});
+    }
+    if ('caches' in window) {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (key) {
+          caches.delete(key).catch(function () {});
+        });
+      }).catch(function () {});
     }
   </script>
   <style>
@@ -118,15 +129,6 @@
       grid-template-columns: 1fr 1fr 1fr auto;
       gap: 10px;
       align-items: end;
-    }
-
-    @media (max-width: 600px) {
-      .inputs-row {
-        grid-template-columns: 1fr 1fr;
-      }
-      .last-session-box {
-        grid-column: 1 / -1;
-      }
     }
 
     .last-session-box {
@@ -408,6 +410,62 @@
       margin-left: 8px;
     }
 
+    .auth-gate {
+      max-width: 440px;
+      margin: 48px auto;
+      text-align: center;
+    }
+
+    .auth-gate h2 {
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .auth-gate p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-badge {
+      font-size: 0.84rem;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .btn-signout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-signout:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .auth-error {
+      margin-top: 12px;
+      color: #fca5a5;
+      font-size: 0.85rem;
+    }
+
     @media (max-width: 640px) {
       .form-grid {
         grid-template-columns: 1fr;
@@ -425,105 +483,109 @@
   <div class="container">
     <header>
       <h1>PPL Workout Tracker <span id="syncStatus" class="sync-status">● Connecting...</span></h1>
-      <div class="current-date-badge" id="todayBadge"></div>
+      <div class="header-right">
+        <div class="current-date-badge" id="todayBadge"></div>
+        <div class="user-badge" id="userBadge" style="display: none;"></div>
+        <button type="button" class="btn-signout" id="signOutBtn" style="display: none;">Sign Out</button>
+      </div>
     </header>
 
-    <div class="card">
-      <form id="workoutForm">
-        <div class="form-grid">
-          <div>
-            <label for="daySelect">Workout Day</label>
-            <select id="daySelect">
-              <option value="Push">Push</option>
-              <option value="Pull">Pull</option>
-              <option value="Legs">Legs</option>
-            </select>
-          </div>
+    <div class="card auth-gate" id="authGate">
+      <h2>Sign in to Your Workout Log</h2>
+      <p>Sign in with your Google account to sync your personal Push / Pull / Legs sessions securely in the cloud.</p>
+      <button type="button" class="btn-primary" id="googleSignInBtn">Sign in with Google</button>
+      <div class="auth-error" id="authError"></div>
+    </div>
 
-          <div>
-            <label for="exerciseSelect">Exercise</label>
-            <select id="exerciseSelect">
-              <option value="Bench Press">Bench Press</option>
-              <option value="Incline Bench Press">Incline Bench Press</option>
-              <option value="Incline Dumbbell Press">Incline Dumbbell Press</option>
-              <option value="Overhead Extension">Overhead Extension</option>
-              <option value="Triceps Pushdown">Triceps Pushdown</option>
-            </select>
-          </div>
-
-          <div class="inputs-row full-width">
-            <div id="weightFieldContainer">
-              <label for="weightInput" id="weightLabel">Weight (kg)</label>
-              <input type="number" id="weightInput" step="0.5" min="0" placeholder="e.g. 20" required />
-            </div>
-
+    <div id="trackerApp" style="display: none;">
+      <div class="card">
+        <form id="workoutForm">
+          <div class="form-grid">
             <div>
-              <label for="repsInput">Reps</label>
-              <select id="repsInput" required>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10" selected>10</option>
-                <option value="11">11</option>
-                <option value="12">12</option>
-                <option value="13">13</option>
-                <option value="14">14</option>
-                <option value="15">15</option>
+              <label for="daySelect">Workout Day</label>
+              <select id="daySelect">
+                <option value="Push">Push</option>
+                <option value="Pull">Pull</option>
+                <option value="Legs">Legs</option>
               </select>
             </div>
 
             <div>
-              <label for="setInput">Set #</label>
-              <input type="number" id="setInput" value="1" min="1" required />
+              <label for="exerciseSelect">Exercise</label>
+              <select id="exerciseSelect">
+                <option value="Bench Press">Bench Press</option>
+                <option value="Incline Bench Press">Incline Bench Press</option>
+                <option value="Incline Dumbbell Press">Incline Dumbbell Press</option>
+                <option value="Overhead Extension">Overhead Extension</option>
+                <option value="Triceps Pushdown">Triceps Pushdown</option>
+              </select>
             </div>
 
-            <div class="last-session-box">
-              <span class="title">Last Session</span>
-              <strong id="lastSessionText">No previous log</strong>
+            <div class="inputs-row full-width">
+              <div id="weightFieldContainer">
+                <label for="weightSelect" id="weightLabel">Weight (kg)</label>
+                <select id="weightSelect" required></select>
+              </div>
+
+              <div>
+                <label for="repsSelect">Reps</label>
+                <select id="repsSelect" required></select>
+              </div>
+
+              <div>
+                <label for="setInput">Set #</label>
+                <input type="number" id="setInput" value="1" min="1" required />
+              </div>
+
+              <div class="last-session-box">
+                <span class="title">Last Session</span>
+                <strong id="lastSessionText">No previous log</strong>
+              </div>
+            </div>
+
+            <div class="full-width">
+              <button type="submit" class="btn-primary" id="addEntryBtn">Add Entry</button>
             </div>
           </div>
-
-          <div class="full-width">
-            <button type="submit" class="btn-primary" id="addEntryBtn">Add Entry</button>
-          </div>
-        </div>
-      </form>
-    </div>
-
-    <div class="history-header">
-      <h2>Workout History</h2>
-      <div class="history-controls">
-        <div class="view-toggle" role="group" aria-label="History view mode">
-          <button type="button" class="view-btn active" id="viewGroupedBtn">Grouped</button>
-          <button type="button" class="view-btn" id="viewDateBtn">By Date</button>
-        </div>
-
-        <select id="filterDaySelect" aria-label="Filter by workout day">
-          <option value="All">All Days</option>
-          <option value="Push">Push</option>
-          <option value="Pull">Pull</option>
-          <option value="Legs">Legs</option>
-        </select>
-
-        <select id="filterExerciseSelect" aria-label="Filter by exercise">
-          <option value="All">All Exercises</option>
-        </select>
+        </form>
       </div>
-    </div>
 
-    <div id="historyContainer">
-      <div class="empty-state">Loading cloud workouts...</div>
+      <div class="history-header">
+        <h2>Workout History</h2>
+        <div class="history-controls">
+          <div class="view-toggle" role="group" aria-label="History view mode">
+            <button type="button" class="view-btn active" id="viewGroupedBtn">Grouped</button>
+            <button type="button" class="view-btn" id="viewDateBtn">By Date</button>
+          </div>
+
+          <select id="filterDaySelect" aria-label="Filter by workout day">
+            <option value="All">All Days</option>
+            <option value="Push">Push</option>
+            <option value="Pull">Pull</option>
+            <option value="Legs">Legs</option>
+          </select>
+
+          <select id="filterExerciseSelect" aria-label="Filter by exercise">
+            <option value="All">All Exercises</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="historyContainer">
+        <div class="empty-state">Loading cloud workouts...</div>
+      </div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import {
       getFirestore,
       collection,
@@ -532,7 +594,7 @@
       doc,
       onSnapshot,
       query,
-      orderBy,
+      where,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
@@ -570,35 +632,64 @@
       ]
     };
 
-    const PLATE_OPTIONS = [
-      "1 Plate", "2 Plates", "3 Plates", "4 Plates", "5 Plates",
-      "6 Plates", "7 Plates", "8 Plates", "9 Plates", "10 Plates",
-      "11 Plates", "12 Plates", "13 Plates", "14 Plates", "15 Plates"
-    ];
+    const PLATE_OPTIONS = Array.from({ length: 15 }, (_, idx) => {
+      const count = idx + 1;
+      return count === 1 ? "1 Plate" : `${count} Plates`;
+    });
 
     const KG_OPTIONS = [
-      "2.5 kg", "5 kg", "7.5 kg", "10 kg", "12.5 kg",
-      "15 kg", "17.5 kg", "20 kg", "22.5 kg", "25 kg",
-      "30 kg", "35 kg", "40 kg", "45 kg", "50 kg",
-      "55 kg", "60 kg", "65 kg", "70 kg", "75 kg",
-      "80 kg", "85 kg", "90 kg", "95 kg", "100 kg"
+      "2.5 kg", "5 kg", "7.5 kg", "10 kg", "12.5 kg", "15 kg", "17.5 kg",
+      "20 kg", "22.5 kg", "25 kg", "30 kg", "35 kg", "40 kg", "45 kg",
+      "50 kg", "55 kg", "60 kg", "65 kg", "70 kg", "75 kg", "80 kg",
+      "85 kg", "90 kg", "95 kg", "100 kg"
     ];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    const db = getFirestore(app);
+    const workoutsCol = collection(db, "workouts");
 
     let allLogs = [];
     let currentView = "grouped";
+    let currentUser = null;
+    let unsubscribeWorkouts = null;
     const collapsedDays = {};
     const collapsedExercises = {};
-    let db = null;
-    let workoutsCol = null;
-    let cloudAvailable = false;
 
     const syncStatus = document.getElementById("syncStatus");
     const todayBadge = document.getElementById("todayBadge");
+    const userBadge = document.getElementById("userBadge");
+    const signOutBtn = document.getElementById("signOutBtn");
+    const authGate = document.getElementById("authGate");
+    const googleSignInBtn = document.getElementById("googleSignInBtn");
+    const authError = document.getElementById("authError");
+    const trackerApp = document.getElementById("trackerApp");
     const workoutForm = document.getElementById("workoutForm");
     const daySelect = document.getElementById("daySelect");
     const exerciseSelect = document.getElementById("exerciseSelect");
     const weightFieldContainer = document.getElementById("weightFieldContainer");
-    // Check whether the selected exercise uses Plates (Cable exercises and machine/plate exercises)
+    const repsSelect = document.getElementById("repsSelect");
+    const setInput = document.getElementById("setInput");
+    const lastSessionText = document.getElementById("lastSessionText");
+    const addEntryBtn = document.getElementById("addEntryBtn");
+    const viewGroupedBtn = document.getElementById("viewGroupedBtn");
+    const viewDateBtn = document.getElementById("viewDateBtn");
+    const filterDaySelect = document.getElementById("filterDaySelect");
+    const filterExerciseSelect = document.getElementById("filterExerciseSelect");
+    const historyContainer = document.getElementById("historyContainer");
+
+    function populateRepsOptions(selectedReps = 10) {
+      const target = String(selectedReps ?? 10);
+      repsSelect.innerHTML = Array.from({ length: 15 }, (_, idx) => {
+        const val = String(idx + 1);
+        return `<option value="${val}"${val === target ? " selected" : ""}>${val}</option>`;
+      }).join("");
+      if (!repsSelect.value) {
+        repsSelect.value = "10";
+      }
+    }
+
     function isPlatesExercise(exercise) {
       const normalized = String(exercise || "").trim().toLowerCase();
       if (!normalized) return false;
@@ -613,7 +704,6 @@
       return normalized.includes("cable") || plateExercises.includes(normalized);
     }
 
-    // Format saved string or legacy numeric weight cleanly without duplicate units
     function formatLoad(value, exercise) {
       if (value === null || value === undefined || value === "") return "";
       const str = String(value).trim();
@@ -630,35 +720,24 @@
       return str;
     }
 
-    // Read current Weight or Plates value from whichever control is currently rendered
     function getCurrentWeightValue() {
       const selectEl = document.getElementById("weightSelect");
-      if (selectEl) {
-        return selectEl.value;
-      }
-      const kgSelectEl = document.getElementById("weightInput");
-      if (!kgSelectEl) return "";
-      const raw = String(kgSelectEl.value || "").trim();
-      if (!raw) return "";
-      return /kg$/i.test(raw) ? raw : `${raw} kg`;
+      return selectEl ? selectEl.value : "";
     }
 
-    // Auto-select matching Plate or Weight (kg) option from Last Session log
     function applyLastSessionWeight(rawWeight, exercise) {
       if (rawWeight === null || rawWeight === undefined || rawWeight === "") return;
+      const selectEl = document.getElementById("weightSelect");
+      if (!selectEl) return;
       const formatted = formatLoad(rawWeight, exercise);
-      const selectEl = document.getElementById("weightSelect") || document.getElementById("weightInput");
-      if (selectEl) {
-        const match = Array.from(selectEl.options).find(
-          (opt) => opt.value.toLowerCase() === formatted.toLowerCase()
-        );
-        if (match) {
-          selectEl.value = match.value;
-        }
+      const match = Array.from(selectEl.options).find(
+        (opt) => opt.value.toLowerCase() === formatted.toLowerCase()
+      );
+      if (match) {
+        selectEl.value = match.value;
       }
     }
 
-    // Return local ISO date string (YYYY-MM-DD) and weekday name
     function getTodayInfo() {
       const now = new Date();
       const year = now.getFullYear();
@@ -669,7 +748,6 @@
       return { dateStr, weekday };
     }
 
-    // Escape HTML special characters before injecting into dynamic markup
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -678,7 +756,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Render Plates <select> for plate exercises and kg <select> dropdown for other exercises
     function syncWeightFieldMode() {
       const usePlates = isPlatesExercise(exerciseSelect.value);
       if (usePlates) {
@@ -691,18 +768,17 @@
           <select id="weightSelect" required>${optionsHtml}</select>
         `;
       } else {
-        const kgOptionsHtml = KG_OPTIONS.map(
+        const optionsHtml = KG_OPTIONS.map(
           (opt) =>
             `<option value="${escapeHtml(opt)}"${opt === "20 kg" ? " selected" : ""}>${escapeHtml(opt)}</option>`
         ).join("");
         weightFieldContainer.innerHTML = `
-          <label for="weightInput" id="weightLabel">Weight (kg)</label>
-          <select id="weightInput" required>${kgOptionsHtml}</select>
+          <label for="weightSelect" id="weightLabel">Weight (kg)</label>
+          <select id="weightSelect" required>${optionsHtml}</select>
         `;
       }
     }
 
-    // Populate top Exercise dropdown from selected Workout Day
     function populateExercises() {
       const day = daySelect.value || "Push";
       const list = EXERCISES[day] || [];
@@ -713,7 +789,6 @@
       updateLastSession();
     }
 
-    // Populate history Exercise filter dropdown based on Day filter and saved logs
     function populateExerciseFilter(resetToAll) {
       const selectedDay = filterDaySelect.value;
       const options = [];
@@ -748,7 +823,13 @@
       filterExerciseSelect.value = !resetToAll && options.includes(prevValue) ? prevValue : "All";
     }
 
-    // Update Last Session summary box and auto-select matching weight/plates option
+    function getEntryTimestampMs(entry) {
+      if (entry.timestamp?.toMillis) return entry.timestamp.toMillis();
+      if (typeof entry.timestamp === "number") return entry.timestamp;
+      if (entry.timestamp?.seconds) return entry.timestamp.seconds * 1000;
+      return 0;
+    }
+
     function updateLastSession() {
       const selectedExercise = exerciseSelect.value;
       const { dateStr: today } = getTodayInfo();
@@ -770,7 +851,6 @@
       }
     }
 
-    // Render hierarchical Day -> Exercise -> Set accordion view
     function renderHierarchicalView(sorted) {
       const dayOrder = ["Push", "Pull", "Legs"];
       const dayMap = {};
@@ -880,7 +960,6 @@
         .join("");
     }
 
-    // Render chronological history grouped by date
     function renderDateView(sorted) {
       const groups = {};
       sorted.forEach((entry) => {
@@ -936,7 +1015,6 @@
         .join("");
     }
 
-    // Filter and render workout history according to active view and dropdown filters
     function renderHistory() {
       const dayFilter = filterDaySelect.value;
       const exFilter = filterExerciseSelect.value;
@@ -956,9 +1034,7 @@
         const dateA = a.date || "";
         const dateB = b.date || "";
         if (dateB !== dateA) return dateB.localeCompare(dateA);
-        const tsA = a.timestamp?.toMillis ? a.timestamp.toMillis() : Number(a.timestamp || 0);
-        const tsB = b.timestamp?.toMillis ? b.timestamp.toMillis() : Number(b.timestamp || 0);
-        return tsB - tsA;
+        return getEntryTimestampMs(b) - getEntryTimestampMs(a);
       });
 
       if (currentView === "grouped") {
@@ -968,9 +1044,101 @@
       }
     }
 
-    // Handle new set submission to Firestore (with local memory fallback if network/rules block)
+    function subscribeToUserWorkouts(user) {
+      if (unsubscribeWorkouts) {
+        unsubscribeWorkouts();
+        unsubscribeWorkouts = null;
+      }
+
+      if (!user) {
+        allLogs = [];
+        populateExerciseFilter(true);
+        updateLastSession();
+        renderHistory();
+        return;
+      }
+
+      const userQuery = query(workoutsCol, where("userId", "==", user.uid));
+      unsubscribeWorkouts = onSnapshot(
+        userQuery,
+        (snapshot) => {
+          const docs = snapshot.docs.map((d) => ({
+            id: d.id,
+            ...d.data()
+          }));
+          allLogs = docs.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+          syncStatus.textContent = "● Cloud synced";
+          syncStatus.style.color = "#34d399";
+          populateExerciseFilter(false);
+          updateLastSession();
+          renderHistory();
+        },
+        (err) => {
+          console.error("Firestore snapshot error:", err);
+          syncStatus.textContent = "● Sync error";
+          syncStatus.style.color = "#f59e0b";
+          historyContainer.innerHTML = `<div class="empty-state">Unable to load your cloud workouts. Check your connection and Firestore security rules.</div>`;
+        }
+      );
+    }
+
+    googleSignInBtn.addEventListener("click", async () => {
+      authError.textContent = "";
+      googleSignInBtn.disabled = true;
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error("Google sign-in error:", err);
+        authError.textContent = err.message || "Google sign-in failed. Please try again.";
+      } finally {
+        googleSignInBtn.disabled = false;
+      }
+    });
+
+    signOutBtn.addEventListener("click", async () => {
+      signOutBtn.disabled = true;
+      try {
+        await signOut(auth);
+      } catch (err) {
+        console.error("Sign-out error:", err);
+      } finally {
+        signOutBtn.disabled = false;
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        authGate.style.display = "none";
+        trackerApp.style.display = "block";
+        userBadge.textContent = user.displayName ? `${user.displayName} (${user.email || ""})` : (user.email || user.uid);
+        userBadge.style.display = "inline-block";
+        signOutBtn.style.display = "inline-block";
+        authError.textContent = "";
+        setInput.value = "1";
+        populateRepsOptions(10);
+        populateExercises();
+        subscribeToUserWorkouts(user);
+      } else {
+        if (unsubscribeWorkouts) {
+          unsubscribeWorkouts();
+          unsubscribeWorkouts = null;
+        }
+        allLogs = [];
+        authGate.style.display = "block";
+        trackerApp.style.display = "none";
+        userBadge.textContent = "";
+        userBadge.style.display = "none";
+        signOutBtn.style.display = "none";
+        syncStatus.textContent = "● Signed out";
+        syncStatus.style.color = "#94a3b8";
+      }
+    });
+
     workoutForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!currentUser) return;
+
       addEntryBtn.disabled = true;
 
       try {
@@ -978,52 +1146,38 @@
         const selectedExercise = exerciseSelect.value;
         const setNum = parseInt(setInput.value, 10) || 1;
         const savedWeight = getCurrentWeightValue();
+        const savedReps = parseInt(repsSelect.value, 10);
 
-        const entryData = {
+        await addDoc(workoutsCol, {
+          userId: currentUser.uid,
           day: daySelect.value,
           exercise: selectedExercise,
           weight: savedWeight,
-          reps: parseInt(repsInput.value, 10),
+          reps: savedReps,
           set: setNum,
           date: dateStr,
           weekday,
-          timestamp: cloudAvailable ? serverTimestamp() : Date.now()
-        };
-
-        if (cloudAvailable && workoutsCol) {
-          await addDoc(workoutsCol, entryData);
-        } else {
-          allLogs.unshift({ id: `local-${Date.now()}`, ...entryData });
-          populateExerciseFilter(false);
-          updateLastSession();
-          renderHistory();
-        }
+          timestamp: serverTimestamp()
+        });
 
         setInput.value = String(setNum + 1);
       } catch (err) {
         console.error("Error saving workout:", err);
-        syncStatus.textContent = "● Offline / Save error";
-        syncStatus.style.color = "#f59e0b";
+        syncStatus.textContent = "● Save error";
+        syncStatus.style.color = "#ef4444";
       } finally {
         addEntryBtn.disabled = false;
       }
     });
 
-    // Handle delete actions and collapsible accordion toggles in history
     historyContainer.addEventListener("click", async (e) => {
       const deleteBtn = e.target.closest("[data-delete-id]");
       if (deleteBtn) {
+        if (!currentUser) return;
         const docId = deleteBtn.getAttribute("data-delete-id");
         deleteBtn.disabled = true;
         try {
-          if (cloudAvailable && db && !String(docId).startsWith("local-")) {
-            await deleteDoc(doc(db, "workouts", docId));
-          } else {
-            allLogs = allLogs.filter((item) => String(item.id) !== String(docId));
-            populateExerciseFilter(false);
-            updateLastSession();
-            renderHistory();
-          }
+          await deleteDoc(doc(db, "workouts", docId));
         } catch (err) {
           console.error("Error deleting workout:", err);
           deleteBtn.disabled = false;
@@ -1079,51 +1233,11 @@
 
     filterExerciseSelect.addEventListener("change", renderHistory);
 
-    // Initialize UI and connect real-time Firestore listener
-    function initApp() {
-      const { dateStr, weekday } = getTodayInfo();
-      todayBadge.textContent = `${weekday}, ${dateStr}`;
-      populateExercises();
-      populateExerciseFilter(true);
-
-      try {
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        workoutsCol = collection(db, "workouts");
-        const q = query(workoutsCol, orderBy("timestamp", "desc"));
-
-        onSnapshot(
-          q,
-          (snapshot) => {
-            cloudAvailable = true;
-            allLogs = snapshot.docs.map((d) => ({
-              id: d.id,
-              ...d.data()
-            }));
-            syncStatus.textContent = "● Cloud synced";
-            syncStatus.style.color = "#34d399";
-            populateExerciseFilter(false);
-            updateLastSession();
-            renderHistory();
-          },
-          (err) => {
-            console.error("Firestore snapshot error:", err);
-            cloudAvailable = false;
-            syncStatus.textContent = "● Local session";
-            syncStatus.style.color = "#f59e0b";
-            renderHistory();
-          }
-        );
-      } catch (err) {
-        console.error("Firebase init error:", err);
-        cloudAvailable = false;
-        syncStatus.textContent = "● Local session";
-        syncStatus.style.color = "#f59e0b";
-        renderHistory();
-      }
-    }
-
-    initApp();
+    const { dateStr, weekday } = getTodayInfo();
+    todayBadge.textContent = `${weekday}, ${dateStr}`;
+    populateRepsOptions(10);
+    populateExercises();
+    populateExerciseFilter(true);
   </script>
 </body>
 </html>
