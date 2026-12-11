@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang= "en">
 <head>
   <meta charset="UTF-8" />
   <title>PPL Workout Tracker</title>
@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
     }
   </script>
   <style>
@@ -220,7 +220,6 @@
       padding-left: 4px;
     }
 
-    /* Hierarchical Grouped View Styles */
     .day-hierarchy-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -622,34 +621,33 @@
         updateLastSession();
       }
 
-      function populateExerciseFilter(resetToAll) {
+      function populateExerciseFilter() {
         const selectedDay = filterSelect.value;
         const logs = getLogs();
         const options = [];
 
+        function addExerciseOption(exName) {
+          if (exName && options.indexOf(exName) === -1) {
+            options.push(exName);
+          }
+        }
+
         if (selectedDay === "All") {
-          ["Push", "Pull", "Legs"].forEach(function (d) {
-            (EXERCISES[d] || []).forEach(function (ex) {
-              if (options.indexOf(ex) === -1) options.push(ex);
-            });
+          ["Push", "Pull", "Legs"].forEach(function (dayKey) {
+            (EXERCISES[dayKey] || []).forEach(addExerciseOption);
           });
-          logs.forEach(function (item) {
-            if (item.exercise && options.indexOf(item.exercise) === -1) {
-              options.push(item.exercise);
-            }
+          logs.forEach(function (entry) {
+            addExerciseOption(entry.exercise);
           });
         } else {
-          (EXERCISES[selectedDay] || []).forEach(function (ex) {
-            if (options.indexOf(ex) === -1) options.push(ex);
-          });
-          logs.forEach(function (item) {
-            if (item.day === selectedDay && item.exercise && options.indexOf(item.exercise) === -1) {
-              options.push(item.exercise);
+          (EXERCISES[selectedDay] || []).forEach(addExerciseOption);
+          logs.forEach(function (entry) {
+            if (entry.day === selectedDay) {
+              addExerciseOption(entry.exercise);
             }
           });
         }
 
-        const prevValue = resetToAll ? "All" : exerciseFilterSelect.value;
         exerciseFilterSelect.innerHTML =
           '<option value="All">All Exercises</option>' +
           options
@@ -657,12 +655,7 @@
               return '<option value="' + escapeHtml(ex) + '">' + escapeHtml(ex) + "</option>";
             })
             .join("");
-
-        if (!resetToAll && options.indexOf(prevValue) !== -1) {
-          exerciseFilterSelect.value = prevValue;
-        } else {
-          exerciseFilterSelect.value = "All";
-        }
+        exerciseFilterSelect.value = "All";
       }
 
       function updateLastSession() {
@@ -862,13 +855,13 @@
 
       function renderHistory() {
         const logs = getLogs();
-        const dayFilter = filterSelect.value;
-        const exFilter = exerciseFilterSelect.value;
+        const filter = filterSelect.value;
+        const exerciseFilter = exerciseFilterSelect ? exerciseFilterSelect.value : "All";
 
         const filtered = logs.filter(function (item) {
-          const matchesDay = dayFilter === "All" || item.day === dayFilter;
-          const matchesEx = exFilter === "All" || item.exercise === exFilter;
-          return matchesDay && matchesEx;
+          const dayMatches = filter === "All" || item.day === filter;
+          const exerciseMatches = exerciseFilter === "All" || item.exercise === exerciseFilter;
+          return dayMatches && exerciseMatches;
         });
 
         if (filtered.length === 0) {
@@ -896,7 +889,6 @@
             return item.id !== id;
           });
           saveLogs(logs);
-          populateExerciseFilter(false);
           updateLastSession();
           renderHistory();
           return;
@@ -954,7 +946,6 @@
         setInput.value = newEntry.set + 1;
         repsInput.value = "";
 
-        populateExerciseFilter(false);
         updateLastSession();
         renderHistory();
       });
@@ -971,7 +962,7 @@
       });
 
       filterSelect.addEventListener("change", function () {
-        populateExerciseFilter(true);
+        populateExerciseFilter();
         renderHistory();
       });
 
@@ -981,7 +972,7 @@
         const todayInfo = getTodayInfo();
         currentDateDisplay.textContent = todayInfo.weekday + ", " + todayInfo.dateStr;
         populateExercises();
-        populateExerciseFilter(true);
+        populateExerciseFilter();
         renderHistory();
       }
 
