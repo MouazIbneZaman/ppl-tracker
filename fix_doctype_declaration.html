@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PPL Workout Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if (
+      'serviceWorker' in navigator &&
+      (window.location.protocol === 'https:' || window.location.protocol === 'http:')
+    ) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {
+          // Ignore registration errors in restricted or local preview contexts
+        });
+      });
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --badge-push: #1d4ed8;
+      --badge-pull: #047857;
+      --badge-legs: #7e22ce;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .current-date-badge {
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .inputs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .last-session-box {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      color: #93c5fd;
+      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 42px;
+    }
+
+    .last-session-box span.title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    button.btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button.btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .history-header h2 {
+      font-size: 1.15rem;
+    }
+
+    .history-header select {
+      width: auto;
+      min-width: 140px;
+    }
+
+    .date-group {
+      margin-bottom: 20px;
+    }
+
+    .date-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding-left: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 620px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .badge-Push { background: var(--badge-push); }
+    .badge-Pull { background: var(--badge-pull); }
+    .badge-Legs { background: var(--badge-legs); }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .inputs-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .last-session-box {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>PPL Workout Tracker</h1>
+      <div class="current-date-badge" id="current-date-display">Today</div>
+    </header>
+
+    <div class="card">
+      <form id="workout-form">
+        <div class="form-grid">
+          <div>
+            <label for="day-select">Workout Day</label>
+            <select id="day-select" required>
+              <option value="Push" selected>Push</option>
+              <option value="Pull">Pull</option>
+              <option value="Legs">Legs</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="exercise-select">Exercise</label>
+            <!-- Pre-populated with Push exercises as an immediate HTML fallback -->
+            <select id="exercise-select" required>
+              <option value="Bench Press">Bench Press</option>
+              <option value="Incline Bench Press">Incline Bench Press</option>
+              <option value="Incline Dumbbell Press">Incline Dumbbell Press</option>
+              <option value="Overhead Extension">Overhead Extension</option>
+              <option value="Triceps Pushdown">Triceps Pushdown</option>
+            </select>
+          </div>
+
+          <div class="full-width inputs-row">
+            <div>
+              <label for="load-input" id="load-label">Weight (kg)</label>
+              <input
+                type="number"
+                id="load-input"
+                step="0.5"
+                min="0"
+                placeholder="e.g. 60"
+                required
+              />
+            </div>
+
+            <div>
+              <label for="reps-input">Reps</label>
+              <input type="number" id="reps-input" min="1" placeholder="e.g. 10" required />
+            </div>
+
+            <div>
+              <label for="set-input">Set #</label>
+              <input type="number" id="set-input" min="1" value="1" required />
+            </div>
+
+            <div class="last-session-box" id="last-session">
+              <span class="title">Last Session</span>
+              <strong id="last-session-value">No previous log</strong>
+            </div>
+          </div>
+
+          <div class="full-width">
+            <button type="submit" class="btn-primary">Add Entry</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="history-header">
+      <h2>Workout History</h2>
+      <select id="filter-select" aria-label="Filter by workout day">
+        <option value="All">All Days</option>
+        <option value="Push">Push</option>
+        <option value="Pull">Pull</option>
+        <option value="Legs">Legs</option>
+      </select>
+    </div>
+
+    <div id="history-container">
+      <div class="empty-state">No workout entries found.</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Predefined exercises for each split day
+      const EXERCISES = {
+        Push: [
+          "Bench Press",
+          "Incline Bench Press",
+          "Incline Dumbbell Press",
+          "Overhead Extension",
+          "Triceps Pushdown"
+        ],
+        Pull: [
+          "Lat Pulldown",
+          "T-Bar Row",
+          "Seated Cable Row",
+          "Bicep Curls",
+          "Incline Curl",
+          "Preacher Curl"
+        ],
+        Legs: [
+          "Squat",
+          "Lunges",
+          "Overhead Press",
+          "Arnold Press",
+          "Lateral Raise"
+        ]
+      };
+
+      // Exercises tracked in Plates instead of Weight (kg)
+      const PLATES_EXERCISES = new Set([
+        "Overhead Extension",
+        "Triceps Pushdown",
+        "Lat Pulldown",
+        "Seated Cable Row",
+        "Preacher Curl"
+      ]);
+
+      const STORAGE_KEY = "ppl_workout_logs_v3";
+      // In-memory fallback so sandboxed previews without localStorage never crash
+      let memoryLogs = [];
+
+      const currentDateDisplay = document.getElementById("current-date-display");
+      const daySelect = document.getElementById("day-select");
+      const exerciseSelect = document.getElementById("exercise-select");
+      const loadLabel = document.getElementById("load-label");
+      const loadInput = document.getElementById("load-input");
+      const repsInput = document.getElementById("reps-input");
+      const setInput = document.getElementById("set-input");
+      const lastSessionValue = document.getElementById("last-session-value");
+      const workoutForm = document.getElementById("workout-form");
+      const filterSelect = document.getElementById("filter-select");
+      const historyContainer = document.getElementById("history-container");
+
+      function usesPlates(exercise) {
+        return PLATES_EXERCISES.has(exercise);
+      }
+
+      function formatLoad(value, exercise) {
+        return usesPlates(exercise) ? `${value} plates` : `${value} kg`;
+      }
+
+      function getTodayInfo() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        const dateStr = `${year}-${month}-${day}`;
+        const weekday = now.toLocaleDateString("en-US", { weekday: "long" });
+        return { dateStr, weekday };
+      }
+
+      function getLogs() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            memoryLogs = JSON.parse(raw);
+          }
+          return Array.isArray(memoryLogs) ? memoryLogs : [];
+        } catch (err) {
+          return Array.isArray(memoryLogs) ? memoryLogs : [];
+        }
+      }
+
+      function saveLogs(logs) {
+        memoryLogs = logs;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+        } catch (err) {
+          // Ignore storage quota / sandboxed SecurityError; memoryLogs keeps session alive
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function syncLoadInputMode() {
+        const ex = exerciseSelect.value;
+        if (usesPlates(ex)) {
+          loadLabel.textContent = "Plates";
+          loadInput.step = "0.5";
+          loadInput.placeholder = "e.g. 6";
+        } else {
+          loadLabel.textContent = "Weight (kg)";
+          loadInput.step = "0.5";
+          loadInput.placeholder = "e.g. 60";
+        }
+      }
+
+      function populateExercises() {
+        const day = daySelect.value || "Push";
+        const list = EXERCISES[day] || EXERCISES.Push;
+        exerciseSelect.innerHTML = list
+          .map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`)
+          .join("");
+        syncLoadInputMode();
+        updateLastSession();
+      }
+
+      function updateLastSession() {
+        const selectedExercise = exerciseSelect.value;
+        const logs = getLogs();
+        const { dateStr: today } = getTodayInfo();
+
+        // Prefer most recent entry from a previous date; fallback to any prior entry today
+        const prevSessionLogs = logs.filter(
+          (item) => item.exercise === selectedExercise && item.date !== today
+        );
+        const matchingLogs =
+          prevSessionLogs.length > 0
+            ? prevSessionLogs
+            : logs.filter((item) => item.exercise === selectedExercise);
+
+        if (matchingLogs.length === 0) {
+          lastSessionValue.textContent = "No previous log";
+        } else {
+          const latest = matchingLogs[0];
+          lastSessionValue.textContent = `${formatLoad(latest.load, selectedExercise)} × ${latest.reps} reps`;
+        }
+      }
+
+      function renderHistory() {
+        const logs = getLogs();
+        const filter = filterSelect.value;
+
+        const filtered =
+          filter === "All" ? logs : logs.filter((item) => item.day === filter);
+
+        if (filtered.length === 0) {
+          historyContainer.innerHTML = `<div class="empty-state">No workout entries found.</div>`;
+          return;
+        }
+
+        // Sort newest first by date, then newest timestamp
+        const sorted = [...filtered].sort((a, b) => {
+          if (b.date !== a.date) return b.date.localeCompare(a.date);
+          return b.id - a.id;
+        });
+
+        // Group entries by Date + Weekday
+        const groups = {};
+        sorted.forEach((entry) => {
+          const key = `${entry.date} (${entry.weekday})`;
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(entry);
+        });
+
+        historyContainer.innerHTML = Object.entries(groups)
+          .map(([groupTitle, entries]) => {
+            const rows = entries
+              .map(
+                (entry) => `
+                <tr>
+                  <td>${escapeHtml(entry.date)}</td>
+                  <td>${escapeHtml(entry.weekday)}</td>
+                  <td><span class="badge badge-${escapeHtml(entry.day)}">${escapeHtml(entry.day)}</span></td>
+                  <td>${escapeHtml(entry.exercise)}</td>
+                  <td>${escapeHtml(entry.set)}</td>
+                  <td>${escapeHtml(formatLoad(entry.load, entry.exercise))}</td>
+                  <td>${escapeHtml(entry.reps)}</td>
+                  <td>
+                    <button type="button" class="btn-delete" data-delete-id="${entry.id}">Delete</button>
+                  </td>
+                </tr>
+              `
+              )
+              .join("");
+
+            return `
+              <div class="date-group">
+                <div class="date-label">${escapeHtml(groupTitle)}</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Weekday</th>
+                        <th>Day</th>
+                        <th>Exercise</th>
+                        <th>Set</th>
+                        <th>Weight / Plates</th>
+                        <th>Reps</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // Event delegation for Delete buttons (CSP-safe)
+      historyContainer.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-delete-id]");
+        if (!btn) return;
+        const id = Number(btn.getAttribute("data-delete-id"));
+        const logs = getLogs().filter((item) => item.id !== id);
+        saveLogs(logs);
+        updateLastSession();
+        renderHistory();
+      });
+
+      workoutForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const loadVal = parseFloat(loadInput.value);
+        const repsVal = parseInt(repsInput.value, 10);
+        const setVal = parseInt(setInput.value, 10);
+
+        if (isNaN(loadVal) || isNaN(repsVal) || isNaN(setVal)) return;
+
+        const { dateStr, weekday } = getTodayInfo();
+        const newEntry = {
+          id: Date.now(),
+          date: dateStr,
+          weekday,
+          day: daySelect.value,
+          exercise: exerciseSelect.value,
+          load: loadVal,
+          reps: repsVal,
+          set: setVal
+        };
+
+        const logs = getLogs();
+        logs.unshift(newEntry);
+        saveLogs(logs);
+
+        // Auto-increment set number for convenience
+        setInput.value = newEntry.set + 1;
+        repsInput.value = "";
+
+        updateLastSession();
+        renderHistory();
+      });
+
+      daySelect.addEventListener("change", () => {
+        setInput.value = 1;
+        populateExercises();
+      });
+
+      exerciseSelect.addEventListener("change", () => {
+        setInput.value = 1;
+        syncLoadInputMode();
+        updateLastSession();
+      });
+
+      filterSelect.addEventListener("change", renderHistory);
+
+      function init() {
+        const { dateStr, weekday } = getTodayInfo();
+        if (currentDateDisplay) {
+          currentDateDisplay.textContent = `${weekday}, ${dateStr}`;
+        }
+        populateExercises();
+        renderHistory();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
