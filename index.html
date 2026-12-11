@@ -8,8 +8,9 @@
   <meta name="theme-color" content="#0f1115">
   <link rel="manifest" href="manifest.json">
   <script>
+    // Register service worker only over HTTP/HTTPS origins and ignore errors in restricted/preview frames
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
     }
   </script>
   <style>
@@ -406,6 +407,18 @@
       color: #34d399;
       margin-left: 8px;
     }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .inputs-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .last-session-box {
+        grid-column: 1 / -1;
+      }
+    }
   </style>
 </head>
 <body>
@@ -429,22 +442,62 @@
 
           <div>
             <label for="exerciseSelect">Exercise</label>
-            <select id="exerciseSelect"></select>
+            <select id="exerciseSelect">
+              <option value="Bench Press">Bench Press</option>
+              <option value="Incline Bench Press">Incline Bench Press</option>
+              <option value="Incline Dumbbell Press">Incline Dumbbell Press</option>
+              <option value="Overhead Extension">Overhead Extension</option>
+              <option value="Triceps Pushdown">Triceps Pushdown</option>
+            </select>
           </div>
 
           <div class="inputs-row full-width">
-            <div>
+            <div id="weightFieldContainer">
               <label for="weightInput" id="weightLabel">Weight (kg)</label>
               <input type="number" id="weightInput" step="0.5" min="0" placeholder="e.g. 20" required />
             </div>
+
             <div>
               <label for="repsInput">Reps</label>
-              <input type="number" id="repsInput" min="1" placeholder="e.g. 10" required />
+              <select id="repsInput" required>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10" selected>10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="26">26</option>
+                <option value="27">27</option>
+                <option value="28">28</option>
+                <option value="29">29</option>
+                <option value="30">30</option>
+              </select>
             </div>
+
             <div>
               <label for="setInput">Set #</label>
               <input type="number" id="setInput" value="1" min="1" required />
             </div>
+
             <div class="last-session-box">
               <span class="title">Last Session</span>
               <strong id="lastSessionText">No previous log</strong>
@@ -507,10 +560,6 @@
       appId: "1:451602471132:web:8d20473bed4a200dffbc19"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const workoutsCol = collection(db, "workouts");
-
     const EXERCISES = {
       Push: [
         "Bench Press",
@@ -532,48 +581,107 @@
         "Lunges",
         "Overhead Press",
         "Arnold Press",
-        "Lateral Raise"
+        "Cable Raises"
       ]
     };
 
-    const CABLE_EXERCISES = new Set([
-      "Overhead Extension",
-      "Triceps Pushdown",
-      "Lat Pulldown",
-      "Seated Cable Row",
-      "Preacher Curl"
-    ]);
+    const PLATE_OPTIONS = [
+      "1 Plate", "2 Plates", "3 Plates", "4 Plates", "5 Plates",
+      "6 Plates", "7 Plates", "8 Plates", "9 Plates", "10 Plates",
+      "11 Plates", "12 Plates", "13 Plates", "14 Plates", "15 Plates"
+    ];
+
+    const KG_OPTIONS = [
+      "2.5 kg", "5 kg", "7.5 kg", "10 kg", "12.5 kg",
+      "15 kg", "17.5 kg", "20 kg", "22.5 kg", "25 kg",
+      "30 kg", "35 kg", "40 kg", "45 kg", "50 kg",
+      "55 kg", "60 kg", "65 kg", "70 kg", "75 kg",
+      "80 kg", "85 kg", "90 kg", "95 kg", "100 kg"
+    ];
 
     let allLogs = [];
     let currentView = "grouped";
     const collapsedDays = {};
     const collapsedExercises = {};
+    let db = null;
+    let workoutsCol = null;
+    let cloudAvailable = false;
 
     const syncStatus = document.getElementById("syncStatus");
     const todayBadge = document.getElementById("todayBadge");
     const workoutForm = document.getElementById("workoutForm");
     const daySelect = document.getElementById("daySelect");
     const exerciseSelect = document.getElementById("exerciseSelect");
-    const weightLabel = document.getElementById("weightLabel");
-    const weightInput = document.getElementById("weightInput");
-    const repsInput = document.getElementById("repsInput");
-    const setInput = document.getElementById("setInput");
-    const lastSessionText = document.getElementById("lastSessionText");
-    const addEntryBtn = document.getElementById("addEntryBtn");
-    const viewGroupedBtn = document.getElementById("viewGroupedBtn");
-    const viewDateBtn = document.getElementById("viewDateBtn");
-    const filterDaySelect = document.getElementById("filterDaySelect");
-    const filterExerciseSelect = document.getElementById("filterExerciseSelect");
-    const historyContainer = document.getElementById("historyContainer");
-
-    function isCableExercise(exercise) {
-      return CABLE_EXERCISES.has(exercise);
+    const weightFieldContainer = document.getElementById("weightFieldContainer");
+    // Check whether the selected exercise uses Plates (Cable exercises and machine/plate exercises)
+    function isPlatesExercise(exercise) {
+      const normalized = String(exercise || "").trim().toLowerCase();
+      if (!normalized) return false;
+      const plateExercises = [
+        "overhead extension",
+        "triceps pushdown",
+        "tricep pushdown",
+        "lat pulldown",
+        "lat pull",
+        "preacher curl"
+      ];
+      return normalized.includes("cable") || plateExercises.includes(normalized);
     }
 
+    // Format saved string or legacy numeric weight cleanly without duplicate units
     function formatLoad(value, exercise) {
-      return isCableExercise(exercise) ? `${value} plates` : `${value} kg`;
+      if (value === null || value === undefined || value === "") return "";
+      const str = String(value).trim();
+      if (/plate/i.test(str) || /kg$/i.test(str)) {
+        return str;
+      }
+      const num = Number(str);
+      if (!Number.isNaN(num)) {
+        if (isPlatesExercise(exercise)) {
+          return num === 1 ? "1 Plate" : `${num} Plates`;
+        }
+        return `${num} kg`;
+      }
+      return str;
     }
 
+    // Read current Weight or Plates value from whichever control is currently rendered
+    function getCurrentWeightValue() {
+      const selectEl = document.getElementById("weightSelect");
+      if (selectEl) {
+        return selectEl.value;
+      }
+      const inputEl = document.getElementById("weightInput");
+      if (!inputEl) return "";
+      const raw = String(inputEl.value || "").trim();
+      if (!raw) return "";
+      return /kg$/i.test(raw) ? raw : `${raw} kg`;
+    }
+
+    // Auto-select matching Plate option or populate numeric kg input from Last Session log
+    function applyLastSessionWeight(rawWeight, exercise) {
+      if (rawWeight === null || rawWeight === undefined || rawWeight === "") return;
+      const formatted = formatLoad(rawWeight, exercise);
+      const selectEl = document.getElementById("weightSelect");
+      if (selectEl) {
+        const match = Array.from(selectEl.options).find(
+          (opt) => opt.value.toLowerCase() === formatted.toLowerCase()
+        );
+        if (match) {
+          selectEl.value = match.value;
+        }
+        return;
+      }
+      const inputEl = document.getElementById("weightInput");
+      if (inputEl) {
+        const numericVal = parseFloat(formatted);
+        if (!Number.isNaN(numericVal)) {
+          inputEl.value = String(numericVal);
+        }
+      }
+    }
+
+    // Return local ISO date string (YYYY-MM-DD) and weekday name
     function getTodayInfo() {
       const now = new Date();
       const year = now.getFullYear();
@@ -584,6 +692,7 @@
       return { dateStr, weekday };
     }
 
+    // Escape HTML special characters before injecting into dynamic markup
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -592,27 +701,38 @@
         .replace(/"/g, "&quot;");
     }
 
-    function syncLoadInputMode() {
-      const ex = exerciseSelect.value;
-      if (isCableExercise(ex)) {
-        weightLabel.textContent = "Plates";
-        weightInput.placeholder = "e.g. 6";
+    // Render Plates <select> for Cable exercises and numeric <input> for all other exercises
+    function syncWeightFieldMode() {
+      const usePlates = isPlatesExercise(exerciseSelect.value);
+      if (usePlates) {
+        const optionsHtml = PLATE_OPTIONS.map(
+          (opt) =>
+            `<option value="${escapeHtml(opt)}"${opt === "3 Plates" ? " selected" : ""}>${escapeHtml(opt)}</option>`
+        ).join("");
+        weightFieldContainer.innerHTML = `
+          <label for="weightSelect" id="weightLabel">Plates</label>
+          <select id="weightSelect" required>${optionsHtml}</select>
+        `;
       } else {
-        weightLabel.textContent = "Weight (kg)";
-        weightInput.placeholder = "e.g. 20";
+        weightFieldContainer.innerHTML = `
+          <label for="weightInput" id="weightLabel">Weight (kg)</label>
+          <input type="number" id="weightInput" step="0.5" min="0" placeholder="e.g. 20" required />
+        `;
       }
     }
 
+    // Populate top Exercise dropdown from selected Workout Day
     function populateExercises() {
       const day = daySelect.value || "Push";
       const list = EXERCISES[day] || [];
       exerciseSelect.innerHTML = list
         .map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`)
         .join("");
-      syncLoadInputMode();
+      syncWeightFieldMode();
       updateLastSession();
     }
 
+    // Populate history Exercise filter dropdown based on Day filter and saved logs
     function populateExerciseFilter(resetToAll) {
       const selectedDay = filterDaySelect.value;
       const options = [];
@@ -647,6 +767,7 @@
       filterExerciseSelect.value = !resetToAll && options.includes(prevValue) ? prevValue : "All";
     }
 
+    // Update Last Session summary box and auto-select matching weight/plates option
     function updateLastSession() {
       const selectedExercise = exerciseSelect.value;
       const { dateStr: today } = getTodayInfo();
@@ -662,10 +783,13 @@
         lastSessionText.textContent = "No previous log";
       } else {
         const latest = matchingLogs[0];
-        lastSessionText.textContent = `${formatLoad(latest.weight, selectedExercise)} × ${latest.reps} reps`;
+        const formattedWeight = formatLoad(latest.weight, selectedExercise);
+        lastSessionText.textContent = `${formattedWeight} × ${latest.reps} reps`;
+        applyLastSessionWeight(latest.weight, selectedExercise);
       }
     }
 
+    // Render hierarchical Day -> Exercise -> Set accordion view
     function renderHierarchicalView(sorted) {
       const dayOrder = ["Push", "Pull", "Legs"];
       const dayMap = {};
@@ -775,6 +899,7 @@
         .join("");
     }
 
+    // Render chronological history grouped by date
     function renderDateView(sorted) {
       const groups = {};
       sorted.forEach((entry) => {
@@ -830,6 +955,7 @@
         .join("");
     }
 
+    // Filter and render workout history according to active view and dropdown filters
     function renderHistory() {
       const dayFilter = filterDaySelect.value;
       const exFilter = filterExerciseSelect.value;
@@ -861,42 +987,62 @@
       }
     }
 
+    // Handle new set submission to Firestore (with local memory fallback if network/rules block)
     workoutForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       addEntryBtn.disabled = true;
 
       try {
         const { dateStr, weekday } = getTodayInfo();
+        const selectedExercise = exerciseSelect.value;
         const setNum = parseInt(setInput.value, 10) || 1;
-        await addDoc(workoutsCol, {
+        const savedWeight = getCurrentWeightValue();
+
+        const entryData = {
           day: daySelect.value,
-          exercise: exerciseSelect.value,
-          weight: parseFloat(weightInput.value),
+          exercise: selectedExercise,
+          weight: savedWeight,
           reps: parseInt(repsInput.value, 10),
           set: setNum,
           date: dateStr,
           weekday,
-          timestamp: serverTimestamp()
-        });
+          timestamp: cloudAvailable ? serverTimestamp() : Date.now()
+        };
 
-        setInput.value = setNum + 1;
-        repsInput.value = "";
+        if (cloudAvailable && workoutsCol) {
+          await addDoc(workoutsCol, entryData);
+        } else {
+          allLogs.unshift({ id: `local-${Date.now()}`, ...entryData });
+          populateExerciseFilter(false);
+          updateLastSession();
+          renderHistory();
+        }
+
+        setInput.value = String(setNum + 1);
       } catch (err) {
         console.error("Error saving workout:", err);
-        syncStatus.textContent = "● Save error";
-        syncStatus.style.color = "#ef4444";
+        syncStatus.textContent = "● Offline / Save error";
+        syncStatus.style.color = "#f59e0b";
       } finally {
         addEntryBtn.disabled = false;
       }
     });
 
+    // Handle delete actions and collapsible accordion toggles in history
     historyContainer.addEventListener("click", async (e) => {
       const deleteBtn = e.target.closest("[data-delete-id]");
       if (deleteBtn) {
         const docId = deleteBtn.getAttribute("data-delete-id");
         deleteBtn.disabled = true;
         try {
-          await deleteDoc(doc(db, "workouts", docId));
+          if (cloudAvailable && db && !String(docId).startsWith("local-")) {
+            await deleteDoc(doc(db, "workouts", docId));
+          } else {
+            allLogs = allLogs.filter((item) => String(item.id) !== String(docId));
+            populateExerciseFilter(false);
+            updateLastSession();
+            renderHistory();
+          }
         } catch (err) {
           console.error("Error deleting workout:", err);
           deleteBtn.disabled = false;
@@ -935,13 +1081,13 @@
     });
 
     daySelect.addEventListener("change", () => {
-      setInput.value = 1;
+      setInput.value = "1";
       populateExercises();
     });
 
     exerciseSelect.addEventListener("change", () => {
-      setInput.value = 1;
-      syncLoadInputMode();
+      setInput.value = "1";
+      syncWeightFieldMode();
       updateLastSession();
     });
 
@@ -952,32 +1098,51 @@
 
     filterExerciseSelect.addEventListener("change", renderHistory);
 
-    const { dateStr, weekday } = getTodayInfo();
-    todayBadge.textContent = `${weekday}, ${dateStr}`;
-    populateExercises();
-    populateExerciseFilter(true);
+    // Initialize UI and connect real-time Firestore listener
+    function initApp() {
+      const { dateStr, weekday } = getTodayInfo();
+      todayBadge.textContent = `${weekday}, ${dateStr}`;
+      populateExercises();
+      populateExerciseFilter(true);
 
-    const q = query(workoutsCol, orderBy("timestamp", "desc"));
-    onSnapshot(
-      q,
-      (snapshot) => {
-        allLogs = snapshot.docs.map((d) => ({
-          id: d.id,
-          ...d.data()
-        }));
-        syncStatus.textContent = "● Cloud synced";
-        syncStatus.style.color = "#34d399";
-        populateExerciseFilter(false);
-        updateLastSession();
-        renderHistory();
-      },
-      (err) => {
-        console.error("Firestore snapshot error:", err);
-        syncStatus.textContent = "● Offline / Rules check";
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        workoutsCol = collection(db, "workouts");
+        const q = query(workoutsCol, orderBy("timestamp", "desc"));
+
+        onSnapshot(
+          q,
+          (snapshot) => {
+            cloudAvailable = true;
+            allLogs = snapshot.docs.map((d) => ({
+              id: d.id,
+              ...d.data()
+            }));
+            syncStatus.textContent = "● Cloud synced";
+            syncStatus.style.color = "#34d399";
+            populateExerciseFilter(false);
+            updateLastSession();
+            renderHistory();
+          },
+          (err) => {
+            console.error("Firestore snapshot error:", err);
+            cloudAvailable = false;
+            syncStatus.textContent = "● Local session";
+            syncStatus.style.color = "#f59e0b";
+            renderHistory();
+          }
+        );
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        cloudAvailable = false;
+        syncStatus.textContent = "● Local session";
         syncStatus.style.color = "#f59e0b";
-        historyContainer.innerHTML = `<div class="empty-state">Unable to load cloud workouts. Check your connection and Firestore security rules.</div>`;
+        renderHistory();
       }
-    );
+    }
+
+    initApp();
   </script>
 </body>
 </html>
