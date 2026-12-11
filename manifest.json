@@ -1,7 +1,7 @@
 {
   "name": "PPL Workout Tracker",
   "short_name": "PPL Tracker",
-  "start_url": "./",
+  "start_url": "./?v=2",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f1115",
