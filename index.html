@@ -475,21 +475,6 @@
                 <option value="13">13</option>
                 <option value="14">14</option>
                 <option value="15">15</option>
-                <option value="16">16</option>
-                <option value="17">17</option>
-                <option value="18">18</option>
-                <option value="19">19</option>
-                <option value="20">20</option>
-                <option value="21">21</option>
-                <option value="22">22</option>
-                <option value="23">23</option>
-                <option value="24">24</option>
-                <option value="25">25</option>
-                <option value="26">26</option>
-                <option value="27">27</option>
-                <option value="28">28</option>
-                <option value="29">29</option>
-                <option value="30">30</option>
               </select>
             </div>
 
@@ -651,32 +636,24 @@
       if (selectEl) {
         return selectEl.value;
       }
-      const inputEl = document.getElementById("weightInput");
-      if (!inputEl) return "";
-      const raw = String(inputEl.value || "").trim();
+      const kgSelectEl = document.getElementById("weightInput");
+      if (!kgSelectEl) return "";
+      const raw = String(kgSelectEl.value || "").trim();
       if (!raw) return "";
       return /kg$/i.test(raw) ? raw : `${raw} kg`;
     }
 
-    // Auto-select matching Plate option or populate numeric kg input from Last Session log
+    // Auto-select matching Plate or Weight (kg) option from Last Session log
     function applyLastSessionWeight(rawWeight, exercise) {
       if (rawWeight === null || rawWeight === undefined || rawWeight === "") return;
       const formatted = formatLoad(rawWeight, exercise);
-      const selectEl = document.getElementById("weightSelect");
+      const selectEl = document.getElementById("weightSelect") || document.getElementById("weightInput");
       if (selectEl) {
         const match = Array.from(selectEl.options).find(
           (opt) => opt.value.toLowerCase() === formatted.toLowerCase()
         );
         if (match) {
           selectEl.value = match.value;
-        }
-        return;
-      }
-      const inputEl = document.getElementById("weightInput");
-      if (inputEl) {
-        const numericVal = parseFloat(formatted);
-        if (!Number.isNaN(numericVal)) {
-          inputEl.value = String(numericVal);
         }
       }
     }
@@ -701,7 +678,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Render Plates <select> for Cable exercises and numeric <input> for all other exercises
+    // Render Plates <select> for plate exercises and kg <select> dropdown for other exercises
     function syncWeightFieldMode() {
       const usePlates = isPlatesExercise(exerciseSelect.value);
       if (usePlates) {
@@ -714,9 +691,13 @@
           <select id="weightSelect" required>${optionsHtml}</select>
         `;
       } else {
+        const kgOptionsHtml = KG_OPTIONS.map(
+          (opt) =>
+            `<option value="${escapeHtml(opt)}"${opt === "20 kg" ? " selected" : ""}>${escapeHtml(opt)}</option>`
+        ).join("");
         weightFieldContainer.innerHTML = `
           <label for="weightInput" id="weightLabel">Weight (kg)</label>
-          <input type="number" id="weightInput" step="0.5" min="0" placeholder="e.g. 20" required />
+          <select id="weightInput" required>${kgOptionsHtml}</select>
         `;
       }
     }
