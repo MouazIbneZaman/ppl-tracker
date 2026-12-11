@@ -8,15 +8,8 @@
   <meta name="theme-color" content="#0f1115">
   <link rel="manifest" href="manifest.json">
   <script>
-    if (
-      'serviceWorker' in navigator &&
-      (window.location.protocol === 'https:' || window.location.protocol === 'http:')
-    ) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {
-          // Ignore registration errors in restricted or local preview contexts
-        });
-      });
+    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   </script>
   <style>
@@ -49,7 +42,7 @@
     }
 
     .container {
-      max-width: 880px;
+      max-width: 860px;
       margin: 0 auto;
     }
 
@@ -57,7 +50,7 @@
       margin-bottom: 20px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       flex-wrap: wrap;
       gap: 10px;
     }
@@ -69,12 +62,12 @@
 
     .current-date-badge {
       font-size: 0.9rem;
-      color: var(--text);
+      color: var(--muted);
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 6px 14px;
+      padding: 6px 12px;
       border-radius: 8px;
-      font-weight: 500;
+      min-height: 33px;
     }
 
     .card {
@@ -130,7 +123,7 @@
       background: rgba(59, 130, 246, 0.1);
       border: 1px solid rgba(59, 130, 246, 0.3);
       border-radius: 8px;
-      padding: 8px 14px;
+      padding: 10px 12px;
       font-size: 0.85rem;
       color: #93c5fd;
       white-space: nowrap;
@@ -141,7 +134,7 @@
     }
 
     .last-session-box span.title {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
@@ -168,6 +161,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       margin-bottom: 14px;
       gap: 12px;
     }
@@ -176,9 +170,42 @@
       font-size: 1.15rem;
     }
 
+    .history-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .view-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
     .history-header select {
       width: auto;
-      min-width: 140px;
+      min-width: 130px;
     }
 
     .date-group {
@@ -193,6 +220,105 @@
       padding-left: 4px;
     }
 
+    /* Hierarchical Grouped View Styles */
+    .day-hierarchy-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .day-hierarchy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .day-hierarchy-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .day-hierarchy-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .day-hierarchy-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .day-hierarchy-card.collapsed .day-hierarchy-body {
+      display: none;
+    }
+
+    .exercise-accordion {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .exercise-accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .exercise-accordion-header:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .exercise-accordion-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .chevron {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: transform 0.15s;
+    }
+
+    .collapsed > .day-hierarchy-header .chevron,
+    .exercise-accordion.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .exercise-accordion-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .exercise-accordion-body {
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .exercise-accordion.collapsed .exercise-accordion-body {
+      display: none;
+    }
+
     .table-wrap {
       overflow-x: auto;
       background: var(--card);
@@ -204,7 +330,11 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.9rem;
-      min-width: 620px;
+      min-width: 600px;
+    }
+
+    .exercise-accordion-body table {
+      min-width: 480px;
     }
 
     th,
@@ -288,7 +418,7 @@
           <div>
             <label for="day-select">Workout Day</label>
             <select id="day-select" required>
-              <option value="Push" selected>Push</option>
+              <option value="Push">Push</option>
               <option value="Pull">Pull</option>
               <option value="Legs">Legs</option>
             </select>
@@ -296,7 +426,6 @@
 
           <div>
             <label for="exercise-select">Exercise</label>
-            <!-- Pre-populated with Push exercises as an immediate HTML fallback -->
             <select id="exercise-select" required>
               <option value="Bench Press">Bench Press</option>
               <option value="Incline Bench Press">Incline Bench Press</option>
@@ -344,22 +473,25 @@
 
     <div class="history-header">
       <h2>Workout History</h2>
-      <select id="filter-select" aria-label="Filter by workout day">
-        <option value="All">All Days</option>
-        <option value="Push">Push</option>
-        <option value="Pull">Pull</option>
-        <option value="Legs">Legs</option>
-      </select>
+      <div class="history-controls">
+        <div class="view-toggle" role="group" aria-label="History view mode">
+          <button type="button" class="view-btn active" id="view-grouped-btn" data-view="grouped">Grouped</button>
+          <button type="button" class="view-btn" id="view-date-btn" data-view="date">By Date</button>
+        </div>
+        <select id="filter-select" aria-label="Filter by workout day">
+          <option value="All">All Days</option>
+          <option value="Push">Push</option>
+          <option value="Pull">Pull</option>
+          <option value="Legs">Legs</option>
+        </select>
+      </div>
     </div>
 
-    <div id="history-container">
-      <div class="empty-state">No workout entries found.</div>
-    </div>
+    <div id="history-container"></div>
   </div>
 
   <script>
     (function () {
-      // Predefined exercises for each split day
       const EXERCISES = {
         Push: [
           "Bench Press",
@@ -385,18 +517,19 @@
         ]
       };
 
-      // Exercises tracked in Plates instead of Weight (kg)
-      const PLATES_EXERCISES = new Set([
-        "Overhead Extension",
-        "Triceps Pushdown",
-        "Lat Pulldown",
-        "Seated Cable Row",
-        "Preacher Curl"
-      ]);
+      const CABLE_EXERCISES = {
+        "Overhead Extension": true,
+        "Triceps Pushdown": true,
+        "Lat Pulldown": true,
+        "Seated Cable Row": true,
+        "Preacher Curl": true
+      };
 
-      const STORAGE_KEY = "ppl_workout_logs_v3";
-      // In-memory fallback so sandboxed previews without localStorage never crash
+      const STORAGE_KEY = "ppl_workout_logs_v2";
       let memoryLogs = [];
+      let currentView = "grouped"; // 'grouped' (Day -> Exercise -> Sets) or 'date' (flat by date)
+      const collapsedDays = {};
+      const collapsedExercises = {};
 
       const currentDateDisplay = document.getElementById("current-date-display");
       const daySelect = document.getElementById("day-select");
@@ -409,13 +542,15 @@
       const workoutForm = document.getElementById("workout-form");
       const filterSelect = document.getElementById("filter-select");
       const historyContainer = document.getElementById("history-container");
+      const viewGroupedBtn = document.getElementById("view-grouped-btn");
+      const viewDateBtn = document.getElementById("view-date-btn");
 
-      function usesPlates(exercise) {
-        return PLATES_EXERCISES.has(exercise);
+      function isCableExercise(exercise) {
+        return Boolean(CABLE_EXERCISES[exercise]);
       }
 
       function formatLoad(value, exercise) {
-        return usesPlates(exercise) ? `${value} plates` : `${value} kg`;
+        return isCableExercise(exercise) ? value + " plates" : value + " kg";
       }
 
       function getTodayInfo() {
@@ -423,29 +558,30 @@
         const year = now.getFullYear();
         const month = String(now.getMonth() + 1).padStart(2, "0");
         const day = String(now.getDate()).padStart(2, "0");
-        const dateStr = `${year}-${month}-${day}`;
-        const weekday = now.toLocaleDateString("en-US", { weekday: "long" });
-        return { dateStr, weekday };
+        const dateStr = year + "-" + month + "-" + day;
+        const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const weekday = weekdays[now.getDay()];
+        return { dateStr: dateStr, weekday: weekday };
       }
 
       function getLogs() {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            memoryLogs = JSON.parse(raw);
+            memoryLogs = JSON.parse(raw) || [];
           }
-          return Array.isArray(memoryLogs) ? memoryLogs : [];
-        } catch (err) {
-          return Array.isArray(memoryLogs) ? memoryLogs : [];
+        } catch (e) {
+          // Fallback to in-memory storage in restricted sandboxed previews
         }
+        return memoryLogs;
       }
 
       function saveLogs(logs) {
         memoryLogs = logs;
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-        } catch (err) {
-          // Ignore storage quota / sandboxed SecurityError; memoryLogs keeps session alive
+        } catch (e) {
+          // Fallback to in-memory storage in restricted sandboxed previews
         }
       }
 
@@ -459,7 +595,7 @@
 
       function syncLoadInputMode() {
         const ex = exerciseSelect.value;
-        if (usesPlates(ex)) {
+        if (isCableExercise(ex)) {
           loadLabel.textContent = "Plates";
           loadInput.step = "0.5";
           loadInput.placeholder = "e.g. 6";
@@ -472,9 +608,11 @@
 
       function populateExercises() {
         const day = daySelect.value || "Push";
-        const list = EXERCISES[day] || EXERCISES.Push;
+        const list = EXERCISES[day] || [];
         exerciseSelect.innerHTML = list
-          .map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`)
+          .map(function (ex) {
+            return '<option value="' + escapeHtml(ex) + '">' + escapeHtml(ex) + "</option>";
+          })
           .join("");
         syncLoadInputMode();
         updateLastSession();
@@ -483,135 +621,288 @@
       function updateLastSession() {
         const selectedExercise = exerciseSelect.value;
         const logs = getLogs();
-        const { dateStr: today } = getTodayInfo();
+        const today = getTodayInfo().dateStr;
 
-        // Prefer most recent entry from a previous date; fallback to any prior entry today
-        const prevSessionLogs = logs.filter(
-          (item) => item.exercise === selectedExercise && item.date !== today
-        );
-        const matchingLogs =
-          prevSessionLogs.length > 0
-            ? prevSessionLogs
-            : logs.filter((item) => item.exercise === selectedExercise);
+        const prevSessionLogs = logs.filter(function (item) {
+          return item.exercise === selectedExercise && item.date !== today;
+        });
+        const matchingLogs = prevSessionLogs.length > 0
+          ? prevSessionLogs
+          : logs.filter(function (item) {
+              return item.exercise === selectedExercise;
+            });
 
         if (matchingLogs.length === 0) {
           lastSessionValue.textContent = "No previous log";
         } else {
           const latest = matchingLogs[0];
-          lastSessionValue.textContent = `${formatLoad(latest.load, selectedExercise)} × ${latest.reps} reps`;
+          lastSessionValue.textContent = formatLoad(latest.load, selectedExercise) + " × " + latest.reps + " reps";
         }
+      }
+
+      function renderHierarchicalView(sorted) {
+        const dayOrder = ["Push", "Pull", "Legs"];
+        const dayMap = {};
+
+        sorted.forEach(function (entry) {
+          const dayName = entry.day || "Other";
+          if (!dayMap[dayName]) {
+            dayMap[dayName] = {
+              exercises: {},
+              exerciseOrder: [],
+              totalSets: 0
+            };
+          }
+          const dayBucket = dayMap[dayName];
+          dayBucket.totalSets += 1;
+
+          const exName = entry.exercise || "Unknown Exercise";
+          if (!dayBucket.exercises[exName]) {
+            dayBucket.exercises[exName] = [];
+            dayBucket.exerciseOrder.push(exName);
+          }
+          dayBucket.exercises[exName].push(entry);
+        });
+
+        const presentDays = dayOrder.filter(function (d) {
+          return Boolean(dayMap[d]);
+        });
+        Object.keys(dayMap).forEach(function (d) {
+          if (presentDays.indexOf(d) === -1) presentDays.push(d);
+        });
+
+        historyContainer.innerHTML = presentDays
+          .map(function (dayName) {
+            const dayBucket = dayMap[dayName];
+            const isDayCollapsed = Boolean(collapsedDays[dayName]);
+            const exCount = dayBucket.exerciseOrder.length;
+            const setCount = dayBucket.totalSets;
+
+            // Keep canonical exercise order first, then any custom/legacy exercises
+            const canonical = EXERCISES[dayName] || [];
+            const orderedExercises = canonical
+              .filter(function (ex) {
+                return Boolean(dayBucket.exercises[ex]);
+              })
+              .concat(
+                dayBucket.exerciseOrder.filter(function (ex) {
+                  return canonical.indexOf(ex) === -1;
+                })
+              );
+
+            const exerciseCardsHtml = orderedExercises
+              .map(function (exName) {
+                const entries = dayBucket.exercises[exName];
+                const exKey = dayName + "::" + exName;
+                const isExCollapsed = Boolean(collapsedExercises[exKey]);
+                const latestEntry = entries[0];
+                const latestSummary = formatLoad(latestEntry.load, exName) + " × " + latestEntry.reps;
+
+                const setRows = entries
+                  .map(function (entry) {
+                    return (
+                      "<tr>" +
+                      "<td>" + escapeHtml(entry.date) + " (" + escapeHtml(entry.weekday) + ")</td>" +
+                      "<td>Set " + escapeHtml(entry.set) + "</td>" +
+                      "<td>" + escapeHtml(formatLoad(entry.load, entry.exercise)) + "</td>" +
+                      "<td>" + escapeHtml(entry.reps) + "</td>" +
+                      '<td><button type="button" class="btn-delete" data-delete-id="' + escapeHtml(entry.id) + '">Delete</button></td>' +
+                      "</tr>"
+                    );
+                  })
+                  .join("");
+
+                return (
+                  '<div class="exercise-accordion' + (isExCollapsed ? " collapsed" : "") + '">' +
+                    '<div class="exercise-accordion-header" data-toggle-ex="' + escapeHtml(exKey) + '">' +
+                      '<div class="exercise-accordion-left">' +
+                        '<span class="chevron">&#9662;</span>' +
+                        "<span>" + escapeHtml(exName) + "</span>" +
+                      "</div>" +
+                      '<div class="exercise-accordion-meta">' +
+                        entries.length + (entries.length === 1 ? " set" : " sets") + " &bull; Last: " + escapeHtml(latestSummary) +
+                      "</div>" +
+                    "</div>" +
+                    '<div class="exercise-accordion-body">' +
+                      "<table>" +
+                        "<thead>" +
+                          "<tr>" +
+                            "<th>Date</th>" +
+                            "<th>Set</th>" +
+                            "<th>Weight / Plates</th>" +
+                            "<th>Reps</th>" +
+                            "<th>Action</th>" +
+                          "</tr>" +
+                        "</thead>" +
+                        "<tbody>" + setRows + "</tbody>" +
+                      "</table>" +
+                    "</div>" +
+                  "</div>"
+                );
+              })
+              .join("");
+
+            return (
+              '<div class="day-hierarchy-card' + (isDayCollapsed ? " collapsed" : "") + '">' +
+                '<div class="day-hierarchy-header" data-toggle-day="' + escapeHtml(dayName) + '">' +
+                  '<div class="day-hierarchy-title">' +
+                    '<span class="chevron">&#9662;</span>' +
+                    '<span class="badge badge-' + escapeHtml(dayName) + '">' + escapeHtml(dayName) + " Day</span>" +
+                  "</div>" +
+                  '<div class="day-hierarchy-meta">' +
+                    exCount + (exCount === 1 ? " exercise" : " exercises") + " &bull; " + setCount + (setCount === 1 ? " set" : " sets") +
+                  "</div>" +
+                "</div>" +
+                '<div class="day-hierarchy-body">' + exerciseCardsHtml + "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      function renderDateView(sorted) {
+        const groups = {};
+        sorted.forEach(function (entry) {
+          const key = entry.date + " (" + entry.weekday + ")";
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(entry);
+        });
+
+        historyContainer.innerHTML = Object.keys(groups)
+          .map(function (groupTitle) {
+            const entries = groups[groupTitle];
+            const rows = entries
+              .map(function (entry) {
+                return (
+                  "<tr>" +
+                  "<td>" + escapeHtml(entry.date) + "</td>" +
+                  "<td>" + escapeHtml(entry.weekday) + "</td>" +
+                  '<td><span class="badge badge-' + escapeHtml(entry.day) + '">' + escapeHtml(entry.day) + "</span></td>" +
+                  "<td>" + escapeHtml(entry.exercise) + "</td>" +
+                  "<td>" + escapeHtml(entry.set) + "</td>" +
+                  "<td>" + escapeHtml(formatLoad(entry.load, entry.exercise)) + "</td>" +
+                  "<td>" + escapeHtml(entry.reps) + "</td>" +
+                  '<td><button type="button" class="btn-delete" data-delete-id="' + escapeHtml(entry.id) + '">Delete</button></td>' +
+                  "</tr>"
+                );
+              })
+              .join("");
+
+            return (
+              '<div class="date-group">' +
+              '<div class="date-label">' + escapeHtml(groupTitle) + "</div>" +
+              '<div class="table-wrap">' +
+              "<table>" +
+              "<thead>" +
+              "<tr>" +
+              "<th>Date</th>" +
+              "<th>Weekday</th>" +
+              "<th>Day</th>" +
+              "<th>Exercise</th>" +
+              "<th>Set</th>" +
+              "<th>Weight / Plates</th>" +
+              "<th>Reps</th>" +
+              "<th>Action</th>" +
+              "</tr>" +
+              "</thead>" +
+              "<tbody>" + rows + "</tbody>" +
+              "</table>" +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
       }
 
       function renderHistory() {
         const logs = getLogs();
         const filter = filterSelect.value;
 
-        const filtered =
-          filter === "All" ? logs : logs.filter((item) => item.day === filter);
+        const filtered = filter === "All"
+          ? logs
+          : logs.filter(function (item) {
+              return item.day === filter;
+            });
 
         if (filtered.length === 0) {
-          historyContainer.innerHTML = `<div class="empty-state">No workout entries found.</div>`;
+          historyContainer.innerHTML = '<div class="empty-state">No workout entries found.</div>';
           return;
         }
 
-        // Sort newest first by date, then newest timestamp
-        const sorted = [...filtered].sort((a, b) => {
+        const sorted = filtered.slice().sort(function (a, b) {
           if (b.date !== a.date) return b.date.localeCompare(a.date);
           return b.id - a.id;
         });
 
-        // Group entries by Date + Weekday
-        const groups = {};
-        sorted.forEach((entry) => {
-          const key = `${entry.date} (${entry.weekday})`;
-          if (!groups[key]) groups[key] = [];
-          groups[key].push(entry);
-        });
-
-        historyContainer.innerHTML = Object.entries(groups)
-          .map(([groupTitle, entries]) => {
-            const rows = entries
-              .map(
-                (entry) => `
-                <tr>
-                  <td>${escapeHtml(entry.date)}</td>
-                  <td>${escapeHtml(entry.weekday)}</td>
-                  <td><span class="badge badge-${escapeHtml(entry.day)}">${escapeHtml(entry.day)}</span></td>
-                  <td>${escapeHtml(entry.exercise)}</td>
-                  <td>${escapeHtml(entry.set)}</td>
-                  <td>${escapeHtml(formatLoad(entry.load, entry.exercise))}</td>
-                  <td>${escapeHtml(entry.reps)}</td>
-                  <td>
-                    <button type="button" class="btn-delete" data-delete-id="${entry.id}">Delete</button>
-                  </td>
-                </tr>
-              `
-              )
-              .join("");
-
-            return `
-              <div class="date-group">
-                <div class="date-label">${escapeHtml(groupTitle)}</div>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Date</th>
-                        <th>Weekday</th>
-                        <th>Day</th>
-                        <th>Exercise</th>
-                        <th>Set</th>
-                        <th>Weight / Plates</th>
-                        <th>Reps</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>${rows}</tbody>
-                  </table>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
+        if (currentView === "grouped") {
+          renderHierarchicalView(sorted);
+        } else {
+          renderDateView(sorted);
+        }
       }
 
-      // Event delegation for Delete buttons (CSP-safe)
-      historyContainer.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-delete-id]");
-        if (!btn) return;
-        const id = Number(btn.getAttribute("data-delete-id"));
-        const logs = getLogs().filter((item) => item.id !== id);
-        saveLogs(logs);
-        updateLastSession();
+      historyContainer.addEventListener("click", function (e) {
+        const deleteBtn = e.target.closest("[data-delete-id]");
+        if (deleteBtn) {
+          const id = Number(deleteBtn.getAttribute("data-delete-id"));
+          const logs = getLogs().filter(function (item) {
+            return item.id !== id;
+          });
+          saveLogs(logs);
+          updateLastSession();
+          renderHistory();
+          return;
+        }
+
+        const exHeader = e.target.closest("[data-toggle-ex]");
+        if (exHeader) {
+          const exKey = exHeader.getAttribute("data-toggle-ex");
+          collapsedExercises[exKey] = !collapsedExercises[exKey];
+          renderHistory();
+          return;
+        }
+
+        const dayHeader = e.target.closest("[data-toggle-day]");
+        if (dayHeader) {
+          const dayName = dayHeader.getAttribute("data-toggle-day");
+          collapsedDays[dayName] = !collapsedDays[dayName];
+          renderHistory();
+        }
+      });
+
+      viewGroupedBtn.addEventListener("click", function () {
+        currentView = "grouped";
+        viewGroupedBtn.classList.add("active");
+        viewDateBtn.classList.remove("active");
         renderHistory();
       });
 
-      workoutForm.addEventListener("submit", (e) => {
+      viewDateBtn.addEventListener("click", function () {
+        currentView = "date";
+        viewDateBtn.classList.add("active");
+        viewGroupedBtn.classList.remove("active");
+        renderHistory();
+      });
+
+      workoutForm.addEventListener("submit", function (e) {
         e.preventDefault();
 
-        const loadVal = parseFloat(loadInput.value);
-        const repsVal = parseInt(repsInput.value, 10);
-        const setVal = parseInt(setInput.value, 10);
-
-        if (isNaN(loadVal) || isNaN(repsVal) || isNaN(setVal)) return;
-
-        const { dateStr, weekday } = getTodayInfo();
+        const todayInfo = getTodayInfo();
         const newEntry = {
           id: Date.now(),
-          date: dateStr,
-          weekday,
+          date: todayInfo.dateStr,
+          weekday: todayInfo.weekday,
           day: daySelect.value,
           exercise: exerciseSelect.value,
-          load: loadVal,
-          reps: repsVal,
-          set: setVal
+          load: parseFloat(loadInput.value),
+          reps: parseInt(repsInput.value, 10),
+          set: parseInt(setInput.value, 10)
         };
 
         const logs = getLogs();
         logs.unshift(newEntry);
         saveLogs(logs);
 
-        // Auto-increment set number for convenience
         setInput.value = newEntry.set + 1;
         repsInput.value = "";
 
@@ -619,12 +910,12 @@
         renderHistory();
       });
 
-      daySelect.addEventListener("change", () => {
+      daySelect.addEventListener("change", function () {
         setInput.value = 1;
         populateExercises();
       });
 
-      exerciseSelect.addEventListener("change", () => {
+      exerciseSelect.addEventListener("change", function () {
         setInput.value = 1;
         syncLoadInputMode();
         updateLastSession();
@@ -633,10 +924,8 @@
       filterSelect.addEventListener("change", renderHistory);
 
       function init() {
-        const { dateStr, weekday } = getTodayInfo();
-        if (currentDateDisplay) {
-          currentDateDisplay.textContent = `${weekday}, ${dateStr}`;
-        }
+        const todayInfo = getTodayInfo();
+        currentDateDisplay.textContent = todayInfo.weekday + ", " + todayInfo.dateStr;
         populateExercises();
         renderHistory();
       }
