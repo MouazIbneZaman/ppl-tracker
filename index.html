@@ -7,11 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f1115">
   <link rel="manifest" href="manifest.json">
+  <!-- Register PWA service worker over HTTP/HTTPS for installability and offline resilience -->
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   </script>
+  <!-- Load Chart.js v4 for Muscle Group Breakdown and Overall Progression charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #0f1115;
@@ -37,8 +40,9 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 16px 16px 92px;
       line-height: 1.5;
+      overflow-x: hidden;
     }
 
     .container {
@@ -160,6 +164,30 @@
     button.btn-primary:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .auth-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .history-header {
@@ -454,6 +482,389 @@
       font-size: 0.85rem;
     }
 
+    /* Home Dashboard Circular Rings & Muscle Pump Animation */
+    .dashboard-rings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .ring-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ring-visual {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      width: 96px;
+      height: 96px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.16);
+      stroke-width: 8;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-progress-calories {
+      stroke: #3b82f6;
+    }
+
+    .ring-progress-muscle {
+      stroke: url(#muscleRingGrad);
+    }
+
+    .ring-center-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .ring-emoji {
+      font-size: 1.35rem;
+      line-height: 1.1;
+      display: inline-block;
+    }
+
+    .ring-pct {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ring-card.muscle-ring-card .ring-emoji {
+      animation: muscleSubtlePump var(--pump-duration, 3.2s) ease-in-out infinite;
+    }
+
+    .ring-card.muscle-ring-card {
+      animation: muscleCardGlow var(--pump-duration, 3.2s) ease-in-out infinite;
+    }
+
+    .ring-card.flex-burst .ring-emoji,
+    .ring-card.flex-burst .ring-visual {
+      animation: muscleFlexBurst 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-card.flex-burst {
+      border-color: #a855f7;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.28);
+    }
+
+    @keyframes muscleSubtlePump {
+      0%, 100% {
+        transform: scale(1) rotate(0deg);
+      }
+      50% {
+        transform: scale(var(--pump-scale, 1.08)) rotate(-4deg);
+      }
+    }
+
+    @keyframes muscleCardGlow {
+      0%, 100% {
+        border-color: var(--border);
+      }
+      50% {
+        border-color: rgba(168, 85, 247, 0.45);
+      }
+    }
+
+    @keyframes muscleFlexBurst {
+      0% {
+        transform: scale(1) rotate(0deg);
+      }
+      28% {
+        transform: scale(1.26) rotate(-10deg);
+      }
+      55% {
+        transform: scale(0.95) rotate(6deg);
+      }
+      78% {
+        transform: scale(1.14) rotate(-4deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .ring-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ring-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .ring-primary-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .ring-sub-val {
+      font-size: 0.84rem;
+      color: #93c5fd;
+      margin-top: 4px;
+    }
+
+    .ring-sub-val.muscle-sub {
+      color: #d8b4fe;
+    }
+
+    .muscle-anatomy-panel {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .body-figure-svg {
+      width: 66px;
+      height: 104px;
+      flex-shrink: 0;
+      background: rgba(15, 17, 21, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .body-outline {
+      fill: #232834;
+      stroke: #475569;
+      stroke-width: 1.4;
+    }
+
+    .muscle-target-zone {
+      fill: transparent;
+      stroke: transparent;
+      transition: fill 0.25s ease, stroke 0.25s ease, opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    .muscle-target-zone.active-target {
+      fill: #ef4444;
+      stroke: #fca5a5;
+      stroke-width: 1;
+      opacity: 0.92;
+      animation: targetRedPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes targetRedPulse {
+      0%, 100% {
+        opacity: 0.75;
+        filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.55));
+      }
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.95));
+      }
+    }
+
+    .muscle-target-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .muscle-target-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .muscle-target-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 6px #ef4444;
+    }
+
+    .muscle-target-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .muscle-target-head {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    /* Progress Tab Styling */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .progress-header h2 {
+      font-size: 1.15rem;
+    }
+
+    .timeframe-pills {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .timeframe-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .timeframe-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .chart-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .chart-card-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .chart-card-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .chart-metric-select {
+      width: auto;
+      min-width: 175px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    /* Fixed Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(24, 27, 34, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .bottom-nav-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .nav-tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .nav-tab-btn.active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: var(--text);
+    }
+
     @media (max-width: 640px) {
       .form-grid {
         grid-template-columns: 1fr;
@@ -463,6 +874,12 @@
       }
       .last-session-box {
         grid-column: 1 / -1;
+      }
+      .dashboard-rings-grid {
+        grid-template-columns: 1fr;
+      }
+      .chart-canvas-wrap {
+        height: 230px;
       }
     }
   </style>
@@ -480,88 +897,244 @@
 
     <div class="card auth-gate" id="authGate">
       <h2>Sign in to Your Workout Log</h2>
-      <p>Sign in with your Google account to sync your personal Push / Pull / Legs sessions securely in the cloud.</p>
-      <button type="button" class="btn-primary" id="googleSignInBtn">Sign in with Google</button>
+      <p>Sign in with your Google account to sync your personal Push / Pull / Legs sessions securely in the cloud, or log right away as a guest.</p>
+      <div class="auth-actions">
+        <button type="button" class="btn-primary" id="googleSignInBtn">Sign in with Google</button>
+        <button type="button" class="btn-secondary" id="guestSignInBtn">Log as Guest</button>
+      </div>
       <div class="auth-error" id="authError"></div>
     </div>
 
     <div id="trackerApp" style="display: none;">
-      <div class="card">
-        <form id="workoutForm">
-          <div class="form-grid">
-            <div>
-              <label for="daySelect">Workout Day</label>
-              <select id="daySelect">
-                <option value="Push">Push</option>
-                <option value="Pull">Pull</option>
-                <option value="Legs">Legs</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="exerciseSelect">Exercise</label>
-              <select id="exerciseSelect">
-                <option value="Bench Press">Bench Press</option>
-                <option value="Incline Bench Press">Incline Bench Press</option>
-                <option value="Incline Dumbbell Press">Incline Dumbbell Press</option>
-                <option value="Overhead Extension">Overhead Extension</option>
-                <option value="Triceps Pushdown">Triceps Pushdown</option>
-              </select>
-            </div>
-
-            <div class="inputs-row full-width">
-              <div id="weightFieldContainer">
-                <label for="weightSelect" id="weightLabel">Weight (kg)</label>
-                <select id="weightSelect" required></select>
-              </div>
-
-              <div>
-                <label for="repsSelect">Reps</label>
-                <select id="repsSelect" required></select>
-              </div>
-
-              <div>
-                <label for="setInput">Set #</label>
-                <input type="number" id="setInput" value="1" min="1" required />
-              </div>
-
-              <div class="last-session-box">
-                <span class="title">Last Session</span>
-                <strong id="lastSessionText">No previous log</strong>
+      <!-- Home Tab: Progress Rings, Anatomy Target & Workout Logger -->
+      <section id="homeTabSection">
+        <div class="dashboard-rings-grid" aria-label="Workout progress rings">
+          <div class="ring-card">
+            <div class="ring-visual">
+              <svg class="ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="ring-track" cx="50" cy="50" r="40"></circle>
+                <circle
+                  class="ring-progress ring-progress-calories"
+                  id="caloriesRingCircle"
+                  cx="50"
+                  cy="50"
+                  r="40"
+                ></circle>
+              </svg>
+              <div class="ring-center-label">
+                <span class="ring-emoji" aria-hidden="true">🔥</span>
+                <span class="ring-pct" id="caloriesRingPct">0%</span>
               </div>
             </div>
-
-            <div class="full-width">
-              <button type="submit" class="btn-primary" id="addEntryBtn">Add Entry</button>
+            <div class="ring-info">
+              <div class="ring-kicker">Calories Burned</div>
+              <div class="ring-primary-val" id="todayCaloriesText">0 kcal</div>
+              <div class="ring-sub-val" id="weeklyCaloriesText">This week: 0 kcal</div>
             </div>
           </div>
-        </form>
-      </div>
 
-      <div class="history-header">
-        <h2>Workout History</h2>
-        <div class="history-controls">
-          <div class="view-toggle" role="group" aria-label="History view mode">
-            <button type="button" class="view-btn active" id="viewGroupedBtn">Grouped</button>
-            <button type="button" class="view-btn" id="viewDateBtn">By Date</button>
+          <div class="ring-card muscle-ring-card" id="muscleRingCard">
+            <div class="ring-visual" id="muscleRingVisual">
+              <svg class="ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <defs>
+                  <linearGradient id="muscleRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#10b981"></stop>
+                    <stop offset="100%" stop-color="#a855f7"></stop>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="50" cy="50" r="40"></circle>
+                <circle
+                  class="ring-progress ring-progress-muscle"
+                  id="muscleRingCircle"
+                  cx="50"
+                  cy="50"
+                  r="40"
+                ></circle>
+              </svg>
+              <div class="ring-center-label">
+                <span class="ring-emoji" id="musclePumpIcon" aria-hidden="true">💪</span>
+                <span class="ring-pct" id="muscleRingPct">0%</span>
+              </div>
+            </div>
+            <div class="ring-info">
+              <div class="ring-kicker">Est. Muscle Built This Week</div>
+              <div class="ring-primary-val" id="weeklyMuscleText">0g / 250g</div>
+              <div class="ring-sub-val muscle-sub" id="weeklySetsText">0 sets (Mon–Sun)</div>
+
+              <div class="muscle-anatomy-panel" aria-live="polite">
+                <svg class="body-figure-svg" viewBox="0 0 80 128" aria-hidden="true">
+                  <circle class="body-outline" cx="40" cy="14" r="8"></circle>
+                  <rect class="body-outline" x="36.5" y="21" width="7" height="6" rx="2"></rect>
+                  <path class="body-outline" d="M22 29 L58 29 L63 42 L68 68 L61 70 L56 47 L53 74 L27 74 L24 47 L19 70 L12 68 L17 42 Z"></path>
+                  <path class="body-outline" d="M27 74 L39 74 L38 119 L28 119 L29 88 L25 88 Z"></path>
+                  <path class="body-outline" d="M41 74 L53 74 L55 88 L51 88 L52 119 L42 119 Z"></path>
+
+                  <!-- Highlightable anatomical zones -->
+                  <rect id="zoneUpperChest" class="muscle-target-zone" x="25" y="31" width="30" height="7" rx="3"></rect>
+                  <rect id="zoneMidChest" class="muscle-target-zone" x="26" y="39" width="28" height="8" rx="3"></rect>
+                  <rect id="zoneUpperBack" class="muscle-target-zone" x="25" y="32" width="30" height="12" rx="4"></rect>
+                  <rect id="zoneLowerBack" class="muscle-target-zone" x="29" y="54" width="22" height="14" rx="4"></rect>
+                  <ellipse id="zoneFrontDelt" class="muscle-target-zone" cx="21" cy="34" rx="5.5" ry="5"></ellipse>
+                  <ellipse id="zoneFrontDeltR" class="muscle-target-zone" cx="59" cy="34" rx="5.5" ry="5"></ellipse>
+                  <ellipse id="zoneSideDelt" class="muscle-target-zone" cx="19" cy="36" rx="5.5" ry="6"></ellipse>
+                  <ellipse id="zoneSideDeltR" class="muscle-target-zone" cx="61" cy="36" rx="5.5" ry="6"></ellipse>
+                  <rect id="zoneBiceps" class="muscle-target-zone" x="16" y="42" width="6.5" height="13" rx="3"></rect>
+                  <rect id="zoneBicepsR" class="muscle-target-zone" x="57.5" y="42" width="6.5" height="13" rx="3"></rect>
+                  <rect id="zoneTriceps" class="muscle-target-zone" x="14.5" y="44" width="6" height="15" rx="3"></rect>
+                  <rect id="zoneTricepsR" class="muscle-target-zone" x="59.5" y="44" width="6" height="15" rx="3"></rect>
+                  <rect id="zoneQuads" class="muscle-target-zone" x="28" y="77" width="10" height="26" rx="4"></rect>
+                  <rect id="zoneQuadsR" class="muscle-target-zone" x="42" y="77" width="10" height="26" rx="4"></rect>
+                </svg>
+                <div class="muscle-target-meta">
+                  <div class="muscle-target-badge">
+                    <span class="muscle-target-dot"></span>
+                    <span>Target Zone</span>
+                  </div>
+                  <div class="muscle-target-name" id="targetMuscleName">Mid Chest</div>
+                  <div class="muscle-target-head" id="targetMuscleHead">Sternal Head (Flat Press)</div>
+                </div>
+              </div>
+            </div>
           </div>
-
-          <select id="filterDaySelect" aria-label="Filter by workout day">
-            <option value="All">All Days</option>
-            <option value="Push">Push</option>
-            <option value="Pull">Pull</option>
-            <option value="Legs">Legs</option>
-          </select>
-
-          <select id="filterExerciseSelect" aria-label="Filter by exercise">
-            <option value="All">All Exercises</option>
-          </select>
         </div>
-      </div>
 
-      <div id="historyContainer">
-        <div class="empty-state">Loading cloud workouts...</div>
-      </div>
+        <div class="card">
+          <form id="workoutForm">
+            <div class="form-grid">
+              <div>
+                <label for="daySelect">Workout Day</label>
+                <select id="daySelect">
+                  <option value="Push">Push</option>
+                  <option value="Pull">Pull</option>
+                  <option value="Legs">Legs</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="exerciseSelect">Exercise</label>
+                <select id="exerciseSelect">
+                  <option value="Bench Press">Bench Press</option>
+                  <option value="Incline Bench Press">Incline Bench Press</option>
+                  <option value="Incline Dumbbell Press">Incline Dumbbell Press</option>
+                  <option value="Overhead Extension">Overhead Extension</option>
+                  <option value="Triceps Pushdown">Triceps Pushdown</option>
+                </select>
+              </div>
+
+              <div class="inputs-row full-width">
+                <div id="weightFieldContainer">
+                  <label for="weightSelect" id="weightLabel">Weight (kg)</label>
+                  <select id="weightSelect" required></select>
+                </div>
+
+                <div>
+                  <label for="repsSelect">Reps</label>
+                  <select id="repsSelect" required></select>
+                </div>
+
+                <div>
+                  <label for="setInput">Set #</label>
+                  <input type="number" id="setInput" value="1" min="1" required />
+                </div>
+
+                <div class="last-session-box">
+                  <span class="title">Last Session</span>
+                  <strong id="lastSessionText">No previous log</strong>
+                </div>
+              </div>
+
+              <div class="full-width">
+                <button type="submit" class="btn-primary" id="addEntryBtn">Add Entry</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- History Tab: Grouped & Date Views + Day/Exercise Filters -->
+      <section id="historyTabSection" style="display: none;">
+        <div class="history-header">
+          <h2>Workout History</h2>
+          <div class="history-controls">
+            <div class="view-toggle" role="group" aria-label="History view mode">
+              <button type="button" class="view-btn active" id="viewGroupedBtn">Grouped</button>
+              <button type="button" class="view-btn" id="viewDateBtn">By Date</button>
+            </div>
+
+            <select id="filterDaySelect" aria-label="Filter by workout day">
+              <option value="All">All Days</option>
+              <option value="Push">Push</option>
+              <option value="Pull">Pull</option>
+              <option value="Legs">Legs</option>
+            </select>
+
+            <select id="filterExerciseSelect" aria-label="Filter by exercise">
+              <option value="All">All Exercises</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="historyContainer">
+          <div class="empty-state">Loading cloud workouts...</div>
+        </div>
+      </section>
+
+      <!-- Progress Tab: Timeframe Selector + Muscle Group & Progression Charts -->
+      <section id="progressTabSection" style="display: none;">
+        <div class="progress-header">
+          <h2>Progression Analytics</h2>
+          <div class="timeframe-pills" role="group" aria-label="Progression timeframe">
+            <button type="button" class="timeframe-btn" data-timeframe="1w">1 Week</button>
+            <button type="button" class="timeframe-btn active" data-timeframe="1m">1 Month</button>
+            <button type="button" class="timeframe-btn" data-timeframe="3m">3 Months</button>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-card-title">Muscle Group Breakdown</div>
+              <div class="chart-card-subtitle" id="muscleChartSubtitle">Total sets completed by muscle group</div>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="muscleGroupChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-card-title">Overall Progression</div>
+              <div class="chart-card-subtitle" id="progressionChartSubtitle">Total volume lifted (kg) over time</div>
+            </div>
+            <select id="progressionLiftSelect" class="chart-metric-select" aria-label="Select exercise for progression chart">
+              <option value="ALL">All Exercises (Volume kg)</option>
+            </select>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="overallProgressionChartCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fixed Bottom Navigation Bar -->
+      <nav class="bottom-nav" aria-label="Primary navigation">
+        <div class="bottom-nav-inner">
+          <button type="button" class="nav-tab-btn active" id="navHomeBtn">
+            <span>🏠</span>
+            <span>Home</span>
+          </button>
+          <button type="button" class="nav-tab-btn" id="navHistoryBtn">
+            <span>📋</span>
+            <span>History</span>
+          </button>
+          <button type="button" class="nav-tab-btn" id="navProgressBtn">
+            <span>📈</span>
+            <span>Progress</span>
+          </button>
+        </div>
+      </nav>
     </div>
   </div>
 
@@ -620,6 +1193,16 @@
       ]
     };
 
+    const MUSCLE_GROUPS = ["Chest", "Back", "Shoulders", "Arms", "Legs"];
+
+    const MUSCLE_GROUP_COLORS = {
+      Chest: "#3b82f6",
+      Back: "#10b981",
+      Shoulders: "#f59e0b",
+      Arms: "#a855f7",
+      Legs: "#ec4899"
+    };
+
     const PLATE_OPTIONS = Array.from({ length: 15 }, (_, idx) => {
       const count = idx + 1;
       return count === 1 ? "1 Plate" : `${count} Plates`;
@@ -632,10 +1215,18 @@
       "85 kg", "90 kg", "95 kg", "100 kg"
     ];
 
+    const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
+
     let allLogs = [];
     let currentView = "grouped";
+    let activeTab = "home";
+    let selectedTimeframe = "1m";
+    let selectedProgressionLift = "ALL";
     let currentUser = null;
     let unsubscribeWorkouts = null;
+    let muscleBurstTimer = null;
+    let muscleGroupChartInstance = null;
+    let overallProgressionChartInstance = null;
     const collapsedDays = {};
     const collapsedExercises = {};
     let auth = null;
@@ -644,14 +1235,40 @@
     let workoutsCol = null;
     let cloudAvailable = false;
 
+    const RING_RADIUS = 40;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+    const DAILY_CALORIE_GOAL = 240;
+    const WEEKLY_MUSCLE_CAP_G = 250;
+
     const syncStatus = document.getElementById("syncStatus");
     const todayBadge = document.getElementById("todayBadge");
     const userBadge = document.getElementById("userBadge");
     const signOutBtn = document.getElementById("signOutBtn");
     const authGate = document.getElementById("authGate");
     const googleSignInBtn = document.getElementById("googleSignInBtn");
+    const guestSignInBtn = document.getElementById("guestSignInBtn");
     const authError = document.getElementById("authError");
     const trackerApp = document.getElementById("trackerApp");
+    const homeTabSection = document.getElementById("homeTabSection");
+    const historyTabSection = document.getElementById("historyTabSection");
+    const progressTabSection = document.getElementById("progressTabSection");
+    const navHomeBtn = document.getElementById("navHomeBtn");
+    const navHistoryBtn = document.getElementById("navHistoryBtn");
+    const navProgressBtn = document.getElementById("navProgressBtn");
+    const caloriesRingCircle = document.getElementById("caloriesRingCircle");
+    const caloriesRingPct = document.getElementById("caloriesRingPct");
+    const todayCaloriesText = document.getElementById("todayCaloriesText");
+    const weeklyCaloriesText = document.getElementById("weeklyCaloriesText");
+    const muscleRingCard = document.getElementById("muscleRingCard");
+    const muscleRingCircle = document.getElementById("muscleRingCircle");
+    const muscleRingPct = document.getElementById("muscleRingPct");
+    const weeklyMuscleText = document.getElementById("weeklyMuscleText");
+    const weeklySetsText = document.getElementById("weeklySetsText");
+    const targetMuscleName = document.getElementById("targetMuscleName");
+    const targetMuscleHead = document.getElementById("targetMuscleHead");
+    const muscleChartSubtitle = document.getElementById("muscleChartSubtitle");
+    const progressionChartSubtitle = document.getElementById("progressionChartSubtitle");
+    const progressionLiftSelect = document.getElementById("progressionLiftSelect");
     const workoutForm = document.getElementById("workoutForm");
     const daySelect = document.getElementById("daySelect");
     const exerciseSelect = document.getElementById("exerciseSelect");
@@ -666,9 +1283,211 @@
     const filterExerciseSelect = document.getElementById("filterExerciseSelect");
     const historyContainer = document.getElementById("historyContainer");
 
+    const ANATOMY_ZONES = {
+      zoneUpperChest: document.getElementById("zoneUpperChest"),
+      zoneMidChest: document.getElementById("zoneMidChest"),
+      zoneUpperBack: document.getElementById("zoneUpperBack"),
+      zoneLowerBack: document.getElementById("zoneLowerBack"),
+      zoneFrontDelt: document.getElementById("zoneFrontDelt"),
+      zoneFrontDeltR: document.getElementById("zoneFrontDeltR"),
+      zoneSideDelt: document.getElementById("zoneSideDelt"),
+      zoneSideDeltR: document.getElementById("zoneSideDeltR"),
+      zoneBiceps: document.getElementById("zoneBiceps"),
+      zoneBicepsR: document.getElementById("zoneBicepsR"),
+      zoneTriceps: document.getElementById("zoneTriceps"),
+      zoneTricepsR: document.getElementById("zoneTricepsR"),
+      zoneQuads: document.getElementById("zoneQuads"),
+      zoneQuadsR: document.getElementById("zoneQuadsR")
+    };
+
+    /**
+     * Checks whether the current session is a local guest session.
+     */
+    function isGuestUser(user) {
+      return Boolean(user && user.isGuest);
+    }
+
+    /**
+     * Loads local guest workout entries from localStorage.
+     */
+    function loadGuestLogs() {
+      try {
+        const raw = localStorage.getItem(GUEST_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    /**
+     * Persists local guest workout entries to localStorage.
+     */
+    function saveGuestLogs(logs) {
+      try {
+        localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(logs));
+      } catch (err) {
+        console.warn("Unable to save guest workouts locally:", err);
+      }
+    }
+
+    /**
+     * Maps an exercise and workout day to its anatomical muscle head and body diagram zones.
+     * Incline Curl is explicitly mapped to Biceps Long Head rather than Chest.
+     */
+    function getTargetedMuscleInfo(exerciseName, dayName) {
+      const ex = String(exerciseName || "").trim();
+      const lower = ex.toLowerCase();
+
+      if (lower.includes("incline curl")) {
+        return {
+          muscleGroup: "Arms",
+          name: "Biceps",
+          head: "Long Head (Supinated Stretch)",
+          zones: ["zoneBiceps", "zoneBicepsR"]
+        };
+      }
+      if (lower.includes("preacher curl")) {
+        return {
+          muscleGroup: "Arms",
+          name: "Biceps",
+          head: "Short Head (Peak & Inner)",
+          zones: ["zoneBiceps", "zoneBicepsR"]
+        };
+      }
+      if (lower.includes("curl")) {
+        return {
+          muscleGroup: "Arms",
+          name: "Biceps",
+          head: "Short & Long Head",
+          zones: ["zoneBiceps", "zoneBicepsR"]
+        };
+      }
+      if (lower.includes("overhead extension")) {
+        return {
+          muscleGroup: "Arms",
+          name: "Triceps",
+          head: "Long Head (Overhead Stretch)",
+          zones: ["zoneTriceps", "zoneTricepsR"]
+        };
+      }
+      if (lower.includes("pushdown") || lower.includes("tricep")) {
+        return {
+          muscleGroup: "Arms",
+          name: "Triceps",
+          head: "Lateral & Medial Heads",
+          zones: ["zoneTriceps", "zoneTricepsR"]
+        };
+      }
+      if (lower.includes("incline") && (lower.includes("press") || lower.includes("chest"))) {
+        return {
+          muscleGroup: "Chest",
+          name: "Upper Chest",
+          head: "Clavicular Head (Incline Angle)",
+          zones: ["zoneUpperChest"]
+        };
+      }
+      if (lower.includes("bench press") || lower.includes("chest")) {
+        return {
+          muscleGroup: "Chest",
+          name: "Mid Chest",
+          head: "Sternal Head (Flat Press)",
+          zones: ["zoneMidChest"]
+        };
+      }
+      if (lower.includes("cable raises") || lower.includes("lateral raise")) {
+        return {
+          muscleGroup: "Shoulders",
+          name: "Side Delts",
+          head: "Lateral Deltoid (Abduction)",
+          zones: ["zoneSideDelt", "zoneSideDeltR"]
+        };
+      }
+      if (lower.includes("arnold press") || lower.includes("overhead press") || lower.includes("shoulder")) {
+        return {
+          muscleGroup: "Shoulders",
+          name: "Front & Side Delts",
+          head: "Anterior & Lateral Heads",
+          zones: ["zoneFrontDelt", "zoneFrontDeltR", "zoneSideDelt", "zoneSideDeltR"]
+        };
+      }
+      if (lower.includes("lat pulldown")) {
+        return {
+          muscleGroup: "Back",
+          name: "Lats & Upper Back",
+          head: "Latissimus Dorsi (Vertical Pull)",
+          zones: ["zoneUpperBack", "zoneLowerBack"]
+        };
+      }
+      if (lower.includes("t-bar") || lower.includes("row")) {
+        return {
+          muscleGroup: "Back",
+          name: "Mid / Lower Back",
+          head: "Rhomboids, Traps & Lower Back",
+          zones: ["zoneUpperBack", "zoneLowerBack"]
+        };
+      }
+      if (lower.includes("squat") || lower.includes("lunge") || lower.includes("leg")) {
+        return {
+          muscleGroup: "Legs",
+          name: "Quads & Glutes",
+          head: "Rectus Femoris, Vasti & Gluteus",
+          zones: ["zoneQuads", "zoneQuadsR"]
+        };
+      }
+
+      if (dayName === "Pull") {
+        return {
+          muscleGroup: "Back",
+          name: "Back & Lats",
+          head: "Upper & Lower Back",
+          zones: ["zoneUpperBack", "zoneLowerBack"]
+        };
+      }
+      if (dayName === "Legs") {
+        return {
+          muscleGroup: "Legs",
+          name: "Legs",
+          head: "Quads, Hamstrings & Glutes",
+          zones: ["zoneQuads", "zoneQuadsR"]
+        };
+      }
+      return {
+        muscleGroup: "Chest",
+        name: "Mid Chest",
+        head: "Sternal Head",
+        zones: ["zoneMidChest"]
+      };
+    }
+
+    /**
+     * Highlights the active target muscle zones in red on the anatomical silhouette.
+     */
+    function updateMuscleTargetAnatomy() {
+      const selectedExercise = exerciseSelect ? exerciseSelect.value : "";
+      const selectedDay = daySelect ? daySelect.value : "Push";
+      const info = getTargetedMuscleInfo(selectedExercise, selectedDay);
+
+      if (targetMuscleName) {
+        targetMuscleName.textContent = info.name;
+      }
+      if (targetMuscleHead) {
+        targetMuscleHead.textContent = info.head;
+      }
+
+      const activeSet = new Set(info.zones || []);
+      Object.entries(ANATOMY_ZONES).forEach(([zoneId, el]) => {
+        if (!el) return;
+        el.classList.toggle("active-target", activeSet.has(zoneId));
+      });
+    }
+
+    /**
+     * Populates the Reps selector with options from 1 to 30.
+     */
     function populateRepsOptions(selectedReps = 10) {
       const target = String(selectedReps ?? 10);
-      repsSelect.innerHTML = Array.from({ length: 15 }, (_, idx) => {
+      repsSelect.innerHTML = Array.from({ length: 30 }, (_, idx) => {
         const val = String(idx + 1);
         return `<option value="${val}"${val === target ? " selected" : ""}>${val}</option>`;
       }).join("");
@@ -677,6 +1496,9 @@
       }
     }
 
+    /**
+     * Determines whether an exercise uses cable plates rather than barbell/dumbbell weight.
+     */
     function isPlatesExercise(exercise) {
       const normalized = String(exercise || "").trim().toLowerCase();
       if (!normalized) return false;
@@ -691,6 +1513,9 @@
       return normalized.includes("cable") || plateExercises.includes(normalized);
     }
 
+    /**
+     * Formats weight/plate values without appending duplicate units.
+     */
     function formatLoad(value, exercise) {
       if (value === null || value === undefined || value === "") return "";
       const str = String(value).trim();
@@ -705,6 +1530,20 @@
         return `${num} kg`;
       }
       return str;
+    }
+
+    /**
+     * Extracts numeric kg equivalent from a weight or plate string for progression analytics.
+     */
+    function parseNumericWeightKg(value) {
+      if (value === null || value === undefined || value === "") return 0;
+      const str = String(value).trim().toLowerCase();
+      if (str.includes("plate")) {
+        const plates = parseFloat(str.replace(/[^0-9.]/g, ""));
+        return Number.isNaN(plates) ? 0 : plates * 5;
+      }
+      const num = parseFloat(str.replace(/[^0-9.]/g, ""));
+      return Number.isNaN(num) ? 0 : num;
     }
 
     function getCurrentWeightValue() {
@@ -733,6 +1572,337 @@
       const dateStr = `${year}-${month}-${day}`;
       const weekday = now.toLocaleDateString(undefined, { weekday: "long" });
       return { dateStr, weekday };
+    }
+
+    function getCurrentWeekBounds() {
+      const now = new Date();
+      const dayOfWeek = now.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+      const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+
+      const toIso = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const dt = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${dt}`;
+      };
+
+      return { startIso: toIso(monday), endIso: toIso(sunday) };
+    }
+
+    function getTimeframeStartDateStr(timeframeKey) {
+      const now = new Date();
+      const daysBack = timeframeKey === "1w" ? 7 : timeframeKey === "3m" ? 90 : 30;
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (daysBack - 1));
+      const y = start.getFullYear();
+      const m = String(start.getMonth() + 1).padStart(2, "0");
+      const d = String(start.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTimeframeLabel(timeframeKey) {
+      if (timeframeKey === "1w") return "Last 1 Week";
+      if (timeframeKey === "3m") return "Last 3 Months";
+      return "Last 1 Month";
+    }
+
+    /**
+     * Triggers a flex/pump burst animation on the muscle ring card when logging a new set.
+     */
+    function triggerMuscleFlexBurst() {
+      if (!muscleRingCard) return;
+      muscleRingCard.classList.remove("flex-burst");
+      void muscleRingCard.offsetWidth;
+      muscleRingCard.classList.add("flex-burst");
+      if (muscleBurstTimer) {
+        clearTimeout(muscleBurstTimer);
+      }
+      muscleBurstTimer = setTimeout(() => {
+        muscleRingCard.classList.remove("flex-burst");
+      }, 780);
+    }
+
+    /**
+     * Updates both circular progress rings (Calories Burned and Est. Muscle Built This Week)
+     * and adjusts the continuous muscle-pump cadence based on weekly set progress.
+     */
+    function updateDashboardRings() {
+      if (!caloriesRingCircle || !muscleRingCircle) return;
+
+      const { dateStr: todayIso } = getTodayInfo();
+      const { startIso, endIso } = getCurrentWeekBounds();
+
+      let todaySets = 0;
+      let weeklySets = 0;
+
+      allLogs.forEach((entry) => {
+        const entryDate = entry.date || "";
+        if (entryDate === todayIso) {
+          todaySets += 1;
+        }
+        if (entryDate >= startIso && entryDate <= endIso) {
+          weeklySets += 1;
+        }
+      });
+
+      const todayCalories = todaySets * 12;
+      const weeklyCalories = weeklySets * 12;
+      const calorieRatio = Math.min(1, todayCalories / DAILY_CALORIE_GOAL);
+      const caloriePct = Math.round(calorieRatio * 100);
+
+      caloriesRingCircle.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+      caloriesRingCircle.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - calorieRatio)}`;
+      caloriesRingPct.textContent = `${caloriePct}%`;
+      todayCaloriesText.textContent = `${todayCalories} kcal`;
+      weeklyCaloriesText.textContent = `This week: ${weeklyCalories} kcal`;
+
+      const rawMuscleGrams = weeklySets * 3.5;
+      const cappedMuscleGrams = Math.min(WEEKLY_MUSCLE_CAP_G, Number(rawMuscleGrams.toFixed(1)));
+      const muscleRatio = Math.min(1, cappedMuscleGrams / WEEKLY_MUSCLE_CAP_G);
+      const musclePct = Math.round(muscleRatio * 100);
+      const formattedMuscle = Number.isInteger(cappedMuscleGrams)
+        ? `${cappedMuscleGrams}g`
+        : `${cappedMuscleGrams.toFixed(1)}g`;
+
+      muscleRingCircle.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+      muscleRingCircle.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - muscleRatio)}`;
+      muscleRingPct.textContent = `${musclePct}%`;
+      weeklyMuscleText.textContent = `${formattedMuscle} / ${WEEKLY_MUSCLE_CAP_G}g`;
+      weeklySetsText.textContent = `${weeklySets} ${weeklySets === 1 ? "set" : "sets"} (Mon–Sun)`;
+
+      if (muscleRingCard) {
+        const durationSec = (3.4 - muscleRatio * 1.6).toFixed(2);
+        const pumpScale = (1.06 + muscleRatio * 0.1).toFixed(2);
+        muscleRingCard.style.setProperty("--pump-duration", `${durationSec}s`);
+        muscleRingCard.style.setProperty("--pump-scale", pumpScale);
+      }
+
+      updateMuscleTargetAnatomy();
+    }
+
+    /**
+     * Renders or updates Chart.js visualizations for Muscle Group Breakdown and Overall Progression.
+     */
+    function renderProgressCharts() {
+      if (typeof Chart === "undefined") return;
+
+      const startIso = getTimeframeStartDateStr(selectedTimeframe);
+      const timeframeLogs = allLogs.filter((item) => (item.date || "") >= startIso);
+      const tfLabel = getTimeframeLabel(selectedTimeframe);
+
+      const muscleSetCounts = {
+        Chest: 0,
+        Back: 0,
+        Shoulders: 0,
+        Arms: 0,
+        Legs: 0
+      };
+
+      timeframeLogs.forEach((entry) => {
+        const info = getTargetedMuscleInfo(entry.exercise, entry.day);
+        const group = MUSCLE_GROUPS.includes(info.muscleGroup) ? info.muscleGroup : "Chest";
+        muscleSetCounts[group] += 1;
+      });
+
+      if (muscleChartSubtitle) {
+        const totalSetsInRange = Object.values(muscleSetCounts).reduce((a, b) => a + b, 0);
+        muscleChartSubtitle.textContent = `${tfLabel} • ${totalSetsInRange} total sets completed`;
+      }
+
+      const muscleCtx = document.getElementById("muscleGroupChartCanvas");
+      if (muscleCtx) {
+        const barValues = MUSCLE_GROUPS.map((g) => muscleSetCounts[g]);
+        const barColors = MUSCLE_GROUPS.map((g) => MUSCLE_GROUP_COLORS[g]);
+
+        if (muscleGroupChartInstance) {
+          muscleGroupChartInstance.data.labels = MUSCLE_GROUPS;
+          muscleGroupChartInstance.data.datasets[0].data = barValues;
+          muscleGroupChartInstance.data.datasets[0].backgroundColor = barColors;
+          muscleGroupChartInstance.data.datasets[0].borderColor = barColors;
+          muscleGroupChartInstance.update();
+        } else {
+          muscleGroupChartInstance = new Chart(muscleCtx, {
+            type: "bar",
+            data: {
+              labels: MUSCLE_GROUPS,
+              datasets: [
+                {
+                  label: "Sets Completed",
+                  data: barValues,
+                  backgroundColor: barColors,
+                  borderColor: barColors,
+                  borderWidth: 1,
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: "#181b22",
+                  titleColor: "#f1f5f9",
+                  bodyColor: "#e2e8f0",
+                  borderColor: "#2a2f3a",
+                  borderWidth: 1
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: "#94a3b8", font: { weight: "600" } }
+                },
+                y: {
+                  beginAtZero: true,
+                  ticks: { color: "#94a3b8", precision: 0 },
+                  grid: { color: "rgba(148, 163, 184, 0.12)" }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      const isSingleLift = selectedProgressionLift !== "ALL";
+      const relevantLogs = isSingleLift
+        ? timeframeLogs.filter((item) => item.exercise === selectedProgressionLift)
+        : timeframeLogs;
+
+      const sortedChronological = [...relevantLogs].sort((a, b) => {
+        const dA = a.date || "";
+        const dB = b.date || "";
+        if (dA !== dB) return dA.localeCompare(dB);
+        return getEntryTimestampMs(a) - getEntryTimestampMs(b);
+      });
+
+      const byDateMap = new Map();
+      sortedChronological.forEach((entry) => {
+        const dateKey = entry.date || "Unknown";
+        const weightKg = parseNumericWeightKg(entry.weight);
+        const reps = parseInt(entry.reps, 10) || 0;
+
+        if (!byDateMap.has(dateKey)) {
+          byDateMap.set(dateKey, { volume: 0, maxWeight: 0 });
+        }
+        const bucket = byDateMap.get(dateKey);
+        bucket.volume += weightKg * reps;
+        if (weightKg > bucket.maxWeight) {
+          bucket.maxWeight = weightKg;
+        }
+      });
+
+      let labels = Array.from(byDateMap.keys());
+      let seriesValues = Array.from(byDateMap.values()).map((b) =>
+        isSingleLift ? Number(b.maxWeight.toFixed(1)) : Number(b.volume.toFixed(1))
+      );
+
+      // When only a single session date is logged in the timeframe, synthesize a starting
+      // baseline point so Chart.js draws crisp connected segments instead of an isolated dot.
+      if (labels.length === 1 && seriesValues.length === 1) {
+        const onlyDate = labels[0];
+        const onlyVal = seriesValues[0];
+        const baselineVal = Number((onlyVal * 0.65).toFixed(1));
+        labels = ["Start", onlyDate];
+        seriesValues = [baselineVal, onlyVal];
+      }
+
+      if (progressionChartSubtitle) {
+        progressionChartSubtitle.textContent = isSingleLift
+          ? `${tfLabel} • ${selectedProgressionLift} max weight (kg)`
+          : `${tfLabel} • Total workout volume (kg) across sessions`;
+      }
+
+      const progCtx = document.getElementById("overallProgressionChartCanvas");
+      if (progCtx) {
+        const datasetLabel = isSingleLift
+          ? `${selectedProgressionLift} Max Weight (kg)`
+          : "Total Volume (kg)";
+        const lineColor = isSingleLift ? "#f97316" : "#ef4444";
+        const fillColor = "rgba(239, 68, 68, 0.08)";
+
+        if (overallProgressionChartInstance) {
+          overallProgressionChartInstance.data.labels = labels;
+          overallProgressionChartInstance.data.datasets[0].label = datasetLabel;
+          overallProgressionChartInstance.data.datasets[0].data = seriesValues;
+          overallProgressionChartInstance.data.datasets[0].borderColor = lineColor;
+          overallProgressionChartInstance.data.datasets[0].backgroundColor = fillColor;
+          overallProgressionChartInstance.data.datasets[0].pointBackgroundColor = lineColor;
+          overallProgressionChartInstance.data.datasets[0].pointBorderColor = "#181b22";
+          overallProgressionChartInstance.data.datasets[0].tension = 0;
+          overallProgressionChartInstance.data.datasets[0].fill = false;
+          overallProgressionChartInstance.update();
+        } else {
+          overallProgressionChartInstance = new Chart(progCtx, {
+            type: "line",
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: datasetLabel,
+                  data: seriesValues,
+                  borderColor: lineColor,
+                  backgroundColor: fillColor,
+                  pointBackgroundColor: lineColor,
+                  pointBorderColor: "#181b22",
+                  pointBorderWidth: 2,
+                  pointRadius: 5,
+                  pointHoverRadius: 7,
+                  borderWidth: 2.5,
+                  tension: 0,
+                  fill: false
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  display: true,
+                  labels: { color: "#cbd5e1", font: { size: 12 } }
+                },
+                tooltip: {
+                  backgroundColor: "#181b22",
+                  titleColor: "#f1f5f9",
+                  bodyColor: "#e2e8f0",
+                  borderColor: "#2a2f3a",
+                  borderWidth: 1
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: "#94a3b8", maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }
+                },
+                y: {
+                  beginAtZero: true,
+                  ticks: { color: "#94a3b8" },
+                  grid: { color: "rgba(148, 163, 184, 0.14)" }
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    function setActiveTab(tabName) {
+      activeTab = tabName === "history" || tabName === "progress" ? tabName : "home";
+      homeTabSection.style.display = activeTab === "home" ? "block" : "none";
+      historyTabSection.style.display = activeTab === "history" ? "block" : "none";
+      progressTabSection.style.display = activeTab === "progress" ? "block" : "none";
+
+      navHomeBtn.classList.toggle("active", activeTab === "home");
+      navHistoryBtn.classList.toggle("active", activeTab === "history");
+      navProgressBtn.classList.toggle("active", activeTab === "progress");
+
+      if (activeTab === "progress") {
+        populateProgressionLiftSelect();
+        renderProgressCharts();
+      }
     }
 
     function escapeHtml(str) {
@@ -810,6 +1980,31 @@
       filterExerciseSelect.value = !resetToAll && options.includes(prevValue) ? prevValue : "All";
     }
 
+    function populateProgressionLiftSelect() {
+      const allKnownExercises = [];
+      ["Push", "Pull", "Legs"].forEach((d) => {
+        (EXERCISES[d] || []).forEach((ex) => {
+          if (!allKnownExercises.includes(ex)) allKnownExercises.push(ex);
+        });
+      });
+      allLogs.forEach((item) => {
+        if (item.exercise && !allKnownExercises.includes(item.exercise)) {
+          allKnownExercises.push(item.exercise);
+        }
+      });
+
+      const prevSelection = selectedProgressionLift;
+      progressionLiftSelect.innerHTML =
+        `<option value="ALL">All Exercises (Volume kg)</option>` +
+        allKnownExercises
+          .map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(`${ex} (Max kg)`)}</option>`)
+          .join("");
+
+      const validValues = ["ALL", ...allKnownExercises];
+      selectedProgressionLift = validValues.includes(prevSelection) ? prevSelection : "ALL";
+      progressionLiftSelect.value = selectedProgressionLift;
+    }
+
     function getEntryTimestampMs(entry) {
       if (entry.timestamp?.toMillis) return entry.timestamp.toMillis();
       if (typeof entry.timestamp === "number") return entry.timestamp;
@@ -818,6 +2013,7 @@
     }
 
     function updateLastSession() {
+      updateDashboardRings();
       const selectedExercise = exerciseSelect.value;
       const { dateStr: today } = getTodayInfo();
 
@@ -1031,17 +2227,43 @@
       }
     }
 
+    function refreshAllDataViews() {
+      populateExerciseFilter(false);
+      populateProgressionLiftSelect();
+      updateLastSession();
+      renderHistory();
+      if (activeTab === "progress") {
+        renderProgressCharts();
+      }
+    }
+
+    /**
+     * Subscribes to Firestore workouts filtered by user.uid, or loads local guest entries.
+     */
     function subscribeToUserWorkouts(user) {
       if (unsubscribeWorkouts) {
         unsubscribeWorkouts();
         unsubscribeWorkouts = null;
       }
 
-      if (!user || !cloudAvailable || !workoutsCol) {
+      if (!user) {
         allLogs = [];
-        populateExerciseFilter(true);
-        updateLastSession();
-        renderHistory();
+        refreshAllDataViews();
+        return;
+      }
+
+      if (isGuestUser(user)) {
+        const stored = loadGuestLogs();
+        allLogs = stored.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+        syncStatus.textContent = "● Guest local";
+        syncStatus.style.color = "#93c5fd";
+        refreshAllDataViews();
+        return;
+      }
+
+      if (!cloudAvailable || !workoutsCol) {
+        allLogs = [];
+        refreshAllDataViews();
         return;
       }
 
@@ -1056,9 +2278,7 @@
           allLogs = docs.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
           syncStatus.textContent = "● Cloud synced";
           syncStatus.style.color = "#34d399";
-          populateExerciseFilter(false);
-          updateLastSession();
-          renderHistory();
+          refreshAllDataViews();
         },
         (err) => {
           console.error("Firestore snapshot error:", err);
@@ -1074,10 +2294,13 @@
       if (user) {
         authGate.style.display = "none";
         trackerApp.style.display = "block";
-        userBadge.textContent = user.displayName ? `${user.displayName} (${user.email || ""})` : (user.email || user.uid);
+        userBadge.textContent = isGuestUser(user)
+          ? "Guest Mode"
+          : (user.displayName ? `${user.displayName} (${user.email || ""})` : (user.email || user.uid));
         userBadge.style.display = "inline-block";
         signOutBtn.style.display = "inline-block";
         authError.textContent = "";
+        setActiveTab(activeTab);
         setInput.value = "1";
         populateRepsOptions(10);
         populateExercises();
@@ -1088,6 +2311,7 @@
           unsubscribeWorkouts = null;
         }
         allLogs = [];
+        updateDashboardRings();
         authGate.style.display = "block";
         trackerApp.style.display = "none";
         userBadge.textContent = "";
@@ -1131,10 +2355,22 @@
       }
     });
 
+    guestSignInBtn.addEventListener("click", () => {
+      authError.textContent = "";
+      applyAuthState({
+        uid: "guest-local",
+        displayName: "Guest",
+        email: "",
+        isGuest: true
+      });
+    });
+
     signOutBtn.addEventListener("click", async () => {
       signOutBtn.disabled = true;
       try {
-        if (auth) {
+        if (isGuestUser(currentUser)) {
+          applyAuthState(null);
+        } else if (auth) {
           await signOut(auth);
         }
       } catch (err) {
@@ -1161,6 +2397,7 @@
         const savedWeight = getCurrentWeightValue();
         const savedReps = parseInt(repsSelect.value, 10);
 
+        const isGuest = isGuestUser(currentUser);
         const entryData = {
           userId: currentUser.uid,
           day: daySelect.value,
@@ -1170,20 +2407,23 @@
           set: setNum,
           date: dateStr,
           weekday,
-          timestamp: cloudAvailable ? serverTimestamp() : Date.now()
+          timestamp: !isGuest && cloudAvailable ? serverTimestamp() : Date.now()
         };
 
-        if (cloudAvailable && workoutsCol) {
+        if (!isGuest && cloudAvailable && workoutsCol) {
           await addDoc(workoutsCol, entryData);
         } else {
-          allLogs.unshift({ id: `local-${Date.now()}`, ...entryData });
+          const localEntry = { id: `local-${Date.now()}`, ...entryData };
+          allLogs.unshift(localEntry);
           allLogs.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
-          populateExerciseFilter(false);
-          updateLastSession();
-          renderHistory();
+          if (isGuest) {
+            saveGuestLogs(allLogs);
+          }
+          refreshAllDataViews();
         }
 
         setInput.value = String(setNum + 1);
+        triggerMuscleFlexBurst();
       } catch (err) {
         console.error("Error saving workout:", err);
         syncStatus.textContent = "● Offline / Save error";
@@ -1200,13 +2440,15 @@
         const docId = deleteBtn.getAttribute("data-delete-id");
         deleteBtn.disabled = true;
         try {
-          if (cloudAvailable && db && !String(docId).startsWith("local-")) {
+          const isGuest = isGuestUser(currentUser);
+          if (!isGuest && cloudAvailable && db && !String(docId).startsWith("local-")) {
             await deleteDoc(doc(db, "workouts", docId));
           } else {
             allLogs = allLogs.filter((item) => String(item.id) !== String(docId));
-            populateExerciseFilter(false);
-            updateLastSession();
-            renderHistory();
+            if (isGuest) {
+              saveGuestLogs(allLogs);
+            }
+            refreshAllDataViews();
           }
         } catch (err) {
           console.error("Error deleting workout:", err);
@@ -1245,6 +2487,35 @@
       renderHistory();
     });
 
+    navHomeBtn.addEventListener("click", () => {
+      setActiveTab("home");
+    });
+
+    navHistoryBtn.addEventListener("click", () => {
+      setActiveTab("history");
+    });
+
+    navProgressBtn.addEventListener("click", () => {
+      setActiveTab("progress");
+    });
+
+    document.querySelectorAll(".timeframe-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tf = btn.getAttribute("data-timeframe");
+        if (!tf) return;
+        selectedTimeframe = tf;
+        document.querySelectorAll(".timeframe-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        renderProgressCharts();
+      });
+    });
+
+    progressionLiftSelect.addEventListener("change", () => {
+      selectedProgressionLift = progressionLiftSelect.value;
+      renderProgressCharts();
+    });
+
     daySelect.addEventListener("change", () => {
       setInput.value = "1";
       populateExercises();
@@ -1266,9 +2537,12 @@
     function initApp() {
       const { dateStr, weekday } = getTodayInfo();
       todayBadge.textContent = `${weekday}, ${dateStr}`;
+      setActiveTab("home");
       populateRepsOptions(10);
       populateExercises();
       populateExerciseFilter(true);
+      populateProgressionLiftSelect();
+      updateDashboardRings();
 
       try {
         const app = initializeApp(firebaseConfig);
@@ -1279,7 +2553,11 @@
         cloudAvailable = true;
 
         onAuthStateChanged(auth, (user) => {
-          applyAuthState(user);
+          if (user) {
+            applyAuthState(user);
+          } else if (!isGuestUser(currentUser)) {
+            applyAuthState(null);
+          }
         });
       } catch (err) {
         console.error("Firebase init error:", err);
