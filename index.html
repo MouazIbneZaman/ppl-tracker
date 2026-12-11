@@ -484,6 +484,9 @@
           <option value="Pull">Pull</option>
           <option value="Legs">Legs</option>
         </select>
+        <select id="exercise-filter-select" aria-label="Filter by exercise">
+          <option value="All">All Exercises</option>
+        </select>
       </div>
     </div>
 
@@ -527,7 +530,7 @@
 
       const STORAGE_KEY = "ppl_workout_logs_v2";
       let memoryLogs = [];
-      let currentView = "grouped"; // 'grouped' (Day -> Exercise -> Sets) or 'date' (flat by date)
+      let currentView = "grouped";
       const collapsedDays = {};
       const collapsedExercises = {};
 
@@ -541,6 +544,7 @@
       const lastSessionValue = document.getElementById("last-session-value");
       const workoutForm = document.getElementById("workout-form");
       const filterSelect = document.getElementById("filter-select");
+      const exerciseFilterSelect = document.getElementById("exercise-filter-select");
       const historyContainer = document.getElementById("history-container");
       const viewGroupedBtn = document.getElementById("view-grouped-btn");
       const viewDateBtn = document.getElementById("view-date-btn");
@@ -618,6 +622,49 @@
         updateLastSession();
       }
 
+      function populateExerciseFilter(resetToAll) {
+        const selectedDay = filterSelect.value;
+        const logs = getLogs();
+        const options = [];
+
+        if (selectedDay === "All") {
+          ["Push", "Pull", "Legs"].forEach(function (d) {
+            (EXERCISES[d] || []).forEach(function (ex) {
+              if (options.indexOf(ex) === -1) options.push(ex);
+            });
+          });
+          logs.forEach(function (item) {
+            if (item.exercise && options.indexOf(item.exercise) === -1) {
+              options.push(item.exercise);
+            }
+          });
+        } else {
+          (EXERCISES[selectedDay] || []).forEach(function (ex) {
+            if (options.indexOf(ex) === -1) options.push(ex);
+          });
+          logs.forEach(function (item) {
+            if (item.day === selectedDay && item.exercise && options.indexOf(item.exercise) === -1) {
+              options.push(item.exercise);
+            }
+          });
+        }
+
+        const prevValue = resetToAll ? "All" : exerciseFilterSelect.value;
+        exerciseFilterSelect.innerHTML =
+          '<option value="All">All Exercises</option>' +
+          options
+            .map(function (ex) {
+              return '<option value="' + escapeHtml(ex) + '">' + escapeHtml(ex) + "</option>";
+            })
+            .join("");
+
+        if (!resetToAll && options.indexOf(prevValue) !== -1) {
+          exerciseFilterSelect.value = prevValue;
+        } else {
+          exerciseFilterSelect.value = "All";
+        }
+      }
+
       function updateLastSession() {
         const selectedExercise = exerciseSelect.value;
         const logs = getLogs();
@@ -678,7 +725,6 @@
             const exCount = dayBucket.exerciseOrder.length;
             const setCount = dayBucket.totalSets;
 
-            // Keep canonical exercise order first, then any custom/legacy exercises
             const canonical = EXERCISES[dayName] || [];
             const orderedExercises = canonical
               .filter(function (ex) {
@@ -816,13 +862,14 @@
 
       function renderHistory() {
         const logs = getLogs();
-        const filter = filterSelect.value;
+        const dayFilter = filterSelect.value;
+        const exFilter = exerciseFilterSelect.value;
 
-        const filtered = filter === "All"
-          ? logs
-          : logs.filter(function (item) {
-              return item.day === filter;
-            });
+        const filtered = logs.filter(function (item) {
+          const matchesDay = dayFilter === "All" || item.day === dayFilter;
+          const matchesEx = exFilter === "All" || item.exercise === exFilter;
+          return matchesDay && matchesEx;
+        });
 
         if (filtered.length === 0) {
           historyContainer.innerHTML = '<div class="empty-state">No workout entries found.</div>';
@@ -849,6 +896,7 @@
             return item.id !== id;
           });
           saveLogs(logs);
+          populateExerciseFilter(false);
           updateLastSession();
           renderHistory();
           return;
@@ -906,6 +954,7 @@
         setInput.value = newEntry.set + 1;
         repsInput.value = "";
 
+        populateExerciseFilter(false);
         updateLastSession();
         renderHistory();
       });
@@ -921,12 +970,18 @@
         updateLastSession();
       });
 
-      filterSelect.addEventListener("change", renderHistory);
+      filterSelect.addEventListener("change", function () {
+        populateExerciseFilter(true);
+        renderHistory();
+      });
+
+      exerciseFilterSelect.addEventListener("change", renderHistory);
 
       function init() {
         const todayInfo = getTodayInfo();
         currentDateDisplay.textContent = todayInfo.weekday + ", " + todayInfo.dateStr;
         populateExercises();
+        populateExerciseFilter(true);
         renderHistory();
       }
 
