@@ -8,20 +8,8 @@
   <meta name="theme-color" content="#0f1115">
   <link rel="manifest" href="manifest.json">
   <script>
-    // Automatically unregister any active service workers and delete cached buckets on load
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function (registrations) {
-        registrations.forEach(function (registration) {
-          registration.unregister().catch(function () {});
-        });
-      }).catch(function () {});
-    }
-    if ('caches' in window) {
-      caches.keys().then(function (keys) {
-        keys.forEach(function (key) {
-          caches.delete(key).catch(function () {});
-        });
-      }).catch(function () {});
+    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   </script>
   <style>
@@ -644,18 +632,17 @@
       "85 kg", "90 kg", "95 kg", "100 kg"
     ];
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
-    const db = getFirestore(app);
-    const workoutsCol = collection(db, "workouts");
-
     let allLogs = [];
     let currentView = "grouped";
     let currentUser = null;
     let unsubscribeWorkouts = null;
     const collapsedDays = {};
     const collapsedExercises = {};
+    let auth = null;
+    let provider = null;
+    let db = null;
+    let workoutsCol = null;
+    let cloudAvailable = false;
 
     const syncStatus = document.getElementById("syncStatus");
     const todayBadge = document.getElementById("todayBadge");
@@ -1050,7 +1037,7 @@
         unsubscribeWorkouts = null;
       }
 
-      if (!user) {
+      if (!user || !cloudAvailable || !workoutsCol) {
         allLogs = [];
         populateExerciseFilter(true);
         updateLastSession();
@@ -1082,31 +1069,7 @@
       );
     }
 
-    googleSignInBtn.addEventListener("click", async () => {
-      authError.textContent = "";
-      googleSignInBtn.disabled = true;
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        console.error("Google sign-in error:", err);
-        authError.textContent = err.message || "Google sign-in failed. Please try again.";
-      } finally {
-        googleSignInBtn.disabled = false;
-      }
-    });
-
-    signOutBtn.addEventListener("click", async () => {
-      signOutBtn.disabled = true;
-      try {
-        await signOut(auth);
-      } catch (err) {
-        console.error("Sign-out error:", err);
-      } finally {
-        signOutBtn.disabled = false;
-      }
-    });
-
-    onAuthStateChanged(auth, (user) => {
+    function applyAuthState(user) {
       currentUser = user;
       if (user) {
         authGate.style.display = "none";
@@ -1133,11 +1096,61 @@
         syncStatus.textContent = "● Signed out";
         syncStatus.style.color = "#94a3b8";
       }
+    }
+
+    googleSignInBtn.addEventListener("click", async () => {
+      authError.textContent = "";
+      googleSignInBtn.disabled = true;
+      try {
+        if (auth && provider) {
+          await signInWithPopup(auth, provider);
+        }
+      } catch (err) {
+        console.error("Google sign-in error:", err);
+        if (err && err.code === "auth/unauthorized-domain") {
+          const originHost = window.location.hostname || window.location.origin || "this domain";
+          authError.innerHTML =
+            `Domain <strong>${escapeHtml(originHost)}</strong> is not authorized for Firebase Google Sign-In yet. ` +
+            `Add <code>${escapeHtml(originHost)}</code> in <strong>Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains</strong>, or ` +
+            `<button type="button" id="previewGuestBtn" style="background:none;border:none;color:#93c5fd;text-decoration:underline;cursor:pointer;font:inherit;padding:0;">continue in preview mode</button>.`;
+          const previewGuestBtn = document.getElementById("previewGuestBtn");
+          if (previewGuestBtn) {
+            previewGuestBtn.addEventListener("click", () => {
+              applyAuthState({
+                uid: `preview-${originHost}`,
+                displayName: "Preview User",
+                email: "preview@local.test"
+              });
+            });
+          }
+        } else {
+          authError.textContent = err.message || "Google sign-in failed. Please try again.";
+        }
+      } finally {
+        googleSignInBtn.disabled = false;
+      }
+    });
+
+    signOutBtn.addEventListener("click", async () => {
+      signOutBtn.disabled = true;
+      try {
+        if (auth) {
+          await signOut(auth);
+        }
+      } catch (err) {
+        console.error("Sign-out error:", err);
+      } finally {
+        signOutBtn.disabled = false;
+      }
     });
 
     workoutForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      if (!currentUser) {
+        authGate.style.display = "block";
+        trackerApp.style.display = "none";
+        return;
+      }
 
       addEntryBtn.disabled = true;
 
@@ -1148,7 +1161,7 @@
         const savedWeight = getCurrentWeightValue();
         const savedReps = parseInt(repsSelect.value, 10);
 
-        await addDoc(workoutsCol, {
+        const entryData = {
           userId: currentUser.uid,
           day: daySelect.value,
           exercise: selectedExercise,
@@ -1157,14 +1170,24 @@
           set: setNum,
           date: dateStr,
           weekday,
-          timestamp: serverTimestamp()
-        });
+          timestamp: cloudAvailable ? serverTimestamp() : Date.now()
+        };
+
+        if (cloudAvailable && workoutsCol) {
+          await addDoc(workoutsCol, entryData);
+        } else {
+          allLogs.unshift({ id: `local-${Date.now()}`, ...entryData });
+          allLogs.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+          populateExerciseFilter(false);
+          updateLastSession();
+          renderHistory();
+        }
 
         setInput.value = String(setNum + 1);
       } catch (err) {
         console.error("Error saving workout:", err);
-        syncStatus.textContent = "● Save error";
-        syncStatus.style.color = "#ef4444";
+        syncStatus.textContent = "● Offline / Save error";
+        syncStatus.style.color = "#f59e0b";
       } finally {
         addEntryBtn.disabled = false;
       }
@@ -1177,7 +1200,14 @@
         const docId = deleteBtn.getAttribute("data-delete-id");
         deleteBtn.disabled = true;
         try {
-          await deleteDoc(doc(db, "workouts", docId));
+          if (cloudAvailable && db && !String(docId).startsWith("local-")) {
+            await deleteDoc(doc(db, "workouts", docId));
+          } else {
+            allLogs = allLogs.filter((item) => String(item.id) !== String(docId));
+            populateExerciseFilter(false);
+            updateLastSession();
+            renderHistory();
+          }
         } catch (err) {
           console.error("Error deleting workout:", err);
           deleteBtn.disabled = false;
@@ -1233,11 +1263,33 @@
 
     filterExerciseSelect.addEventListener("change", renderHistory);
 
-    const { dateStr, weekday } = getTodayInfo();
-    todayBadge.textContent = `${weekday}, ${dateStr}`;
-    populateRepsOptions(10);
-    populateExercises();
-    populateExerciseFilter(true);
+    function initApp() {
+      const { dateStr, weekday } = getTodayInfo();
+      todayBadge.textContent = `${weekday}, ${dateStr}`;
+      populateRepsOptions(10);
+      populateExercises();
+      populateExerciseFilter(true);
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        provider = new GoogleAuthProvider();
+        db = getFirestore(app);
+        workoutsCol = collection(db, "workouts");
+        cloudAvailable = true;
+
+        onAuthStateChanged(auth, (user) => {
+          applyAuthState(user);
+        });
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        cloudAvailable = false;
+        syncStatus.textContent = "● Offline mode";
+        syncStatus.style.color = "#f59e0b";
+      }
+    }
+
+    initApp();
   </script>
 </body>
 </html>
