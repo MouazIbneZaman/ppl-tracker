@@ -5,27 +5,40 @@
   <title>PPL Workout Tracker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0f1115">
+  <meta name="theme-color" content="#0b0b0d">
   <link rel="manifest" href="manifest.json">
   <script>
-    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // Register PWA service worker over HTTP/HTTPS origins only
+    if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --border: #2a2f3a;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
+      --bg: #0b0b0d;
+      --surface: #111114;
+      --card: #151519;
+      --card-elevated: #1c1c22;
+      --recessed: #0b0b0d;
+      --border: #27272d;
+      --border-highlight: rgba(255, 255, 255, 0.07);
+      --text: #f5f5f7;
+      --text-dim: #d4d4d8;
+      --muted: #9ca3af;
+      --accent: #ff5a1f;
+      --accent-hover: #ea4910;
+      --accent-soft: rgba(255, 90, 31, 0.16);
+      --accent-ink: #0b0b0d;
       --danger: #ef4444;
-      --badge-push: #1d4ed8;
+      --badge-push: #c2410c;
       --badge-pull: #047857;
-      --badge-legs: #7e22ce;
+      --badge-legs: #6d28d9;
+      --bento-shadow:
+        inset 0 1px 0 var(--border-highlight),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.78),
+        0 14px 30px rgba(0, 0, 0, 0.68),
+        0 2px 6px rgba(0, 0, 0, 0.5);
     }
 
     * {
@@ -36,14 +49,19 @@
     }
 
     body {
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+        radial-gradient(circle at 50% 0%, rgba(255, 90, 31, 0.07) 0%, transparent 62%);
+      background-size: 14px 14px, 100% 100%;
       color: var(--text);
-      padding: 16px 16px 88px;
+      padding: 16px 16px 104px;
       line-height: 1.5;
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto;
     }
 
@@ -51,32 +69,87 @@
       margin-bottom: 20px;
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
       gap: 10px;
     }
 
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(155deg, #241712 0%, #0b0b0d 100%);
+      border: 1px solid rgba(255, 90, 31, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+      color: #ff8c61;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 180, 150, 0.16),
+        0 0 14px rgba(255, 90, 31, 0.2);
+      flex-shrink: 0;
+    }
+
     h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
     }
 
     .current-date-badge {
-      font-size: 0.9rem;
-      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-dim);
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
       min-height: 33px;
+      display: inline-flex;
+      align-items: center;
+      box-shadow: inset 0 1px 0 var(--border-highlight), 0 6px 14px rgba(0, 0, 0, 0.5);
     }
 
     .card {
-      background: var(--card);
+      background: linear-gradient(165deg, #1a181d 0%, var(--card) 55%, #101013 100%);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 18px;
       padding: 18px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--bento-shadow);
+    }
+
+    .section-heading-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-heading-row h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .section-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ff8c61;
     }
 
     .form-grid {
@@ -91,7 +164,8 @@
 
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 6px;
     }
@@ -99,18 +173,24 @@
     select,
     input {
       width: 100%;
-      padding: 10px 12px;
-      background: var(--bg);
+      padding: 11px 13px;
+      background: var(--recessed);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 11px;
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       outline: none;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
 
     select:focus,
     input:focus {
       border-color: var(--accent);
+      background: #0e0e11;
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.75),
+        0 0 0 3px rgba(255, 90, 31, 0.2);
     }
 
     .inputs-row {
@@ -121,64 +201,75 @@
     }
 
     .last-session-box {
-      background: rgba(59, 130, 246, 0.1);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      color: #93c5fd;
+      background: rgba(255, 90, 31, 0.1);
+      border: 1px solid rgba(255, 90, 31, 0.35);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      color: #ffb090;
       white-space: nowrap;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-height: 42px;
+      min-height: 44px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6), 0 0 12px rgba(255, 90, 31, 0.14);
     }
 
     .last-session-box span.title {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--muted);
     }
 
     button.btn-primary {
       width: 100%;
-      padding: 12px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
+      padding: 13px 16px;
+      background: linear-gradient(180deg, #ff6c36 0%, var(--accent) 100%);
+      color: var(--accent-ink);
+      border: 1px solid rgba(255, 185, 155, 0.48);
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 800;
       cursor: pointer;
-      transition: background 0.15s;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 10px 22px rgba(0, 0, 0, 0.65),
+        0 0 18px rgba(255, 90, 31, 0.28);
+      transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
     }
 
     button.btn-primary:hover {
-      background: var(--accent-hover);
+      background: linear-gradient(180deg, #ff7e4f 0%, var(--accent-hover) 100%);
+    }
+
+    button.btn-primary:active {
+      transform: scale(0.99);
     }
 
     button.btn-primary:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
     .btn-secondary {
       width: 100%;
-      padding: 11px 14px;
-      background: transparent;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, #1d1c21 0%, #101013 100%);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
+      border-radius: 12px;
+      font-size: 0.94rem;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: inset 0 1px 0 var(--border-highlight), 0 6px 16px rgba(0, 0, 0, 0.55);
       transition: border-color 0.15s, background 0.15s;
     }
 
     .btn-secondary:hover {
-      border-color: var(--accent);
-      background: rgba(59, 130, 246, 0.08);
+      border-color: rgba(255, 90, 31, 0.5);
     }
 
     .auth-actions {
@@ -198,6 +289,8 @@
 
     .history-header h2 {
       font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
     .history-controls {
@@ -211,26 +304,28 @@
       display: inline-flex;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 11px;
       padding: 3px;
       gap: 3px;
+      box-shadow: inset 0 1px 0 var(--border-highlight), 0 6px 14px rgba(0, 0, 0, 0.5);
     }
 
     .view-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 6px 11px;
-      border-radius: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
 
     .view-btn.active {
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
+      box-shadow: 0 0 12px rgba(255, 90, 31, 0.35);
     }
 
     .history-header select {
@@ -243,19 +338,20 @@
     }
 
     .date-label {
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
       color: var(--muted);
       margin-bottom: 8px;
       padding-left: 4px;
     }
 
     .day-hierarchy-card {
-      background: var(--card);
+      background: linear-gradient(165deg, #1a181d 0%, var(--card) 55%, #101013 100%);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       margin-bottom: 16px;
       overflow: hidden;
+      box-shadow: var(--bento-shadow);
     }
 
     .day-hierarchy-header {
@@ -294,10 +390,11 @@
     }
 
     .exercise-accordion {
-      background: var(--bg);
+      background: var(--recessed);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 12px;
       overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     .exercise-accordion-header {
@@ -352,7 +449,8 @@
       overflow-x: auto;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 14px;
+      box-shadow: var(--bento-shadow);
     }
 
     table {
@@ -371,9 +469,10 @@
 
     th {
       color: var(--muted);
-      font-weight: 600;
-      font-size: 0.8rem;
+      font-weight: 700;
+      font-size: 0.74rem;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     tr:last-child td {
@@ -382,11 +481,12 @@
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 700;
       color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .badge-Push { background: var(--badge-push); }
@@ -396,11 +496,13 @@
     .btn-delete {
       background: transparent;
       border: 1px solid var(--danger);
-      color: var(--danger);
+      color: #fca5a5;
       padding: 4px 10px;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s, color 0.15s;
     }
 
     .btn-delete:hover {
@@ -414,13 +516,14 @@
       padding: 32px 16px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
+      box-shadow: var(--bento-shadow);
     }
 
     .sync-status {
       font-size: 0.78rem;
       color: #34d399;
-      margin-left: 8px;
+      margin-left: 6px;
     }
 
     .auth-gate {
@@ -430,7 +533,8 @@
     }
 
     .auth-gate h2 {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
+      font-weight: 800;
       margin-bottom: 8px;
     }
 
@@ -443,34 +547,38 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .user-badge {
-      font-size: 0.84rem;
-      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-dim);
       background: var(--card);
       border: 1px solid var(--border);
       padding: 6px 12px;
-      border-radius: 8px;
+      border-radius: 999px;
+      box-shadow: inset 0 1px 0 var(--border-highlight), 0 4px 12px rgba(0, 0, 0, 0.5);
     }
 
     .btn-signout {
-      background: transparent;
+      background: var(--card);
       border: 1px solid var(--border);
       color: var(--muted);
       padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.84rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.15s, color 0.15s;
+      box-shadow: inset 0 1px 0 var(--border-highlight), 0 4px 12px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
 
     .btn-signout:hover {
       border-color: var(--accent);
       color: var(--text);
+      background: var(--card-elevated);
     }
 
     .auth-error {
@@ -479,28 +587,28 @@
       font-size: 0.85rem;
     }
 
-    /* Home Dashboard: 3D Muscle Impact Heatmap + Weekly Muscle Ring */
+    /* Home Bento Grid: 3D Muscle Impact Heatmap + Weekly Muscle Built Ring */
     .dashboard-rings-grid {
       display: grid;
       grid-template-columns: 1.45fr 1fr;
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
     .heatmap-card {
-      background: linear-gradient(155deg, #1b1f29 0%, #14171f 65%, #11131a 100%);
+      background: linear-gradient(160deg, #1d1817 0%, var(--card) 58%, #101013 100%);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 18px;
       padding: 16px;
       position: relative;
       overflow: hidden;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 26px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--bento-shadow);
       transition: border-color 0.25s, box-shadow 0.25s;
     }
 
     .heatmap-card.flex-burst {
-      border-color: #f97316;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 26px rgba(239, 68, 68, 0.28);
+      border-color: var(--accent);
+      box-shadow: var(--bento-shadow), 0 0 26px rgba(255, 90, 31, 0.36);
     }
 
     .heatmap-header {
@@ -517,28 +625,29 @@
     }
 
     .heatmap-kicker {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--muted);
       font-weight: 700;
     }
 
     .heatmap-subtitle {
-      font-size: 0.82rem;
-      color: #fca5a5;
-      font-weight: 600;
+      font-size: 0.86rem;
+      color: #ffb090;
+      font-weight: 700;
     }
 
     .heatmap-day-pill {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fecaca;
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 90, 31, 0.45);
+      color: #ffb090;
       white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 14px rgba(255, 90, 31, 0.22);
     }
 
     .heatmap-body {
@@ -549,25 +658,25 @@
     }
 
     .anatomy-3d-stage {
-      background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.12) 0%, rgba(15, 17, 21, 0.92) 72%);
-      border: 1px solid #2b3140;
-      border-radius: 12px;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 90, 31, 0.14) 0%, var(--recessed) 74%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 8px 10px 6px;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.4);
+      box-shadow: inset 0 2px 9px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(255, 255, 255, 0.05);
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
     .anatomy-3d-svg {
-      width: 176px;
-      height: 152px;
+      width: 180px;
+      height: 154px;
       display: block;
       overflow: visible;
     }
 
     .figure-view-label {
-      fill: #94a3b8;
+      fill: #9ca3af;
       font-size: 7.5px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -590,8 +699,8 @@
     }
 
     .muscle-3d-zone {
-      fill: rgba(71, 85, 105, 0.25);
-      stroke: rgba(148, 163, 184, 0.22);
+      fill: rgba(148, 163, 184, 0.18);
+      stroke: rgba(148, 163, 184, 0.24);
       stroke-width: 0.7;
       transform-box: fill-box;
       transform-origin: center;
@@ -600,9 +709,9 @@
 
     .muscle-3d-zone.day-preview {
       fill: url(#previewHeatGrad);
-      stroke: rgba(251, 146, 60, 0.75);
+      stroke: rgba(255, 90, 31, 0.85);
       stroke-width: 1;
-      opacity: 0.72;
+      opacity: 0.78;
       animation: previewHeatBreath 2.2s ease-in-out infinite;
     }
 
@@ -610,7 +719,7 @@
       fill: url(#activeHeatGrad);
       stroke: #fde047;
       stroke-width: 1.15;
-      opacity: var(--heat-opacity, 0.85);
+      opacity: var(--heat-opacity, 0.9);
       filter: url(#heatGlowFilter);
       animation: musclePump3D var(--heat-speed, 1.8s) ease-in-out infinite;
     }
@@ -622,11 +731,11 @@
 
     @keyframes previewHeatBreath {
       0%, 100% {
-        opacity: 0.52;
+        opacity: 0.56;
         transform: scale(1);
       }
       50% {
-        opacity: 0.85;
+        opacity: 0.9;
         transform: scale(1.03);
       }
     }
@@ -638,23 +747,15 @@
       }
       50% {
         transform: scale(var(--heat-scale, 1.07));
-        filter: drop-shadow(0 0 9px rgba(249, 115, 22, 0.98));
+        filter: drop-shadow(0 0 9px rgba(255, 90, 31, 0.98));
       }
     }
 
     @keyframes muscleHeatBurst {
-      0% {
-        transform: scale(1);
-      }
-      30% {
-        transform: scale(1.18);
-      }
-      60% {
-        transform: scale(0.96);
-      }
-      100% {
-        transform: scale(1);
-      }
+      0% { transform: scale(1); }
+      30% { transform: scale(1.18); }
+      60% { transform: scale(0.96); }
+      100% { transform: scale(1); }
     }
 
     .impact-bars-list {
@@ -665,14 +766,16 @@
     }
 
     .impact-bar-item {
-      background: rgba(15, 17, 21, 0.65);
-      border: 1px solid rgba(42, 47, 58, 0.9);
-      border-radius: 9px;
-      padding: 8px 10px;
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7);
     }
 
     .impact-bar-item.is-target {
-      border-color: rgba(249, 115, 22, 0.45);
+      border-color: rgba(255, 90, 31, 0.48);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7), 0 0 12px rgba(255, 90, 31, 0.14);
     }
 
     .impact-bar-top {
@@ -693,20 +796,20 @@
     }
 
     .impact-target-tag {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 700;
       text-transform: uppercase;
-      color: #fdba74;
-      background: rgba(249, 115, 22, 0.16);
-      border: 1px solid rgba(249, 115, 22, 0.35);
-      padding: 1px 5px;
-      border-radius: 4px;
+      color: #ff9c75;
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 90, 31, 0.42);
+      padding: 1px 6px;
+      border-radius: 999px;
     }
 
     .impact-pct-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #fca5a5;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #ff9c75;
       white-space: nowrap;
     }
 
@@ -719,7 +822,7 @@
     .impact-track {
       width: 100%;
       height: 7px;
-      background: rgba(148, 163, 184, 0.14);
+      background: rgba(156, 163, 175, 0.14);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -727,47 +830,51 @@
     .impact-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #ef4444 0%, #f97316 60%, #facc15 100%);
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+      background: linear-gradient(90deg, #ef4444 0%, #ff5a1f 58%, #facc15 100%);
+      box-shadow: 0 0 8px rgba(255, 90, 31, 0.55);
       transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .impact-fill.preview-only {
-      background: linear-gradient(90deg, rgba(239, 68, 68, 0.45) 0%, rgba(249, 115, 22, 0.45) 100%);
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.45) 0%, rgba(255, 90, 31, 0.45) 100%);
       box-shadow: none;
     }
 
     .ring-card {
-      background: var(--card);
+      background: linear-gradient(165deg, #1b1920 0%, var(--card) 56%, #101013 100%);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 18px;
       padding: 18px;
       display: flex;
       align-items: center;
       gap: 16px;
       position: relative;
       overflow: hidden;
+      box-shadow: var(--bento-shadow);
     }
 
     .ring-visual {
       position: relative;
-      width: 96px;
-      height: 96px;
+      width: 98px;
+      height: 98px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      border-radius: 50%;
+      background: var(--recessed);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.78), 0 0 18px rgba(255, 90, 31, 0.22);
     }
 
     .ring-svg {
-      width: 96px;
-      height: 96px;
+      width: 98px;
+      height: 98px;
       transform: rotate(-90deg);
     }
 
     .ring-track {
       fill: none;
-      stroke: rgba(148, 163, 184, 0.16);
+      stroke: rgba(156, 163, 175, 0.16);
       stroke-width: 8;
     }
 
@@ -780,6 +887,7 @@
 
     .ring-progress-muscle {
       stroke: url(#muscleRingGrad);
+      filter: drop-shadow(0 0 5px rgba(255, 90, 31, 0.45));
     }
 
     .ring-center-label {
@@ -806,7 +914,7 @@
     .ring-pct {
       font-size: 0.72rem;
       font-weight: 700;
-      color: var(--muted);
+      color: #ffb090;
       margin-top: 2px;
     }
 
@@ -820,44 +928,26 @@
     }
 
     .ring-card.flex-burst {
-      border-color: #a855f7;
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.28);
+      border-color: var(--accent);
+      box-shadow: var(--bento-shadow), 0 0 26px rgba(255, 90, 31, 0.36);
     }
 
     @keyframes muscleSubtlePump {
-      0%, 100% {
-        transform: scale(1) rotate(0deg);
-      }
-      50% {
-        transform: scale(var(--pump-scale, 1.08)) rotate(-4deg);
-      }
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(var(--pump-scale, 1.08)) rotate(-4deg); }
     }
 
     @keyframes muscleCardGlow {
-      0%, 100% {
-        border-color: var(--border);
-      }
-      50% {
-        border-color: rgba(168, 85, 247, 0.45);
-      }
+      0%, 100% { border-color: var(--border); }
+      50% { border-color: rgba(255, 90, 31, 0.52); }
     }
 
     @keyframes muscleFlexBurst {
-      0% {
-        transform: scale(1) rotate(0deg);
-      }
-      28% {
-        transform: scale(1.26) rotate(-10deg);
-      }
-      55% {
-        transform: scale(0.95) rotate(6deg);
-      }
-      78% {
-        transform: scale(1.14) rotate(-4deg);
-      }
-      100% {
-        transform: scale(1) rotate(0deg);
-      }
+      0% { transform: scale(1) rotate(0deg); }
+      28% { transform: scale(1.26) rotate(-10deg); }
+      55% { transform: scale(0.95) rotate(6deg); }
+      78% { transform: scale(1.14) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
     }
 
     .ring-info {
@@ -866,33 +956,35 @@
     }
 
     .ring-kicker {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 4px;
     }
 
     .ring-primary-val {
-      font-size: 1.35rem;
-      font-weight: 700;
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
       color: var(--text);
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .ring-sub-val {
       font-size: 0.84rem;
-      color: #d8b4fe;
+      font-weight: 600;
+      color: #ffb090;
       margin-top: 4px;
     }
 
     .ring-detail-note {
       font-size: 0.77rem;
-      color: var(--muted);
+      color: #6ee7b7;
       margin-top: 8px;
       padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      border-top: 1px solid var(--border);
     }
 
     /* Progress Tab Styling */
@@ -907,15 +999,18 @@
 
     .progress-header h2 {
       font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
     .timeframe-pills {
       display: inline-flex;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 4px;
       gap: 4px;
+      box-shadow: inset 0 1px 0 var(--border-highlight), 0 6px 14px rgba(0, 0, 0, 0.5);
     }
 
     .timeframe-btn {
@@ -923,24 +1018,26 @@
       border: none;
       color: var(--muted);
       padding: 7px 14px;
-      border-radius: 7px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
     }
 
     .timeframe-btn.active {
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
+      box-shadow: 0 0 12px rgba(255, 90, 31, 0.35);
     }
 
     .chart-card {
-      background: var(--card);
+      background: linear-gradient(165deg, #1a181d 0%, var(--card) 56%, #101013 100%);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 18px;
       padding: 18px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--bento-shadow);
     }
 
     .chart-card-header {
@@ -955,6 +1052,7 @@
     .chart-card-title {
       font-size: 1rem;
       font-weight: 700;
+      letter-spacing: -0.015em;
     }
 
     .chart-card-subtitle {
@@ -964,8 +1062,8 @@
 
     .chart-metric-select {
       width: auto;
-      min-width: 175px;
-      padding: 7px 10px;
+      min-width: 185px;
+      padding: 7px 11px;
       font-size: 0.85rem;
     }
 
@@ -975,50 +1073,291 @@
       width: 100%;
     }
 
+    /* Matte Black + Burnt Orange Gym AI Coach Tab Styling */
+    .coach-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .coach-hero {
+      background: linear-gradient(145deg, #18110e 0%, var(--bg) 62%, #120d0a 100%);
+      border: 1px solid rgba(255, 90, 31, 0.42);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 138, 92, 0.16),
+        0 14px 30px rgba(0, 0, 0, 0.72),
+        0 0 24px rgba(255, 90, 31, 0.14);
+    }
+
+    .coach-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .coach-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ff9c75;
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 90, 31, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .coach-hero h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .coach-hero p {
+      font-size: 0.88rem;
+      color: #d4d4d8;
+    }
+
+    .coach-chat-card {
+      background: var(--bg);
+      border: 1px solid #2a2422;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 14px 28px rgba(0, 0, 0, 0.72);
+    }
+
+    .coach-chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .coach-panel-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .coach-chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .coach-orange-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-new-chat {
+      background: #151418;
+      border: 1px solid rgba(255, 90, 31, 0.35);
+      color: #e4e4e7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-new-chat:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #ffb090;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quick-chip-btn {
+      background: #141216;
+      border: 1px solid rgba(255, 90, 31, 0.42);
+      color: #ffb090;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .quick-chip-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .chat-log {
+      background: #100f12;
+      border: 1px solid #242022;
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 260px;
+      max-height: 380px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chat-msg {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .chat-msg.coach {
+      align-self: flex-start;
+      background: #16161a;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #f5f5f7;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: #ff5a1f;
+      color: #ffffff;
+      font-weight: 600;
+      white-space: pre-line;
+    }
+
+    .coach-list {
+      margin: 6px 0 6px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .coach-list li {
+      color: #f5f5f7;
+    }
+
+    .chat-input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .chat-input-row input {
+      background: #121114;
+      border-color: #2b2624;
+    }
+
+    .chat-input-row input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.22);
+    }
+
+    .btn-coach-send {
+      padding: 11px 18px;
+      background: linear-gradient(180deg, #ff6d38 0%, var(--accent) 100%);
+      color: var(--accent-ink);
+      border: 1px solid rgba(255, 180, 150, 0.45);
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(255, 90, 31, 0.28);
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .btn-coach-send:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-coach-send:active {
+      transform: scale(0.98);
+    }
+
+    .btn-coach-send:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     /* Fixed Bottom Navigation Bar */
     .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(24, 27, 34, 0.96);
-      backdrop-filter: blur(10px);
+      background: rgba(11, 11, 13, 0.95);
+      backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
-      padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+      box-shadow: inset 0 1px 0 var(--border-highlight), 0 -10px 26px rgba(0, 0, 0, 0.7);
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
       z-index: 50;
     }
 
     .bottom-nav-inner {
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
 
     .nav-tab-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 10px;
-      border-radius: 10px;
+      gap: 5px;
+      padding: 10px 6px;
+      border-radius: 12px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
     }
 
     .nav-tab-btn.active {
-      background: rgba(59, 130, 246, 0.16);
-      border-color: rgba(59, 130, 246, 0.45);
-      color: var(--text);
+      background: var(--accent-soft);
+      border-color: rgba(255, 90, 31, 0.52);
+      color: #ff9c75;
+      box-shadow: inset 0 1px 0 rgba(255, 180, 150, 0.16), 0 0 14px rgba(255, 90, 31, 0.24);
     }
 
-    @media (max-width: 720px) {
+    .nav-tab-btn.coach-tab {
+      color: #ff8c61;
+    }
+
+    .nav-tab-btn.coach-tab.active {
+      background: rgba(255, 90, 31, 0.22);
+      border-color: rgba(255, 90, 31, 0.65);
+      color: #ffb090;
+      box-shadow: inset 0 1px 0 rgba(255, 180, 150, 0.22), 0 0 16px rgba(255, 90, 31, 0.3);
+    }
+
+    @media (max-width: 740px) {
       .dashboard-rings-grid {
         grid-template-columns: 1fr;
       }
@@ -1043,13 +1382,20 @@
       .chart-canvas-wrap {
         height: 230px;
       }
+      .nav-tab-btn {
+        font-size: 0.78rem;
+        padding: 9px 4px;
+      }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>PPL Workout Tracker <span id="syncStatus" class="sync-status">● Connecting...</span></h1>
+      <div class="brand-title-wrap">
+        <div class="brand-mark" aria-hidden="true">PPL</div>
+        <h1>PPL Workout Tracker <span id="syncStatus" class="sync-status">● Connecting...</span></h1>
+      </div>
       <div class="header-right">
         <div class="current-date-badge" id="todayBadge"></div>
         <div class="user-badge" id="userBadge" style="display: none;"></div>
@@ -1058,6 +1404,7 @@
     </header>
 
     <div class="card auth-gate" id="authGate">
+      <div class="section-kicker" style="margin-bottom: 6px;">Push • Pull • Legs</div>
       <h2>Sign in to Your Workout Log</h2>
       <p>Sign in with your Google account to sync your personal Push / Pull / Legs sessions securely in the cloud, or log right away as a guest.</p>
       <div class="auth-actions">
@@ -1085,22 +1432,22 @@
                   <defs>
                     <linearGradient id="metallicBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                       <stop offset="0%" stop-color="#3b4354"></stop>
-                      <stop offset="45%" stop-color="#222733"></stop>
-                      <stop offset="100%" stop-color="#13161e"></stop>
+                      <stop offset="48%" stop-color="#1e222d"></stop>
+                      <stop offset="100%" stop-color="#101218"></stop>
                     </linearGradient>
                     <linearGradient id="specularRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                       <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.75"></stop>
-                      <stop offset="50%" stop-color="#e2e8f0" stop-opacity="0.2"></stop>
+                      <stop offset="50%" stop-color="#e2e8f0" stop-opacity="0.22"></stop>
                       <stop offset="100%" stop-color="#64748b" stop-opacity="0.6"></stop>
                     </linearGradient>
                     <radialGradient id="previewHeatGrad" cx="50%" cy="45%" r="60%">
-                      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.72"></stop>
-                      <stop offset="65%" stop-color="#ef4444" stop-opacity="0.45"></stop>
+                      <stop offset="0%" stop-color="#ff5a1f" stop-opacity="0.78"></stop>
+                      <stop offset="65%" stop-color="#ef4444" stop-opacity="0.48"></stop>
                       <stop offset="100%" stop-color="#991b1b" stop-opacity="0.25"></stop>
                     </radialGradient>
                     <radialGradient id="activeHeatGrad" cx="45%" cy="35%" r="65%">
                       <stop offset="0%" stop-color="#fef08a"></stop>
-                      <stop offset="35%" stop-color="#f97316"></stop>
+                      <stop offset="35%" stop-color="#ff5a1f"></stop>
                       <stop offset="78%" stop-color="#ef4444"></stop>
                       <stop offset="100%" stop-color="#991b1b"></stop>
                     </radialGradient>
@@ -1116,66 +1463,51 @@
                     </filter>
                   </defs>
 
-                  <!-- ================= FRONT VIEW (Left) ================= -->
+                  <!-- FRONT VIEW -->
                   <g transform="translate(8, 2)">
                     <text x="44" y="10" text-anchor="middle" class="figure-view-label">FRONT</text>
-                    <!-- Head & Neck -->
                     <circle class="body-3d-shell" cx="44" cy="23" r="8.5"></circle>
                     <rect class="body-3d-shell" x="40" y="31" width="8" height="6.5" rx="2.5"></rect>
-                    <!-- Torso & Arms 3D Silhouette -->
                     <path class="body-3d-shell" d="M23 39 L65 39 L72 54 L78 86 L70 88 L64 60 L60 92 L28 92 L24 60 L18 88 L10 86 L16 54 Z"></path>
                     <path class="body-3d-specular" d="M24 40 L64 40 M28 91 L60 91"></path>
-                    <!-- Legs 3D Silhouette -->
                     <path class="body-3d-shell" d="M28 92 L43 92 L42 152 L30 152 L31 112 L26 112 Z"></path>
                     <path class="body-3d-shell" d="M45 92 L60 92 L62 112 L57 112 L58 152 L46 152 Z"></path>
 
-                    <!-- Front Shoulders (Delts) -->
                     <ellipse data-muscle-zone="Shoulders" class="muscle-3d-zone" cx="21" cy="45" rx="6.5" ry="6"></ellipse>
                     <ellipse data-muscle-zone="Shoulders" class="muscle-3d-zone" cx="67" cy="45" rx="6.5" ry="6"></ellipse>
 
-                    <!-- Front Chest (Pectorals) -->
                     <path data-muscle-zone="Chest" class="muscle-3d-zone" d="M28 42 Q36 40 43.5 43 L43.5 56 Q35 58 28 53 Z"></path>
                     <path data-muscle-zone="Chest" class="muscle-3d-zone" d="M60 42 Q52 40 44.5 43 L44.5 56 Q53 58 60 53 Z"></path>
 
-                    <!-- Front Biceps -->
                     <ellipse data-muscle-zone="Biceps" class="muscle-3d-zone" cx="18.5" cy="59" rx="4" ry="8.5" transform="rotate(11 18.5 59)"></ellipse>
                     <ellipse data-muscle-zone="Biceps" class="muscle-3d-zone" cx="69.5" cy="59" rx="4" ry="8.5" transform="rotate(-11 69.5 59)"></ellipse>
 
-                    <!-- Front Legs (Quads) -->
                     <path data-muscle-zone="Legs" class="muscle-3d-zone" d="M29 95 L42 95 L41 124 L30 124 Z"></path>
                     <path data-muscle-zone="Legs" class="muscle-3d-zone" d="M46 95 L59 95 L58 124 L47 124 Z"></path>
                   </g>
 
-                  <!-- Center Divider -->
-                  <line x1="105" y1="16" x2="105" y2="156" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="3 3"></line>
+                  <line x1="105" y1="16" x2="105" y2="156" stroke="#27272d" stroke-width="1" stroke-dasharray="3 3"></line>
 
-                  <!-- ================= BACK VIEW (Right) ================= -->
+                  <!-- BACK VIEW -->
                   <g transform="translate(114, 2)">
                     <text x="44" y="10" text-anchor="middle" class="figure-view-label">BACK</text>
-                    <!-- Head & Neck -->
                     <circle class="body-3d-shell" cx="44" cy="23" r="8.5"></circle>
                     <rect class="body-3d-shell" x="40" y="31" width="8" height="6.5" rx="2.5"></rect>
-                    <!-- Torso & Arms 3D Silhouette -->
                     <path class="body-3d-shell" d="M23 39 L65 39 L72 54 L78 86 L70 88 L64 60 L60 92 L28 92 L24 60 L18 88 L10 86 L16 54 Z"></path>
                     <path class="body-3d-specular" d="M24 40 L64 40 M28 91 L60 91"></path>
-                    <!-- Legs 3D Silhouette -->
                     <path class="body-3d-shell" d="M28 92 L43 92 L42 152 L30 152 L31 112 L26 112 Z"></path>
                     <path class="body-3d-shell" d="M45 92 L60 92 L62 112 L57 112 L58 152 L46 152 Z"></path>
 
-                    <!-- Rear Shoulders (Posterior Delts) -->
                     <ellipse data-muscle-zone="Shoulders" class="muscle-3d-zone" cx="21" cy="45" rx="6" ry="5.5"></ellipse>
                     <ellipse data-muscle-zone="Shoulders" class="muscle-3d-zone" cx="67" cy="45" rx="6" ry="5.5"></ellipse>
 
-                    <!-- Back (Traps, Lats & Erectors) -->
                     <path data-muscle-zone="Back" class="muscle-3d-zone" d="M35 38 L53 38 L58 49 L44 58 L30 49 Z"></path>
                     <path data-muscle-zone="Back" class="muscle-3d-zone" d="M27 48 L43 59 L42 84 L30 82 Z"></path>
                     <path data-muscle-zone="Back" class="muscle-3d-zone" d="M61 48 L45 59 L46 84 L58 82 Z"></path>
 
-                    <!-- Back Triceps (Horseshoe) -->
                     <ellipse data-muscle-zone="Triceps" class="muscle-3d-zone" cx="17.5" cy="60" rx="4.2" ry="9" transform="rotate(11 17.5 60)"></ellipse>
                     <ellipse data-muscle-zone="Triceps" class="muscle-3d-zone" cx="70.5" cy="60" rx="4.2" ry="9" transform="rotate(-11 70.5 60)"></ellipse>
 
-                    <!-- Back Legs (Glutes, Hamstrings & Calves) -->
                     <path data-muscle-zone="Legs" class="muscle-3d-zone" d="M29 91 L43 91 L42 123 L30 123 Z"></path>
                     <path data-muscle-zone="Legs" class="muscle-3d-zone" d="M45 91 L59 91 L58 123 L46 123 Z"></path>
                     <ellipse data-muscle-zone="Legs" class="muscle-3d-zone" cx="35.5" cy="137" rx="4.5" ry="11"></ellipse>
@@ -1194,7 +1526,7 @@
                 <defs>
                   <linearGradient id="muscleRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="#10b981"></stop>
-                    <stop offset="100%" stop-color="#a855f7"></stop>
+                    <stop offset="100%" stop-color="#ff5a1f"></stop>
                   </linearGradient>
                 </defs>
                 <circle class="ring-track" cx="50" cy="50" r="40"></circle>
@@ -1221,6 +1553,10 @@
         </div>
 
         <div class="card">
+          <div class="section-heading-row">
+            <h2>Log Set</h2>
+            <span class="section-kicker">Quick Entry</span>
+          </div>
           <form id="workoutForm">
             <div class="form-grid">
               <div>
@@ -1338,6 +1674,44 @@
         </div>
       </section>
 
+      <section id="coachTabSection" style="display: none;">
+        <div class="coach-shell">
+          <div class="coach-hero">
+            <div class="coach-hero-top">
+              <span class="coach-badge">+ GYM AI COACH</span>
+            </div>
+            <h2>Personal Strength &amp; Nutrition Coach</h2>
+            <p>Ask about your logged lifts, progressive overload, weak muscle groups, or high-protein meals in English or Bangla.</p>
+          </div>
+
+          <div class="coach-chat-card">
+            <div class="coach-chat-header">
+              <div class="coach-panel-title">AI Coach Chat</div>
+              <div class="coach-chat-header-actions">
+                <span class="coach-orange-tag">Live Logs Context</span>
+                <button type="button" class="btn-new-chat" id="newChatBtn" title="Start a new conversation">↻ New Chat</button>
+              </div>
+            </div>
+            <div class="quick-chips" id="coachQuickChips">
+              <button type="button" class="quick-chip-btn" data-prompt="Analyze my lifts">Analyze my lifts</button>
+              <button type="button" class="quick-chip-btn" data-prompt="What should I lift next?">What should I lift next?</button>
+              <button type="button" class="quick-chip-btn" data-prompt="Fix my weak points">Fix my weak points</button>
+              <button type="button" class="quick-chip-btn" data-prompt="BD high-protein diet tips">BD high-protein diet tips</button>
+            </div>
+            <div class="chat-log" id="coachChatLog" aria-live="polite"></div>
+            <form class="chat-input-row" id="coachChatForm">
+              <input
+                type="text"
+                id="coachChatInput"
+                placeholder="Ask your AI coach in English or Bangla..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn-coach-send" id="coachSendBtn">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <nav class="bottom-nav" aria-label="Primary navigation">
         <div class="bottom-nav-inner">
           <button type="button" class="nav-tab-btn active" id="navHomeBtn">
@@ -1351,6 +1725,10 @@
           <button type="button" class="nav-tab-btn" id="navProgressBtn">
             <span>📈</span>
             <span>Progress</span>
+          </button>
+          <button type="button" class="nav-tab-btn coach-tab" id="navCoachBtn">
+            <span>✦</span>
+            <span>AI Coach</span>
           </button>
         </div>
       </nav>
@@ -1421,12 +1799,10 @@
       Legs: ["Legs", "Shoulders"]
     };
 
-    const ALL_HEATMAP_MUSCLES = ["Chest", "Triceps", "Back", "Biceps", "Legs", "Shoulders"];
-
     const MUSCLE_GROUPS = ["Chest", "Back", "Shoulders", "Arms", "Legs"];
 
     const MUSCLE_GROUP_COLORS = {
-      Chest: "#3b82f6",
+      Chest: "#ff5a1f",
       Back: "#10b981",
       Shoulders: "#f59e0b",
       Arms: "#a855f7",
@@ -1446,6 +1822,9 @@
     ];
 
     const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
+    const GEMINI_API_KEY = "AQ.Ab8RN6INo1XgaEtO9wbcr8RqE4CNmrWhwlrIsX2PW0JMqVdU4Q";
+    const GEMINI_PRIMARY_MODEL = "gemini-3.5-flash";
+    const GEMINI_FALLBACK_MODEL = "gemini-3-flash";
 
     let allLogs = [];
     let currentView = "grouped";
@@ -1457,6 +1836,8 @@
     let muscleBurstTimer = null;
     let muscleGroupChartInstance = null;
     let overallProgressionChartInstance = null;
+    let isCoachRequestInFlight = false;
+    let chatHistory = [];
     const collapsedDays = {};
     const collapsedExercises = {};
     let auth = null;
@@ -1481,9 +1862,11 @@
     const homeTabSection = document.getElementById("homeTabSection");
     const historyTabSection = document.getElementById("historyTabSection");
     const progressTabSection = document.getElementById("progressTabSection");
+    const coachTabSection = document.getElementById("coachTabSection");
     const navHomeBtn = document.getElementById("navHomeBtn");
     const navHistoryBtn = document.getElementById("navHistoryBtn");
     const navProgressBtn = document.getElementById("navProgressBtn");
+    const navCoachBtn = document.getElementById("navCoachBtn");
     const heatmapCard = document.getElementById("heatmapCard");
     const todayImpactSummary = document.getElementById("todayImpactSummary");
     const heatmapDayTargetBadge = document.getElementById("heatmapDayTargetBadge");
@@ -1497,6 +1880,12 @@
     const muscleChartSubtitle = document.getElementById("muscleChartSubtitle");
     const progressionChartSubtitle = document.getElementById("progressionChartSubtitle");
     const progressionLiftSelect = document.getElementById("progressionLiftSelect");
+    const coachQuickChips = document.getElementById("coachQuickChips");
+    const coachChatLog = document.getElementById("coachChatLog");
+    const coachChatForm = document.getElementById("coachChatForm");
+    const coachChatInput = document.getElementById("coachChatInput");
+    const coachSendBtn = document.getElementById("coachSendBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
     const workoutForm = document.getElementById("workoutForm");
     const daySelect = document.getElementById("daySelect");
     const exerciseSelect = document.getElementById("exerciseSelect");
@@ -1511,10 +1900,12 @@
     const filterExerciseSelect = document.getElementById("filterExerciseSelect");
     const historyContainer = document.getElementById("historyContainer");
 
+    // Check whether session belongs to local guest mode
     function isGuestUser(user) {
       return Boolean(user && user.isGuest);
     }
 
+    // Load locally persisted guest workout entries
     function loadGuestLogs() {
       try {
         const raw = localStorage.getItem(GUEST_STORAGE_KEY);
@@ -1525,6 +1916,7 @@
       }
     }
 
+    // Save guest workout entries to localStorage
     function saveGuestLogs(logs) {
       try {
         localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(logs));
@@ -1533,10 +1925,17 @@
       }
     }
 
+    // Map each exercise to its anatomical heatmap muscle and 5-group analytics bucket
     function mapExerciseToTargetMuscle(exerciseName, dayName) {
       const lower = String(exerciseName || "").trim().toLowerCase();
 
-      // Push Day mappings: Chest & Triceps
+      if (
+        lower.includes("overhead extension") ||
+        lower.includes("triceps pushdown") ||
+        lower.includes("tricep")
+      ) {
+        return { heatmapMuscle: "Triceps", chartGroup: "Arms" };
+      }
       if (
         lower.includes("bench press") ||
         lower.includes("incline dumbbell press") ||
@@ -1545,26 +1944,13 @@
         return { heatmapMuscle: "Chest", chartGroup: "Chest" };
       }
       if (
-        lower.includes("overhead extension") ||
-        lower.includes("triceps pushdown") ||
-        lower.includes("tricep")
-      ) {
-        return { heatmapMuscle: "Triceps", chartGroup: "Arms" };
-      }
-
-      // Pull Day mappings: Back & Biceps
-      if (
         lower.includes("barbell curl") ||
         lower.includes("hammer curl") ||
+        lower.includes("bicep curl") ||
         lower.includes("incline curl") ||
         lower.includes("preacher curl") ||
-        lower.includes("bicep") ||
-        lower.includes("curl")
+        lower.includes("bicep")
       ) {
-        // Guard against "leg curl"
-        if (lower.includes("leg curl")) {
-          return { heatmapMuscle: "Legs", chartGroup: "Legs" };
-        }
         return { heatmapMuscle: "Biceps", chartGroup: "Arms" };
       }
       if (
@@ -1579,8 +1965,6 @@
       ) {
         return { heatmapMuscle: "Back", chartGroup: "Back" };
       }
-
-      // Legs Day mappings: Legs & Shoulders
       if (
         lower.includes("cable raises") ||
         lower.includes("arnold press") ||
@@ -1606,12 +1990,13 @@
       return { heatmapMuscle: "Chest", chartGroup: "Chest" };
     }
 
+    // Calculate stimulation percentage (~15% per set, reaching 100% at 7 sets)
     function calculateStimulationPercent(setsCount) {
       if (!setsCount || setsCount <= 0) return 0;
-      if (setsCount >= 7) return 100;
       return Math.min(100, Math.round((setsCount / 7) * 100));
     }
 
+    // Update the 3D front/back heatmap and Today's Muscle Impact bars for today's date only
     function updateTodayMuscleHeatmap() {
       const { dateStr: todayIso } = getTodayInfo();
       const selectedDay = daySelect ? daySelect.value : "Push";
@@ -1647,11 +2032,10 @@
         selectedTargetNote.textContent = `Selected: ${dayTargets.join(" & ")} (${selectedDay})`;
       }
 
-      // Animate 3D SVG Front & Back muscle zones
       document.querySelectorAll("[data-muscle-zone]").forEach((zoneEl) => {
         const muscleName = zoneEl.getAttribute("data-muscle-zone");
-        const sets = setsPerMuscle[muscleName] || 0;
-        const pct = calculateStimulationPercent(sets);
+        const setCount = setsPerMuscle[muscleName] || 0;
+        const stimPct = calculateStimulationPercent(setCount);
         const isDayTarget = dayTargets.includes(muscleName);
 
         zoneEl.classList.remove("heat-active", "day-preview");
@@ -1659,47 +2043,45 @@
         zoneEl.style.removeProperty("--heat-scale");
         zoneEl.style.removeProperty("--heat-speed");
 
-        if (sets > 0) {
-          const intensity = pct / 100;
-          const opacity = (0.55 + intensity * 0.45).toFixed(2);
-          const scale = (1.03 + intensity * 0.08).toFixed(3);
-          const speedSec = (2.1 - intensity * 0.95).toFixed(2);
+        if (stimPct > 0) {
+          const intensity = stimPct / 100;
+          const opacity = (0.48 + intensity * 0.52).toFixed(2);
+          const scale = (1.04 + intensity * 0.12).toFixed(2);
+          const speed = (2.1 - intensity * 1.15).toFixed(2);
           zoneEl.classList.add("heat-active");
           zoneEl.style.setProperty("--heat-opacity", opacity);
           zoneEl.style.setProperty("--heat-scale", scale);
-          zoneEl.style.setProperty("--heat-speed", `${speedSec}s`);
+          zoneEl.style.setProperty("--heat-speed", `${speed}s`);
         } else if (isDayTarget) {
           zoneEl.classList.add("day-preview");
         }
       });
 
-      // Build Today's Muscle Impact percentage progress bars
       if (todayImpactBarsList) {
-        const orderedMuscles = [
-          ...dayTargets,
-          ...ALL_HEATMAP_MUSCLES.filter((m) => !dayTargets.includes(m) && (setsPerMuscle[m] || 0) > 0)
-        ];
-
-        todayImpactBarsList.innerHTML = orderedMuscles
+        todayImpactBarsList.innerHTML = dayTargets
           .map((muscleName) => {
-            const sets = setsPerMuscle[muscleName] || 0;
-            const pct = calculateStimulationPercent(sets);
+            const setCount = setsPerMuscle[muscleName] || 0;
+            const stimPct = calculateStimulationPercent(setCount);
             const isTarget = dayTargets.includes(muscleName);
-            const barWidth = sets > 0 ? pct : 0;
+            const widthPct = stimPct > 0 ? stimPct : 0;
 
             return `
               <div class="impact-bar-item${isTarget ? " is-target" : ""}">
                 <div class="impact-bar-top">
-                  <span class="impact-muscle-label">
+                  <div class="impact-muscle-label">
                     <span>${escapeHtml(muscleName)}</span>
-                    ${isTarget ? `<span class="impact-target-tag">Target</span>` : ""}
-                  </span>
-                  <span class="impact-pct-label">
-                    ${pct}% <span class="impact-sets-sub">(${sets}/7 sets)</span>
-                  </span>
+                    ${isTarget ? `<span class="impact-target-tag">${escapeHtml(selectedDay)}</span>` : ""}
+                  </div>
+                  <div>
+                    <span class="impact-pct-label">${stimPct}%</span>
+                    <span class="impact-sets-sub">(${setCount} ${setCount === 1 ? "set" : "sets"})</span>
+                  </div>
                 </div>
                 <div class="impact-track">
-                  <div class="impact-fill${sets === 0 ? " preview-only" : ""}" style="width: ${barWidth}%;"></div>
+                  <div
+                    class="impact-fill${stimPct === 0 ? " preview-only" : ""}"
+                    style="width: ${widthPct}%;"
+                  ></div>
                 </div>
               </div>
             `;
@@ -1708,8 +2090,11 @@
       }
     }
 
+    // Populate reps dropdown strictly 1 through 15
     function populateRepsOptions(selectedReps = 10) {
-      const target = String(selectedReps ?? 10);
+      const parsed = parseInt(selectedReps, 10);
+      const clamped = Number.isNaN(parsed) ? 10 : Math.min(15, Math.max(1, parsed));
+      const target = String(clamped);
       repsSelect.innerHTML = Array.from({ length: 15 }, (_, idx) => {
         const val = String(idx + 1);
         return `<option value="${val}"${val === target ? " selected" : ""}>${val}</option>`;
@@ -1719,6 +2104,7 @@
       }
     }
 
+    // Determine if an exercise uses plate stacks rather than free-weight kg
     function isPlatesExercise(exercise) {
       const normalized = String(exercise || "").trim().toLowerCase();
       if (!normalized) return false;
@@ -1728,12 +2114,12 @@
         "tricep pushdown",
         "lat pulldown",
         "lat pull",
-        "face pull",
         "preacher curl"
       ];
       return normalized.includes("cable") || plateExercises.includes(normalized);
     }
 
+    // Format stored load into human-readable kg or plate notation
     function formatLoad(value, exercise) {
       if (value === null || value === undefined || value === "") return "";
       const str = String(value).trim();
@@ -1750,6 +2136,7 @@
       return str;
     }
 
+    // Parse numeric weight in kg for progression and volume calculations
     function parseNumericWeightKg(value) {
       if (value === null || value === undefined || value === "") return 0;
       const str = String(value).trim().toLowerCase();
@@ -1761,11 +2148,13 @@
       return Number.isNaN(num) ? 0 : num;
     }
 
+    // Read currently selected load value from the active load selector
     function getCurrentWeightValue() {
       const selectEl = document.getElementById("weightSelect");
       return selectEl ? selectEl.value : "";
     }
 
+    // Select matching load option from the previous session when available
     function applyLastSessionWeight(rawWeight, exercise) {
       if (rawWeight === null || rawWeight === undefined || rawWeight === "") return;
       const selectEl = document.getElementById("weightSelect");
@@ -1779,6 +2168,257 @@
       }
     }
 
+    /* ==================== GEMINI AI COACH ==================== */
+    function buildGeminiEndpoint(modelName) {
+      return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+    }
+
+    function buildWorkoutLogsSummary() {
+      if (!Array.isArray(allLogs) || allLogs.length === 0) {
+        return "No workout logs recorded yet.";
+      }
+
+      const { startIso, endIso } = getCurrentWeekBounds();
+      const prByExercise = new Map();
+      const weeklySetsByGroup = {
+        Chest: 0,
+        Back: 0,
+        Shoulders: 0,
+        Arms: 0,
+        Legs: 0
+      };
+      let weeklyVolumeKg = 0;
+
+      allLogs.forEach((entry) => {
+        const exName = entry.exercise || "Exercise";
+        const loadKg = parseNumericWeightKg(entry.weight);
+        const repsNum = parseInt(entry.reps, 10) || 0;
+        const formatted = formatLoad(entry.weight, exName) || `${loadKg} kg`;
+
+        if (!prByExercise.has(exName) || loadKg > prByExercise.get(exName).loadKg) {
+          prByExercise.set(exName, { loadKg, formatted, reps: repsNum, date: entry.date || "" });
+        }
+
+        if ((entry.date || "") >= startIso && (entry.date || "") <= endIso) {
+          const mapped = mapExerciseToTargetMuscle(exName, entry.day);
+          if (Object.prototype.hasOwnProperty.call(weeklySetsByGroup, mapped.chartGroup)) {
+            weeklySetsByGroup[mapped.chartGroup] += 1;
+          }
+          weeklyVolumeKg += loadKg * repsNum;
+        }
+      });
+
+      const prLines = Array.from(prByExercise.entries())
+        .map(([ex, pr]) => `- ${ex}: Peak ${pr.formatted} × ${pr.reps} reps (${pr.date || "logged"})`)
+        .join("\n");
+
+      const weeklyGroupLine = Object.entries(weeklySetsByGroup)
+        .map(([grp, cnt]) => `${grp}: ${cnt} sets`)
+        .join(" | ");
+
+      const recentEntries = allLogs.slice(0, 35)
+        .map((entry) => {
+          const dateStr = entry.date || "Unknown date";
+          const dayStr = entry.day || "PPL";
+          const exName = entry.exercise || "Exercise";
+          const loadStr = formatLoad(entry.weight, exName) || "N/A";
+          const repsNum = entry.reps ?? "?";
+          const setNum = entry.set ?? "?";
+          return `- [${dateStr} | ${dayStr}] ${exName}: ${loadStr}, ${repsNum} reps, Set ${setNum}`;
+        })
+        .join("\n");
+
+      return (
+        `Current Week (${startIso} to ${endIso}) Volume: ${Number(weeklyVolumeKg.toFixed(1))} kg | Sets by Muscle Group: ${weeklyGroupLine}\n\n` +
+        `Personal Records (Highest Load Logged):\n${prLines}\n\n` +
+        `Recent Logged Sets:\n${recentEntries}`
+      );
+    }
+
+    function formatCoachMarkdownToHtml(rawText) {
+      const lines = String(rawText ?? "").replace(/\r\n/g, "\n").split("\n");
+      const htmlParts = [];
+      let inList = false;
+
+      const formatInline = (text) => {
+        const escaped = escapeHtml(text);
+        return escaped.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      };
+
+      const closeList = () => {
+        if (inList) {
+          htmlParts.push("</ul>");
+          inList = false;
+        }
+      };
+
+      lines.forEach((line) => {
+        const trimmed = line.trim();
+        const bulletMatch = trimmed.match(/^(?:[-•*]|\d+\.)\s+(.*)$/);
+
+        if (bulletMatch) {
+          if (!inList) {
+            htmlParts.push('<ul class="coach-list">');
+            inList = true;
+          }
+          htmlParts.push(`<li>${formatInline(bulletMatch[1])}</li>`);
+        } else {
+          closeList();
+          if (trimmed.length > 0) {
+            htmlParts.push(`<p style="margin: 0 0 6px;">${formatInline(trimmed)}</p>`);
+          }
+        }
+      });
+
+      closeList();
+      if (htmlParts.length > 0 && htmlParts[htmlParts.length - 1].startsWith("<p ")) {
+        htmlParts[htmlParts.length - 1] = htmlParts[htmlParts.length - 1].replace(
+          'style="margin: 0 0 6px;"',
+          'style="margin: 0;"'
+        );
+      }
+      return htmlParts.join("");
+    }
+
+    function appendChatMessage(sender, text) {
+      const div = document.createElement("div");
+      div.className = `chat-msg ${sender}`;
+      if (sender === "coach") {
+        div.innerHTML = formatCoachMarkdownToHtml(text);
+      } else {
+        div.textContent = text;
+      }
+      coachChatLog.appendChild(div);
+      coachChatLog.scrollTop = coachChatLog.scrollHeight;
+      return div;
+    }
+
+    function buildSystemInstructionWithLogs() {
+      const logsSummary = buildWorkoutLogsSummary();
+      return (
+        "You are an encouraging, sharp, down-to-earth personal trainer and sports nutritionist inside a Push/Pull/Legs (PPL) workout tracker. " +
+        "Speak like a real human coach—warm, confident, conversational, and practical—never robotic or generic. " +
+        "Reference the user's actual workout logs below naturally (specific exercises, weights or plates, reps, sets, PRs, and weekly volume) whenever giving advice on progression, weak points, recovery, or nutrition. " +
+        "Match the user's energy and language seamlessly: if they write in Bangla (Bengali or Banglish), reply fluently and naturally in Bangla; if they write in English, reply in natural, clear English.\n\n" +
+        `User Workout Data Snapshot:\n${logsSummary}`
+      );
+    }
+
+    async function callGeminiWithModel(modelName, contentsPayload, systemInstructionText) {
+      const response = await fetch(buildGeminiEndpoint(modelName), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: systemInstructionText }]
+          },
+          contents: contentsPayload
+        })
+      });
+
+      if (!response.ok) {
+        let detail = `HTTP ${response.status}`;
+        try {
+          const errJson = await response.json();
+          if (errJson?.error?.message) {
+            detail = errJson.error.message;
+          }
+        } catch (_) {
+          // Keep status text
+        }
+        const error = new Error(detail);
+        error.status = response.status;
+        throw error;
+      }
+
+      const data = await response.json();
+      const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!candidateText || !String(candidateText).trim()) {
+        throw new Error("Empty model response");
+      }
+      return String(candidateText).trim();
+    }
+
+    async function askGeminiCoach(userMessage) {
+      if (!navigator.onLine) {
+        return "No internet connection detected. Please check your network connection and try again.";
+      }
+
+      const systemInstructionText = buildSystemInstructionWithLogs();
+      const nextHistory = [
+        ...chatHistory,
+        {
+          role: "user",
+          parts: [{ text: userMessage }]
+        }
+      ];
+
+      try {
+        let replyText = "";
+        try {
+          replyText = await callGeminiWithModel(GEMINI_PRIMARY_MODEL, nextHistory, systemInstructionText);
+        } catch (primaryErr) {
+          console.warn(`Primary model ${GEMINI_PRIMARY_MODEL} failed, falling back to ${GEMINI_FALLBACK_MODEL}:`, primaryErr);
+          replyText = await callGeminiWithModel(GEMINI_FALLBACK_MODEL, nextHistory, systemInstructionText);
+        }
+
+        chatHistory = [
+          ...nextHistory,
+          {
+            role: "model",
+            parts: [{ text: replyText }]
+          }
+        ];
+
+        return replyText;
+      } catch (err) {
+        console.error("Gemini AI Coach request error:", err);
+        if (!navigator.onLine) {
+          return "No internet connection. Please reconnect and try again.";
+        }
+        return `Unable to reach AI Coach right now (${err.message || "API error"}). Please try again.`;
+      }
+    }
+
+    async function handleCoachMessageSubmit(promptText) {
+      const cleanPrompt = String(promptText || "").trim();
+      if (!cleanPrompt || isCoachRequestInFlight) return;
+
+      isCoachRequestInFlight = true;
+      coachSendBtn.disabled = true;
+      appendChatMessage("user", cleanPrompt);
+      const thinkingBubble = appendChatMessage("coach", "Coach is thinking...");
+
+      try {
+        const replyText = await askGeminiCoach(cleanPrompt);
+        thinkingBubble.innerHTML = formatCoachMarkdownToHtml(replyText);
+        coachChatLog.scrollTop = coachChatLog.scrollHeight;
+      } finally {
+        isCoachRequestInFlight = false;
+        coachSendBtn.disabled = false;
+      }
+    }
+
+    function resetCoachConversation() {
+      chatHistory = [];
+      coachChatLog.innerHTML = "";
+      appendChatMessage(
+        "coach",
+        "**Fresh chat started!** I still have your latest logged lifts, PRs, and weekly volume ready—ask me anything or tap a quick prompt below."
+      );
+    }
+
+    function initCoachWelcomeMessage() {
+      if (coachChatLog && coachChatLog.children.length === 0) {
+        appendChatMessage(
+          "coach",
+          "Hey! I'm your **Gym AI Coach**. I remember our conversation as we chat and check your real logged lifts, PRs, and weekly volume on every reply. Ask me anything in **English** or **বাংলা**!"
+        );
+      }
+    }
+
     function getTodayInfo() {
       const now = new Date();
       const year = now.getFullYear();
@@ -1789,6 +2429,7 @@
       return { dateStr, weekday };
     }
 
+    // Compute Monday–Sunday boundaries for the current week
     function getCurrentWeekBounds() {
       const now = new Date();
       const dayOfWeek = now.getDay();
@@ -1822,6 +2463,7 @@
       return "Last 1 Month";
     }
 
+    // Trigger energetic flex-burst animation on Add Entry
     function triggerMuscleFlexBurst() {
       if (muscleRingCard) {
         muscleRingCard.classList.remove("flex-burst");
@@ -1842,6 +2484,7 @@
       }, 780);
     }
 
+    // Update weekly estimated muscle ring (3.5g per set Mon–Sun, capped at 250g) and 3D heatmap
     function updateDashboardVisuals() {
       updateTodayMuscleHeatmap();
 
@@ -1878,267 +2521,36 @@
       }
     }
 
-    function populateProgressionLiftSelect() {
-      const allKnownExercises = [];
-      ["Push", "Pull", "Legs"].forEach((d) => {
-        (EXERCISES[d] || []).forEach((ex) => {
-          if (!allKnownExercises.includes(ex)) allKnownExercises.push(ex);
-        });
-      });
-      allLogs.forEach((item) => {
-        if (item.exercise && !allKnownExercises.includes(item.exercise)) {
-          allKnownExercises.push(item.exercise);
-        }
-      });
-
-      const prevSelection = selectedProgressionLift;
-      progressionLiftSelect.innerHTML =
-        `<option value="ALL">All Exercises (Volume kg)</option>` +
-        allKnownExercises
-          .map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(`${ex} (Max kg)`)}</option>`)
-          .join("");
-
-      const validValues = ["ALL", ...allKnownExercises];
-      selectedProgressionLift = validValues.includes(prevSelection) ? prevSelection : "ALL";
-      progressionLiftSelect.value = selectedProgressionLift;
-    }
-
-    function renderProgressCharts() {
-      if (typeof Chart === "undefined") return;
-
-      const startIso = getTimeframeStartDateStr(selectedTimeframe);
-      const timeframeLogs = allLogs.filter((item) => (item.date || "") >= startIso);
-      const tfLabel = getTimeframeLabel(selectedTimeframe);
-
-      // 1. Muscle Group Breakdown (Total Sets per Muscle Group)
-      const muscleSetCounts = {
-        Chest: 0,
-        Back: 0,
-        Shoulders: 0,
-        Arms: 0,
-        Legs: 0
-      };
-
-      timeframeLogs.forEach((entry) => {
-        const info = mapExerciseToTargetMuscle(entry.exercise, entry.day);
-        const group = MUSCLE_GROUPS.includes(info.chartGroup) ? info.chartGroup : "Chest";
-        muscleSetCounts[group] += 1;
-      });
-
-      if (muscleChartSubtitle) {
-        const totalSetsInRange = Object.values(muscleSetCounts).reduce((a, b) => a + b, 0);
-        muscleChartSubtitle.textContent = `${tfLabel} • ${totalSetsInRange} total sets completed`;
-      }
-
-      const muscleCtx = document.getElementById("muscleGroupChartCanvas");
-      if (muscleCtx) {
-        const barValues = MUSCLE_GROUPS.map((g) => muscleSetCounts[g]);
-        const barColors = MUSCLE_GROUPS.map((g) => MUSCLE_GROUP_COLORS[g]);
-
-        if (muscleGroupChartInstance) {
-          muscleGroupChartInstance.data.labels = MUSCLE_GROUPS;
-          muscleGroupChartInstance.data.datasets[0].data = barValues;
-          muscleGroupChartInstance.data.datasets[0].backgroundColor = barColors;
-          muscleGroupChartInstance.data.datasets[0].borderColor = barColors;
-          muscleGroupChartInstance.update();
-        } else {
-          muscleGroupChartInstance = new Chart(muscleCtx, {
-            type: "bar",
-            data: {
-              labels: MUSCLE_GROUPS,
-              datasets: [
-                {
-                  label: "Sets Completed",
-                  data: barValues,
-                  backgroundColor: barColors,
-                  borderColor: barColors,
-                  borderWidth: 1,
-                  borderRadius: 6
-                }
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { display: false },
-                tooltip: {
-                  backgroundColor: "#181b22",
-                  titleColor: "#f1f5f9",
-                  bodyColor: "#e2e8f0",
-                  borderColor: "#2a2f3a",
-                  borderWidth: 1
-                }
-              },
-              scales: {
-                x: {
-                  grid: { display: false },
-                  ticks: { color: "#94a3b8", font: { weight: "600" } }
-                },
-                y: {
-                  beginAtZero: true,
-                  ticks: { color: "#94a3b8", precision: 0 },
-                  grid: { color: "rgba(148, 163, 184, 0.12)" }
-                }
-              }
-            }
-          });
-        }
-      }
-
-      // 2. Overall Progression Chart (Total Volume kg or Single-Lift Max kg)
-      const isSingleLift = selectedProgressionLift !== "ALL";
-      const relevantLogs = isSingleLift
-        ? timeframeLogs.filter((item) => item.exercise === selectedProgressionLift)
-        : timeframeLogs;
-
-      const sortedChronological = [...relevantLogs].sort((a, b) => {
-        const dA = a.date || "";
-        const dB = b.date || "";
-        if (dA !== dB) return dA.localeCompare(dB);
-        return getEntryTimestampMs(a) - getEntryTimestampMs(b);
-      });
-
-      const byDateMap = new Map();
-      sortedChronological.forEach((entry) => {
-        const dateKey = entry.date || "Unknown";
-        const weightKg = parseNumericWeightKg(entry.weight);
-        const reps = parseInt(entry.reps, 10) || 0;
-
-        if (!byDateMap.has(dateKey)) {
-          byDateMap.set(dateKey, { volume: 0, maxWeight: 0 });
-        }
-        const bucket = byDateMap.get(dateKey);
-        bucket.volume += weightKg * reps;
-        if (weightKg > bucket.maxWeight) {
-          bucket.maxWeight = weightKg;
-        }
-      });
-
-      const labels = Array.from(byDateMap.keys());
-      const seriesValues = Array.from(byDateMap.values()).map((b) =>
-        isSingleLift ? Number(b.maxWeight.toFixed(1)) : Number(b.volume.toFixed(1))
-      );
-
-      if (labels.length === 1) {
-        labels.unshift("Start");
-        seriesValues.unshift(0);
-      }
-
-      if (progressionChartSubtitle) {
-        progressionChartSubtitle.textContent = isSingleLift
-          ? `${tfLabel} • ${selectedProgressionLift} max weight (kg)`
-          : `${tfLabel} • Total workout volume (kg) across sessions`;
-      }
-
-      const progCtx = document.getElementById("overallProgressionChartCanvas");
-      if (progCtx) {
-        const datasetLabel = isSingleLift
-          ? `${selectedProgressionLift} Max Weight (kg)`
-          : "Total Volume (kg)";
-        const lineColor = isSingleLift ? "#a855f7" : "#ef4444";
-
-        if (overallProgressionChartInstance) {
-          overallProgressionChartInstance.data.labels = labels;
-          overallProgressionChartInstance.data.datasets[0].label = datasetLabel;
-          overallProgressionChartInstance.data.datasets[0].data = seriesValues;
-          overallProgressionChartInstance.data.datasets[0].borderColor = lineColor;
-          overallProgressionChartInstance.data.datasets[0].pointBackgroundColor = lineColor;
-          overallProgressionChartInstance.update();
-        } else {
-          overallProgressionChartInstance = new Chart(progCtx, {
-            type: "line",
-            data: {
-              labels,
-              datasets: [
-                {
-                  label: datasetLabel,
-                  data: seriesValues,
-                  borderColor: lineColor,
-                  backgroundColor: "transparent",
-                  pointBackgroundColor: lineColor,
-                  pointBorderColor: "#181b22",
-                  pointBorderWidth: 2,
-                  pointRadius: 5,
-                  pointHoverRadius: 7,
-                  borderWidth: 3,
-                  tension: 0,
-                  fill: false
-                }
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: {
-                  display: true,
-                  labels: { color: "#cbd5e1", font: { size: 12 } }
-                },
-                tooltip: {
-                  backgroundColor: "#181b22",
-                  titleColor: "#f1f5f9",
-                  bodyColor: "#e2e8f0",
-                  borderColor: "#2a2f3a",
-                  borderWidth: 1
-                }
-              },
-              scales: {
-                x: {
-                  grid: { display: false },
-                  ticks: { color: "#94a3b8", maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }
-                },
-                y: {
-                  beginAtZero: true,
-                  ticks: { color: "#94a3b8" },
-                  grid: { color: "rgba(148, 163, 184, 0.14)" }
-                }
-              }
-            }
-          });
-        }
-      }
-    }
-
-    function setActiveTab(tabName) {
-      activeTab = tabName === "history" || tabName === "progress" ? tabName : "home";
-      homeTabSection.style.display = activeTab === "home" ? "block" : "none";
-      historyTabSection.style.display = activeTab === "history" ? "block" : "none";
-      progressTabSection.style.display = activeTab === "progress" ? "block" : "none";
-
-      navHomeBtn.classList.toggle("active", activeTab === "home");
-      navHistoryBtn.classList.toggle("active", activeTab === "history");
-      navProgressBtn.classList.toggle("active", activeTab === "progress");
-
-      if (activeTab === "progress") {
-        populateProgressionLiftSelect();
-        renderProgressCharts();
-      }
-    }
-
+    // Escape special HTML characters before injecting dynamic strings
     function escapeHtml(str) {
-      return String(str)
+      return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
+    // Switch load selector between plates and kg based on the chosen exercise
     function syncWeightFieldMode() {
+      const prevEl = document.getElementById("weightSelect");
+      const prevVal = prevEl ? prevEl.value : "";
       const usePlates = isPlatesExercise(exerciseSelect.value);
+
       if (usePlates) {
+        const defaultPlate = PLATE_OPTIONS.includes(prevVal) ? prevVal : "3 Plates";
         const optionsHtml = PLATE_OPTIONS.map(
           (opt) =>
-            `<option value="${escapeHtml(opt)}"${opt === "3 Plates" ? " selected" : ""}>${escapeHtml(opt)}</option>`
+            `<option value="${escapeHtml(opt)}"${opt === defaultPlate ? " selected" : ""}>${escapeHtml(opt)}</option>`
         ).join("");
         weightFieldContainer.innerHTML = `
           <label for="weightSelect" id="weightLabel">Plates</label>
           <select id="weightSelect" required>${optionsHtml}</select>
         `;
       } else {
+        const defaultKg = KG_OPTIONS.includes(prevVal) ? prevVal : "20 kg";
         const optionsHtml = KG_OPTIONS.map(
           (opt) =>
-            `<option value="${escapeHtml(opt)}"${opt === "20 kg" ? " selected" : ""}>${escapeHtml(opt)}</option>`
+            `<option value="${escapeHtml(opt)}"${opt === defaultKg ? " selected" : ""}>${escapeHtml(opt)}</option>`
         ).join("");
         weightFieldContainer.innerHTML = `
           <label for="weightSelect" id="weightLabel">Weight (kg)</label>
@@ -2147,6 +2559,7 @@
       }
     }
 
+    // Populate exercise options for the currently selected Push / Pull / Legs day
     function populateExercises() {
       const day = daySelect.value || "Push";
       const list = EXERCISES[day] || [];
@@ -2157,6 +2570,7 @@
       updateLastSession();
     }
 
+    // Populate exercise filter dropdown in the Workout History tab
     function populateExerciseFilter(resetToAll) {
       const selectedDay = filterDaySelect.value;
       const options = [];
@@ -2191,6 +2605,7 @@
       filterExerciseSelect.value = !resetToAll && options.includes(prevValue) ? prevValue : "All";
     }
 
+    // Normalize Firestore Timestamps, numbers, and objects into epoch milliseconds
     function getEntryTimestampMs(entry) {
       if (entry.timestamp?.toMillis) return entry.timestamp.toMillis();
       if (typeof entry.timestamp === "number") return entry.timestamp;
@@ -2198,6 +2613,7 @@
       return 0;
     }
 
+    // Update "Last Session" reference and prefill matching load for the active exercise
     function updateLastSession() {
       updateDashboardVisuals();
       const selectedExercise = exerciseSelect.value;
@@ -2220,6 +2636,7 @@
       }
     }
 
+    // Render grouped Day -> Exercise accordion history view
     function renderHierarchicalView(sorted) {
       const dayOrder = ["Push", "Pull", "Legs"];
       const dayMap = {};
@@ -2329,6 +2746,7 @@
         .join("");
     }
 
+    // Render chronological date-grouped table history view
     function renderDateView(sorted) {
       const groups = {};
       sorted.forEach((entry) => {
@@ -2384,6 +2802,7 @@
         .join("");
     }
 
+    // Filter and render workout history according to active view and filters
     function renderHistory() {
       const dayFilter = filterDaySelect.value;
       const exFilter = filterExerciseSelect.value;
@@ -2413,6 +2832,7 @@
       }
     }
 
+    // Refresh filters, progression dropdown, dashboard visuals, history, and active charts
     function refreshAllDataViews() {
       populateExerciseFilter(false);
       populateProgressionLiftSelect();
@@ -2420,6 +2840,248 @@
       renderHistory();
       if (activeTab === "progress") {
         renderProgressCharts();
+      }
+    }
+
+    function populateProgressionLiftSelect() {
+      const allKnownExercises = [];
+      ["Push", "Pull", "Legs"].forEach((d) => {
+        (EXERCISES[d] || []).forEach((ex) => {
+          if (!allKnownExercises.includes(ex)) allKnownExercises.push(ex);
+        });
+      });
+      allLogs.forEach((item) => {
+        if (item.exercise && !allKnownExercises.includes(item.exercise)) {
+          allKnownExercises.push(item.exercise);
+        }
+      });
+
+      const prevSelection = selectedProgressionLift;
+      progressionLiftSelect.innerHTML =
+        `<option value="ALL">All Exercises (Volume kg)</option>` +
+        allKnownExercises
+          .map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(`${ex} (Max kg)`)}</option>`)
+          .join("");
+
+      const validValues = ["ALL", ...allKnownExercises];
+      selectedProgressionLift = validValues.includes(prevSelection) ? prevSelection : "ALL";
+      progressionLiftSelect.value = selectedProgressionLift;
+    }
+
+    // Render Chart.js Muscle Group bar chart and Overall Progression line chart
+    function renderProgressCharts() {
+      if (typeof Chart === "undefined") return;
+
+      const startIso = getTimeframeStartDateStr(selectedTimeframe);
+      const timeframeLogs = allLogs.filter((item) => (item.date || "") >= startIso);
+      const tfLabel = getTimeframeLabel(selectedTimeframe);
+
+      const muscleSetCounts = {
+        Chest: 0,
+        Back: 0,
+        Shoulders: 0,
+        Arms: 0,
+        Legs: 0
+      };
+
+      timeframeLogs.forEach((entry) => {
+        const info = mapExerciseToTargetMuscle(entry.exercise, entry.day);
+        const group = MUSCLE_GROUPS.includes(info.chartGroup) ? info.chartGroup : "Chest";
+        muscleSetCounts[group] += 1;
+      });
+
+      if (muscleChartSubtitle) {
+        const totalSetsInRange = Object.values(muscleSetCounts).reduce((a, b) => a + b, 0);
+        muscleChartSubtitle.textContent = `${tfLabel} • ${totalSetsInRange} total sets completed`;
+      }
+
+      const muscleCtx = document.getElementById("muscleGroupChartCanvas");
+      if (muscleCtx) {
+        const barValues = MUSCLE_GROUPS.map((g) => muscleSetCounts[g]);
+        const barColors = MUSCLE_GROUPS.map((g) => MUSCLE_GROUP_COLORS[g]);
+
+        if (muscleGroupChartInstance) {
+          muscleGroupChartInstance.data.labels = MUSCLE_GROUPS;
+          muscleGroupChartInstance.data.datasets[0].data = barValues;
+          muscleGroupChartInstance.data.datasets[0].backgroundColor = barColors;
+          muscleGroupChartInstance.data.datasets[0].borderColor = barColors;
+          muscleGroupChartInstance.update();
+        } else {
+          muscleGroupChartInstance = new Chart(muscleCtx, {
+            type: "bar",
+            data: {
+              labels: MUSCLE_GROUPS,
+              datasets: [
+                {
+                  label: "Sets Completed",
+                  data: barValues,
+                  backgroundColor: barColors,
+                  borderColor: barColors,
+                  borderWidth: 1,
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: "#151519",
+                  titleColor: "#f5f5f7",
+                  bodyColor: "#e5e7eb",
+                  borderColor: "#27272d",
+                  borderWidth: 1
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: "#9ca3af", font: { weight: "600" } }
+                },
+                y: {
+                  beginAtZero: true,
+                  ticks: { color: "#9ca3af", precision: 0 },
+                  grid: { color: "rgba(156, 163, 175, 0.14)" }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      const isSingleLift = selectedProgressionLift !== "ALL";
+      const relevantLogs = isSingleLift
+        ? timeframeLogs.filter((item) => item.exercise === selectedProgressionLift)
+        : timeframeLogs;
+
+      const sortedChronological = [...relevantLogs].sort((a, b) => {
+        const dA = a.date || "";
+        const dB = b.date || "";
+        if (dA !== dB) return dA.localeCompare(dB);
+        return getEntryTimestampMs(a) - getEntryTimestampMs(b);
+      });
+
+      const byDateMap = new Map();
+      sortedChronological.forEach((entry) => {
+        const dateKey = entry.date || "Unknown";
+        const weightKg = parseNumericWeightKg(entry.weight);
+        const reps = parseInt(entry.reps, 10) || 0;
+
+        if (!byDateMap.has(dateKey)) {
+          byDateMap.set(dateKey, { volume: 0, maxWeight: 0 });
+        }
+        const bucket = byDateMap.get(dateKey);
+        bucket.volume += weightKg * reps;
+        if (weightKg > bucket.maxWeight) {
+          bucket.maxWeight = weightKg;
+        }
+      });
+
+      const labels = Array.from(byDateMap.keys());
+      const seriesValues = Array.from(byDateMap.values()).map((b) =>
+        isSingleLift ? Number(b.maxWeight.toFixed(1)) : Number(b.volume.toFixed(1))
+      );
+
+      if (labels.length === 1) {
+        labels.unshift("Start");
+        seriesValues.unshift(0);
+      }
+
+      if (progressionChartSubtitle) {
+        progressionChartSubtitle.textContent = isSingleLift
+          ? `${tfLabel} • ${selectedProgressionLift} max weight (kg)`
+          : `${tfLabel} • Total workout volume (kg) across sessions`;
+      }
+
+      const progCtx = document.getElementById("overallProgressionChartCanvas");
+      if (progCtx) {
+        const datasetLabel = isSingleLift
+          ? `${selectedProgressionLift} Max Weight (kg)`
+          : "Total Volume (kg)";
+        const lineColor = isSingleLift ? "#a855f7" : "#ff5a1f";
+
+        if (overallProgressionChartInstance) {
+          overallProgressionChartInstance.data.labels = labels;
+          overallProgressionChartInstance.data.datasets[0].label = datasetLabel;
+          overallProgressionChartInstance.data.datasets[0].data = seriesValues;
+          overallProgressionChartInstance.data.datasets[0].borderColor = lineColor;
+          overallProgressionChartInstance.data.datasets[0].pointBackgroundColor = lineColor;
+          overallProgressionChartInstance.update();
+        } else {
+          overallProgressionChartInstance = new Chart(progCtx, {
+            type: "line",
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: datasetLabel,
+                  data: seriesValues,
+                  borderColor: lineColor,
+                  backgroundColor: "transparent",
+                  pointBackgroundColor: lineColor,
+                  pointBorderColor: "#151519",
+                  pointBorderWidth: 2,
+                  pointRadius: 5,
+                  pointHoverRadius: 7,
+                  borderWidth: 3,
+                  tension: 0,
+                  fill: false
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  display: true,
+                  labels: { color: "#d4d4d8", font: { size: 12 } }
+                },
+                tooltip: {
+                  backgroundColor: "#151519",
+                  titleColor: "#f5f5f7",
+                  bodyColor: "#e5e7eb",
+                  borderColor: "#27272d",
+                  borderWidth: 1
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: "#9ca3af", maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }
+                },
+                y: {
+                  beginAtZero: true,
+                  ticks: { color: "#9ca3af" },
+                  grid: { color: "rgba(156, 163, 175, 0.14)" }
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    function setActiveTab(tabName) {
+      const valid = ["home", "history", "progress", "coach"].includes(tabName) ? tabName : "home";
+      activeTab = valid;
+      homeTabSection.style.display = activeTab === "home" ? "block" : "none";
+      historyTabSection.style.display = activeTab === "history" ? "block" : "none";
+      progressTabSection.style.display = activeTab === "progress" ? "block" : "none";
+      coachTabSection.style.display = activeTab === "coach" ? "block" : "none";
+
+      navHomeBtn.classList.toggle("active", activeTab === "home");
+      navHistoryBtn.classList.toggle("active", activeTab === "history");
+      navProgressBtn.classList.toggle("active", activeTab === "progress");
+      navCoachBtn.classList.toggle("active", activeTab === "coach");
+
+      if (activeTab === "progress") {
+        populateProgressionLiftSelect();
+        renderProgressCharts();
+      } else if (activeTab === "coach") {
+        initCoachWelcomeMessage();
       }
     }
 
@@ -2439,7 +3101,7 @@
         const stored = loadGuestLogs();
         allLogs = stored.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
         syncStatus.textContent = "● Guest local";
-        syncStatus.style.color = "#93c5fd";
+        syncStatus.style.color = "#ff9c75";
         refreshAllDataViews();
         return;
       }
@@ -2501,7 +3163,7 @@
         userBadge.style.display = "none";
         signOutBtn.style.display = "none";
         syncStatus.textContent = "● Signed out";
-        syncStatus.style.color = "#94a3b8";
+        syncStatus.style.color = "#9ca3af";
       }
     }
 
@@ -2513,20 +3175,21 @@
           await signInWithPopup(auth, provider);
         }
       } catch (err) {
-        console.error("Google sign-in error:", err);
+        console.warn("Google sign-in notice:", err);
         if (err && err.code === "auth/unauthorized-domain") {
           const originHost = window.location.hostname || window.location.origin || "this domain";
           authError.innerHTML =
             `Domain <strong>${escapeHtml(originHost)}</strong> is not authorized for Firebase Google Sign-In yet. ` +
             `Add <code>${escapeHtml(originHost)}</code> in <strong>Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains</strong>, or ` +
-            `<button type="button" id="previewGuestBtn" style="background:none;border:none;color:#93c5fd;text-decoration:underline;cursor:pointer;font:inherit;padding:0;">continue in preview mode</button>.`;
+            `<button type="button" id="previewGuestBtn" style="background:none;border:none;color:#ff9c75;text-decoration:underline;cursor:pointer;font:inherit;padding:0;">continue in guest mode</button>.`;
           const previewGuestBtn = document.getElementById("previewGuestBtn");
           if (previewGuestBtn) {
             previewGuestBtn.addEventListener("click", () => {
               applyAuthState({
-                uid: `preview-${originHost}`,
-                displayName: "Preview User",
-                email: "preview@local.test"
+                uid: "guest-local",
+                displayName: "Guest",
+                email: "",
+                isGuest: true
               });
             });
           }
@@ -2670,17 +3333,10 @@
       renderHistory();
     });
 
-    navHomeBtn.addEventListener("click", () => {
-      setActiveTab("home");
-    });
-
-    navHistoryBtn.addEventListener("click", () => {
-      setActiveTab("history");
-    });
-
-    navProgressBtn.addEventListener("click", () => {
-      setActiveTab("progress");
-    });
+    navHomeBtn.addEventListener("click", () => setActiveTab("home"));
+    navHistoryBtn.addEventListener("click", () => setActiveTab("history"));
+    navProgressBtn.addEventListener("click", () => setActiveTab("progress"));
+    navCoachBtn.addEventListener("click", () => setActiveTab("coach"));
 
     document.querySelectorAll(".timeframe-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2697,6 +3353,25 @@
     progressionLiftSelect.addEventListener("change", () => {
       selectedProgressionLift = progressionLiftSelect.value;
       renderProgressCharts();
+    });
+
+    coachQuickChips.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-prompt]");
+      if (!chip) return;
+      handleCoachMessageSubmit(chip.getAttribute("data-prompt"));
+    });
+
+    newChatBtn.addEventListener("click", () => {
+      if (isCoachRequestInFlight) return;
+      resetCoachConversation();
+    });
+
+    coachChatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = coachChatInput.value;
+      if (!val.trim()) return;
+      coachChatInput.value = "";
+      handleCoachMessageSubmit(val);
     });
 
     daySelect.addEventListener("change", () => {
