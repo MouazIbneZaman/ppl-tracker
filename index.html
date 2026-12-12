@@ -1073,234 +1073,6 @@
       width: 100%;
     }
 
-    /* Matte Black + Burnt Orange Gym AI Coach Tab Styling */
-    .coach-shell {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .coach-hero {
-      background: linear-gradient(145deg, #18110e 0%, var(--bg) 62%, #120d0a 100%);
-      border: 1px solid rgba(255, 90, 31, 0.42);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 138, 92, 0.16),
-        0 14px 30px rgba(0, 0, 0, 0.72),
-        0 0 24px rgba(255, 90, 31, 0.14);
-    }
-
-    .coach-hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .coach-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #ff9c75;
-      background: var(--accent-soft);
-      border: 1px solid rgba(255, 90, 31, 0.45);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .coach-hero h2 {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: -0.02em;
-      margin-bottom: 4px;
-    }
-
-    .coach-hero p {
-      font-size: 0.88rem;
-      color: #d4d4d8;
-    }
-
-    .coach-chat-card {
-      background: var(--bg);
-      border: 1px solid #2a2422;
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.05),
-        0 14px 28px rgba(0, 0, 0, 0.72);
-    }
-
-    .coach-chat-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .coach-panel-title {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .coach-chat-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .coach-orange-tag {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .btn-new-chat {
-      background: #151418;
-      border: 1px solid rgba(255, 90, 31, 0.35);
-      color: #e4e4e7;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-    }
-
-    .btn-new-chat:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #ffb090;
-    }
-
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .quick-chip-btn {
-      background: #141216;
-      border: 1px solid rgba(255, 90, 31, 0.42);
-      color: #ffb090;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
-    }
-
-    .quick-chip-btn:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-    }
-
-    .chat-log {
-      background: #100f12;
-      border: 1px solid #242022;
-      border-radius: 14px;
-      padding: 14px;
-      min-height: 260px;
-      max-height: 380px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .chat-msg {
-      max-width: 86%;
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 0.88rem;
-      line-height: 1.55;
-      word-break: break-word;
-    }
-
-    .chat-msg.coach {
-      align-self: flex-start;
-      background: #16161a;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      color: #f5f5f7;
-    }
-
-    .chat-msg.user {
-      align-self: flex-end;
-      background: #ff5a1f;
-      color: #ffffff;
-      font-weight: 600;
-      white-space: pre-line;
-    }
-
-    .coach-list {
-      margin: 6px 0 6px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .coach-list li {
-      color: #f5f5f7;
-    }
-
-    .chat-input-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-    }
-
-    .chat-input-row input {
-      background: #121114;
-      border-color: #2b2624;
-    }
-
-    .chat-input-row input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.22);
-    }
-
-    .btn-coach-send {
-      padding: 11px 18px;
-      background: linear-gradient(180deg, #ff6d38 0%, var(--accent) 100%);
-      color: var(--accent-ink);
-      border: 1px solid rgba(255, 180, 150, 0.45);
-      border-radius: 11px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(255, 90, 31, 0.28);
-      transition: transform 0.12s, filter 0.15s;
-    }
-
-    .btn-coach-send:hover {
-      filter: brightness(1.08);
-    }
-
-    .btn-coach-send:active {
-      transform: scale(0.98);
-    }
-
-    .btn-coach-send:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
     /* Fixed Bottom Navigation Bar */
     .bottom-nav {
       position: fixed;
@@ -1319,21 +1091,21 @@
       max-width: 900px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
     .nav-tab-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 10px 6px;
+      gap: 6px;
+      padding: 10px 8px;
       border-radius: 12px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
@@ -1344,17 +1116,6 @@
       border-color: rgba(255, 90, 31, 0.52);
       color: #ff9c75;
       box-shadow: inset 0 1px 0 rgba(255, 180, 150, 0.16), 0 0 14px rgba(255, 90, 31, 0.24);
-    }
-
-    .nav-tab-btn.coach-tab {
-      color: #ff8c61;
-    }
-
-    .nav-tab-btn.coach-tab.active {
-      background: rgba(255, 90, 31, 0.22);
-      border-color: rgba(255, 90, 31, 0.65);
-      color: #ffb090;
-      box-shadow: inset 0 1px 0 rgba(255, 180, 150, 0.22), 0 0 16px rgba(255, 90, 31, 0.3);
     }
 
     @media (max-width: 740px) {
@@ -1383,8 +1144,8 @@
         height: 230px;
       }
       .nav-tab-btn {
-        font-size: 0.78rem;
-        padding: 9px 4px;
+        font-size: 0.82rem;
+        padding: 9px 6px;
       }
     }
   </style>
@@ -1674,44 +1435,6 @@
         </div>
       </section>
 
-      <section id="coachTabSection" style="display: none;">
-        <div class="coach-shell">
-          <div class="coach-hero">
-            <div class="coach-hero-top">
-              <span class="coach-badge">+ GYM AI COACH</span>
-            </div>
-            <h2>Personal Strength &amp; Nutrition Coach</h2>
-            <p>Ask about your logged lifts, progressive overload, weak muscle groups, or high-protein meals in English or Bangla.</p>
-          </div>
-
-          <div class="coach-chat-card">
-            <div class="coach-chat-header">
-              <div class="coach-panel-title">AI Coach Chat</div>
-              <div class="coach-chat-header-actions">
-                <span class="coach-orange-tag">Live Logs Context</span>
-                <button type="button" class="btn-new-chat" id="newChatBtn" title="Start a new conversation">↻ New Chat</button>
-              </div>
-            </div>
-            <div class="quick-chips" id="coachQuickChips">
-              <button type="button" class="quick-chip-btn" data-prompt="Analyze my lifts">Analyze my lifts</button>
-              <button type="button" class="quick-chip-btn" data-prompt="What should I lift next?">What should I lift next?</button>
-              <button type="button" class="quick-chip-btn" data-prompt="Fix my weak points">Fix my weak points</button>
-              <button type="button" class="quick-chip-btn" data-prompt="BD high-protein diet tips">BD high-protein diet tips</button>
-            </div>
-            <div class="chat-log" id="coachChatLog" aria-live="polite"></div>
-            <form class="chat-input-row" id="coachChatForm">
-              <input
-                type="text"
-                id="coachChatInput"
-                placeholder="Ask your AI coach in English or Bangla..."
-                autocomplete="off"
-              />
-              <button type="submit" class="btn-coach-send" id="coachSendBtn">Send</button>
-            </form>
-          </div>
-        </div>
-      </section>
-
       <nav class="bottom-nav" aria-label="Primary navigation">
         <div class="bottom-nav-inner">
           <button type="button" class="nav-tab-btn active" id="navHomeBtn">
@@ -1725,10 +1448,6 @@
           <button type="button" class="nav-tab-btn" id="navProgressBtn">
             <span>📈</span>
             <span>Progress</span>
-          </button>
-          <button type="button" class="nav-tab-btn coach-tab" id="navCoachBtn">
-            <span>✦</span>
-            <span>AI Coach</span>
           </button>
         </div>
       </nav>
@@ -1822,9 +1541,6 @@
     ];
 
     const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
-    const GEMINI_API_KEY = "AQ.Ab8RN6INo1XgaEtO9wbcr8RqE4CNmrWhwlrIsX2PW0JMqVdU4Q";
-    const GEMINI_PRIMARY_MODEL = "gemini-3.5-flash";
-    const GEMINI_FALLBACK_MODEL = "gemini-3-flash";
 
     let allLogs = [];
     let currentView = "grouped";
@@ -1836,8 +1552,6 @@
     let muscleBurstTimer = null;
     let muscleGroupChartInstance = null;
     let overallProgressionChartInstance = null;
-    let isCoachRequestInFlight = false;
-    let chatHistory = [];
     const collapsedDays = {};
     const collapsedExercises = {};
     let auth = null;
@@ -1862,11 +1576,9 @@
     const homeTabSection = document.getElementById("homeTabSection");
     const historyTabSection = document.getElementById("historyTabSection");
     const progressTabSection = document.getElementById("progressTabSection");
-    const coachTabSection = document.getElementById("coachTabSection");
     const navHomeBtn = document.getElementById("navHomeBtn");
     const navHistoryBtn = document.getElementById("navHistoryBtn");
     const navProgressBtn = document.getElementById("navProgressBtn");
-    const navCoachBtn = document.getElementById("navCoachBtn");
     const heatmapCard = document.getElementById("heatmapCard");
     const todayImpactSummary = document.getElementById("todayImpactSummary");
     const heatmapDayTargetBadge = document.getElementById("heatmapDayTargetBadge");
@@ -1880,12 +1592,6 @@
     const muscleChartSubtitle = document.getElementById("muscleChartSubtitle");
     const progressionChartSubtitle = document.getElementById("progressionChartSubtitle");
     const progressionLiftSelect = document.getElementById("progressionLiftSelect");
-    const coachQuickChips = document.getElementById("coachQuickChips");
-    const coachChatLog = document.getElementById("coachChatLog");
-    const coachChatForm = document.getElementById("coachChatForm");
-    const coachChatInput = document.getElementById("coachChatInput");
-    const coachSendBtn = document.getElementById("coachSendBtn");
-    const newChatBtn = document.getElementById("newChatBtn");
     const workoutForm = document.getElementById("workoutForm");
     const daySelect = document.getElementById("daySelect");
     const exerciseSelect = document.getElementById("exerciseSelect");
@@ -2165,257 +1871,6 @@
       );
       if (match) {
         selectEl.value = match.value;
-      }
-    }
-
-    /* ==================== GEMINI AI COACH ==================== */
-    function buildGeminiEndpoint(modelName) {
-      return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-    }
-
-    function buildWorkoutLogsSummary() {
-      if (!Array.isArray(allLogs) || allLogs.length === 0) {
-        return "No workout logs recorded yet.";
-      }
-
-      const { startIso, endIso } = getCurrentWeekBounds();
-      const prByExercise = new Map();
-      const weeklySetsByGroup = {
-        Chest: 0,
-        Back: 0,
-        Shoulders: 0,
-        Arms: 0,
-        Legs: 0
-      };
-      let weeklyVolumeKg = 0;
-
-      allLogs.forEach((entry) => {
-        const exName = entry.exercise || "Exercise";
-        const loadKg = parseNumericWeightKg(entry.weight);
-        const repsNum = parseInt(entry.reps, 10) || 0;
-        const formatted = formatLoad(entry.weight, exName) || `${loadKg} kg`;
-
-        if (!prByExercise.has(exName) || loadKg > prByExercise.get(exName).loadKg) {
-          prByExercise.set(exName, { loadKg, formatted, reps: repsNum, date: entry.date || "" });
-        }
-
-        if ((entry.date || "") >= startIso && (entry.date || "") <= endIso) {
-          const mapped = mapExerciseToTargetMuscle(exName, entry.day);
-          if (Object.prototype.hasOwnProperty.call(weeklySetsByGroup, mapped.chartGroup)) {
-            weeklySetsByGroup[mapped.chartGroup] += 1;
-          }
-          weeklyVolumeKg += loadKg * repsNum;
-        }
-      });
-
-      const prLines = Array.from(prByExercise.entries())
-        .map(([ex, pr]) => `- ${ex}: Peak ${pr.formatted} × ${pr.reps} reps (${pr.date || "logged"})`)
-        .join("\n");
-
-      const weeklyGroupLine = Object.entries(weeklySetsByGroup)
-        .map(([grp, cnt]) => `${grp}: ${cnt} sets`)
-        .join(" | ");
-
-      const recentEntries = allLogs.slice(0, 35)
-        .map((entry) => {
-          const dateStr = entry.date || "Unknown date";
-          const dayStr = entry.day || "PPL";
-          const exName = entry.exercise || "Exercise";
-          const loadStr = formatLoad(entry.weight, exName) || "N/A";
-          const repsNum = entry.reps ?? "?";
-          const setNum = entry.set ?? "?";
-          return `- [${dateStr} | ${dayStr}] ${exName}: ${loadStr}, ${repsNum} reps, Set ${setNum}`;
-        })
-        .join("\n");
-
-      return (
-        `Current Week (${startIso} to ${endIso}) Volume: ${Number(weeklyVolumeKg.toFixed(1))} kg | Sets by Muscle Group: ${weeklyGroupLine}\n\n` +
-        `Personal Records (Highest Load Logged):\n${prLines}\n\n` +
-        `Recent Logged Sets:\n${recentEntries}`
-      );
-    }
-
-    function formatCoachMarkdownToHtml(rawText) {
-      const lines = String(rawText ?? "").replace(/\r\n/g, "\n").split("\n");
-      const htmlParts = [];
-      let inList = false;
-
-      const formatInline = (text) => {
-        const escaped = escapeHtml(text);
-        return escaped.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      };
-
-      const closeList = () => {
-        if (inList) {
-          htmlParts.push("</ul>");
-          inList = false;
-        }
-      };
-
-      lines.forEach((line) => {
-        const trimmed = line.trim();
-        const bulletMatch = trimmed.match(/^(?:[-•*]|\d+\.)\s+(.*)$/);
-
-        if (bulletMatch) {
-          if (!inList) {
-            htmlParts.push('<ul class="coach-list">');
-            inList = true;
-          }
-          htmlParts.push(`<li>${formatInline(bulletMatch[1])}</li>`);
-        } else {
-          closeList();
-          if (trimmed.length > 0) {
-            htmlParts.push(`<p style="margin: 0 0 6px;">${formatInline(trimmed)}</p>`);
-          }
-        }
-      });
-
-      closeList();
-      if (htmlParts.length > 0 && htmlParts[htmlParts.length - 1].startsWith("<p ")) {
-        htmlParts[htmlParts.length - 1] = htmlParts[htmlParts.length - 1].replace(
-          'style="margin: 0 0 6px;"',
-          'style="margin: 0;"'
-        );
-      }
-      return htmlParts.join("");
-    }
-
-    function appendChatMessage(sender, text) {
-      const div = document.createElement("div");
-      div.className = `chat-msg ${sender}`;
-      if (sender === "coach") {
-        div.innerHTML = formatCoachMarkdownToHtml(text);
-      } else {
-        div.textContent = text;
-      }
-      coachChatLog.appendChild(div);
-      coachChatLog.scrollTop = coachChatLog.scrollHeight;
-      return div;
-    }
-
-    function buildSystemInstructionWithLogs() {
-      const logsSummary = buildWorkoutLogsSummary();
-      return (
-        "You are an encouraging, sharp, down-to-earth personal trainer and sports nutritionist inside a Push/Pull/Legs (PPL) workout tracker. " +
-        "Speak like a real human coach—warm, confident, conversational, and practical—never robotic or generic. " +
-        "Reference the user's actual workout logs below naturally (specific exercises, weights or plates, reps, sets, PRs, and weekly volume) whenever giving advice on progression, weak points, recovery, or nutrition. " +
-        "Match the user's energy and language seamlessly: if they write in Bangla (Bengali or Banglish), reply fluently and naturally in Bangla; if they write in English, reply in natural, clear English.\n\n" +
-        `User Workout Data Snapshot:\n${logsSummary}`
-      );
-    }
-
-    async function callGeminiWithModel(modelName, contentsPayload, systemInstructionText) {
-      const response = await fetch(buildGeminiEndpoint(modelName), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemInstructionText }]
-          },
-          contents: contentsPayload
-        })
-      });
-
-      if (!response.ok) {
-        let detail = `HTTP ${response.status}`;
-        try {
-          const errJson = await response.json();
-          if (errJson?.error?.message) {
-            detail = errJson.error.message;
-          }
-        } catch (_) {
-          // Keep status text
-        }
-        const error = new Error(detail);
-        error.status = response.status;
-        throw error;
-      }
-
-      const data = await response.json();
-      const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!candidateText || !String(candidateText).trim()) {
-        throw new Error("Empty model response");
-      }
-      return String(candidateText).trim();
-    }
-
-    async function askGeminiCoach(userMessage) {
-      if (!navigator.onLine) {
-        return "No internet connection detected. Please check your network connection and try again.";
-      }
-
-      const systemInstructionText = buildSystemInstructionWithLogs();
-      const nextHistory = [
-        ...chatHistory,
-        {
-          role: "user",
-          parts: [{ text: userMessage }]
-        }
-      ];
-
-      try {
-        let replyText = "";
-        try {
-          replyText = await callGeminiWithModel(GEMINI_PRIMARY_MODEL, nextHistory, systemInstructionText);
-        } catch (primaryErr) {
-          console.warn(`Primary model ${GEMINI_PRIMARY_MODEL} failed, falling back to ${GEMINI_FALLBACK_MODEL}:`, primaryErr);
-          replyText = await callGeminiWithModel(GEMINI_FALLBACK_MODEL, nextHistory, systemInstructionText);
-        }
-
-        chatHistory = [
-          ...nextHistory,
-          {
-            role: "model",
-            parts: [{ text: replyText }]
-          }
-        ];
-
-        return replyText;
-      } catch (err) {
-        console.error("Gemini AI Coach request error:", err);
-        if (!navigator.onLine) {
-          return "No internet connection. Please reconnect and try again.";
-        }
-        return `Unable to reach AI Coach right now (${err.message || "API error"}). Please try again.`;
-      }
-    }
-
-    async function handleCoachMessageSubmit(promptText) {
-      const cleanPrompt = String(promptText || "").trim();
-      if (!cleanPrompt || isCoachRequestInFlight) return;
-
-      isCoachRequestInFlight = true;
-      coachSendBtn.disabled = true;
-      appendChatMessage("user", cleanPrompt);
-      const thinkingBubble = appendChatMessage("coach", "Coach is thinking...");
-
-      try {
-        const replyText = await askGeminiCoach(cleanPrompt);
-        thinkingBubble.innerHTML = formatCoachMarkdownToHtml(replyText);
-        coachChatLog.scrollTop = coachChatLog.scrollHeight;
-      } finally {
-        isCoachRequestInFlight = false;
-        coachSendBtn.disabled = false;
-      }
-    }
-
-    function resetCoachConversation() {
-      chatHistory = [];
-      coachChatLog.innerHTML = "";
-      appendChatMessage(
-        "coach",
-        "**Fresh chat started!** I still have your latest logged lifts, PRs, and weekly volume ready—ask me anything or tap a quick prompt below."
-      );
-    }
-
-    function initCoachWelcomeMessage() {
-      if (coachChatLog && coachChatLog.children.length === 0) {
-        appendChatMessage(
-          "coach",
-          "Hey! I'm your **Gym AI Coach**. I remember our conversation as we chat and check your real logged lifts, PRs, and weekly volume on every reply. Ask me anything in **English** or **বাংলা**!"
-        );
       }
     }
 
@@ -3065,23 +2520,19 @@
     }
 
     function setActiveTab(tabName) {
-      const valid = ["home", "history", "progress", "coach"].includes(tabName) ? tabName : "home";
+      const valid = ["home", "history", "progress"].includes(tabName) ? tabName : "home";
       activeTab = valid;
       homeTabSection.style.display = activeTab === "home" ? "block" : "none";
       historyTabSection.style.display = activeTab === "history" ? "block" : "none";
       progressTabSection.style.display = activeTab === "progress" ? "block" : "none";
-      coachTabSection.style.display = activeTab === "coach" ? "block" : "none";
 
       navHomeBtn.classList.toggle("active", activeTab === "home");
       navHistoryBtn.classList.toggle("active", activeTab === "history");
       navProgressBtn.classList.toggle("active", activeTab === "progress");
-      navCoachBtn.classList.toggle("active", activeTab === "coach");
 
       if (activeTab === "progress") {
         populateProgressionLiftSelect();
         renderProgressCharts();
-      } else if (activeTab === "coach") {
-        initCoachWelcomeMessage();
       }
     }
 
@@ -3336,7 +2787,6 @@
     navHomeBtn.addEventListener("click", () => setActiveTab("home"));
     navHistoryBtn.addEventListener("click", () => setActiveTab("history"));
     navProgressBtn.addEventListener("click", () => setActiveTab("progress"));
-    navCoachBtn.addEventListener("click", () => setActiveTab("coach"));
 
     document.querySelectorAll(".timeframe-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3353,25 +2803,6 @@
     progressionLiftSelect.addEventListener("change", () => {
       selectedProgressionLift = progressionLiftSelect.value;
       renderProgressCharts();
-    });
-
-    coachQuickChips.addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-prompt]");
-      if (!chip) return;
-      handleCoachMessageSubmit(chip.getAttribute("data-prompt"));
-    });
-
-    newChatBtn.addEventListener("click", () => {
-      if (isCoachRequestInFlight) return;
-      resetCoachConversation();
-    });
-
-    coachChatForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = coachChatInput.value;
-      if (!val.trim()) return;
-      coachChatInput.value = "";
-      handleCoachMessageSubmit(val);
     });
 
     daySelect.addEventListener("change", () => {
