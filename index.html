@@ -71,25 +71,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 22px;
+      flex-wrap: nowrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      position: relative;
     }
 
     .brand-title-wrap {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
     .brand-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       background: var(--accent);
       color: var(--accent-ink);
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       letter-spacing: 0.04em;
       display: inline-flex;
       align-items: center;
@@ -98,7 +101,7 @@
     }
 
     header h1 {
-      font-size: 1.35rem;
+      font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: -0.025em;
       color: var(--text);
@@ -106,13 +109,90 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
+      min-width: 0;
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .profile-menu-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .profile-avatar-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: "Manrope", "Inter", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .profile-avatar-btn:hover,
+    .profile-avatar-btn[aria-expanded="true"] {
+      background: var(--card-elevated);
+      border-color: var(--accent);
+    }
+
+    .profile-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 224px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 80;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .profile-dropdown-menu.open {
+      display: flex;
+    }
+
+    .profile-dropdown-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-dropdown-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .profile-dropdown-date {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .sync-status {
@@ -135,47 +215,27 @@
       display: inline-block;
     }
 
-    .current-date-badge {
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--muted);
-      background: var(--card);
-      padding: 8px 14px;
-      border-radius: 999px;
-    }
-
-    .user-badge {
-      font-size: 0.8rem;
-      color: var(--text);
-      background: var(--card);
-      padding: 8px 14px;
-      border-radius: 999px;
-      max-width: 240px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-weight: 600;
-    }
-
     .btn-signout {
-      background: var(--card);
-      color: var(--muted);
+      background: var(--danger-soft);
+      color: #fca5a5;
       border: none;
-      border-radius: 999px;
-      padding: 8px 14px;
-      min-height: 36px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      border-radius: 12px;
+      padding: 9px 12px;
+      min-height: 38px;
+      width: 100%;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-signout:hover {
-      background: var(--card-elevated);
-      color: var(--text);
+      background: var(--danger);
+      color: #ffffff;
     }
 
     .card {
@@ -185,41 +245,45 @@
       margin-bottom: 18px;
     }
 
-    .section-heading-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .section-kicker {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .auth-gate {
-      max-width: 440px;
-      margin: 44px auto;
-      text-align: center;
-      padding: 28px 22px;
-    }
-
-    .auth-gate h2 {
-      font-size: 1.35rem;
+    .card h2 {
+      font-size: 1.05rem;
       font-weight: 800;
-      margin-bottom: 8px;
       letter-spacing: -0.02em;
       color: var(--text);
     }
 
+    .section-heading-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .auth-gate {
+      text-align: center;
+      padding: 36px 22px;
+      max-width: 460px;
+      margin: 48px auto;
+    }
+
+    .auth-gate h2 {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+    }
+
     .auth-gate p {
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       margin-bottom: 22px;
     }
 
@@ -233,53 +297,46 @@
       color: #fca5a5;
       font-size: 0.84rem;
       margin-top: 14px;
-      min-height: 20px;
+      line-height: 1.45;
     }
 
-    .card h2 {
-      font-size: 1.05rem;
+    label {
+      display: block;
+      font-size: 0.76rem;
       font-weight: 700;
-      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      background: var(--recessed);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      min-height: 44px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent);
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-
-    .inputs-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(160px, 1.25fr);
-      gap: 12px;
-      align-items: stretch;
-    }
-
-    .last-session-box {
-      background: var(--recessed);
-      border-radius: 16px;
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 48px;
-    }
-
-    .last-session-box .title {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 2px;
-      font-weight: 700;
-    }
-
-    .last-session-box strong {
-      font-size: 0.86rem;
-      color: var(--accent);
-      font-weight: 700;
-      line-height: 1.25;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 14px;
     }
 
     .full-width {
@@ -288,9 +345,8 @@
 
     .label-with-action {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      align-items: center;
       margin-bottom: 6px;
     }
 
@@ -300,91 +356,84 @@
 
     .btn-manage-pill {
       background: var(--recessed);
-      color: var(--text);
-      border: none;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 12px;
-      min-height: 32px;
+      padding: 3px 10px;
       font-size: 0.74rem;
       font-weight: 700;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
 
-    .btn-manage-pill:hover {
-      background: var(--card-elevated);
-    }
-
+    .btn-manage-pill:hover,
     .btn-manage-pill.active {
-      background: var(--accent);
-      color: var(--accent-ink);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
     }
 
     .exercise-manager-panel {
       background: var(--recessed);
-      border-radius: 16px;
-      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
     }
 
     .manager-panel-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      align-items: center;
+      margin-bottom: 12px;
     }
 
     .manager-panel-title {
-      font-size: 0.88rem;
-      font-weight: 700;
+      font-size: 0.84rem;
+      font-weight: 800;
       color: var(--text);
     }
 
     .btn-close-panel {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       background: var(--card);
-      border: none;
+      border: 1px solid var(--border);
       color: var(--muted);
-      width: 36px;
-      height: 36px;
-      cursor: pointer;
-      border-radius: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease, color 0.15s ease;
+      cursor: pointer;
     }
 
     .btn-close-panel:hover {
       color: var(--text);
-      background: var(--card-elevated);
     }
 
     .manager-add-grid {
       display: grid;
-      grid-template-columns: 1.5fr 0.9fr 1fr 1.1fr auto;
-      gap: 10px;
+      grid-template-columns: 1.6fr 0.9fr 1fr 1fr auto;
+      gap: 8px;
       align-items: end;
-      margin-bottom: 12px;
     }
 
     .btn-save-custom {
       background: var(--accent);
       color: var(--accent-ink);
       border: none;
-      border-radius: 16px;
-      padding: 12px 16px;
-      min-height: 46px;
+      border-radius: 12px;
+      padding: 0 14px;
+      min-height: 44px;
       font-size: 0.86rem;
       font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: background 0.15s ease;
+      gap: 5px;
+      cursor: pointer;
     }
 
     .btn-save-custom:hover {
@@ -393,218 +442,205 @@
 
     .manager-feedback {
       font-size: 0.8rem;
+      font-weight: 600;
       color: #34d399;
+      margin-top: 8px;
       min-height: 18px;
-      margin-bottom: 10px;
-      font-weight: 500;
     }
 
     .manager-feedback.error {
-      color: #f87171;
+      color: #fca5a5;
     }
 
     .manager-list-section {
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
-      padding-top: 12px;
     }
 
     .manager-list-heading {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       font-size: 0.78rem;
+      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 10px;
-      font-weight: 600;
-      gap: 8px;
-      flex-wrap: wrap;
+      margin-bottom: 8px;
     }
 
     .btn-restore-defaults {
-      background: var(--card);
+      background: transparent;
       border: none;
-      color: var(--text);
-      border-radius: 12px;
-      padding: 6px 12px;
-      min-height: 34px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .btn-restore-defaults:hover {
-      background: var(--card-elevated);
+      text-decoration: underline;
     }
 
     .manager-chip-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .exercise-manage-chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
-      min-height: 36px;
-      font-size: 0.8rem;
+      padding: 5px 10px;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--text);
     }
 
     .exercise-manage-chip.is-custom {
-      background: var(--accent-soft);
+      border-color: rgba(255, 90, 31, 0.45);
     }
 
     .chip-meta-tag {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--muted);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .btn-chip-remove {
       background: transparent;
       border: none;
       color: var(--muted);
-      width: 24px;
-      height: 24px;
-      cursor: pointer;
-      border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+      padding: 2px;
+      border-radius: 50%;
     }
 
     .btn-chip-remove:hover {
-      color: #f87171;
+      color: #fca5a5;
       background: var(--danger-soft);
     }
 
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 6px;
+    .inputs-row {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 0.8fr 1.3fr;
+      gap: 12px;
+      align-items: stretch;
     }
 
-    input,
-    select {
-      width: 100%;
+    .last-session-box {
       background: var(--recessed);
-      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
-      min-height: 46px;
-      font-size: 0.94rem;
-      font-weight: 500;
-      outline: none;
-      font-variant-numeric: tabular-nums;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      border-radius: 12px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
     }
 
-    input:focus,
-    select:focus {
-      border-color: var(--accent);
-      background: #17171b;
+    .last-session-box .title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .last-session-box strong {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
     }
 
     .btn-primary {
+      width: 100%;
       background: var(--accent);
       color: var(--accent-ink);
       border: none;
-      border-radius: 16px;
-      padding: 13px 20px;
+      border-radius: 14px;
+      padding: 13px 18px;
       min-height: 48px;
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
       cursor: pointer;
-      width: 100%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
     .btn-primary:hover {
       background: var(--accent-hover);
     }
 
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .btn-primary:active {
+      transform: scale(0.99);
     }
 
     .btn-secondary {
+      width: 100%;
       background: var(--recessed);
       color: var(--text);
-      border: none;
-      border-radius: 16px;
-      padding: 13px 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 18px;
       min-height: 48px;
+      font-family: inherit;
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      width: 100%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-secondary:hover {
       background: var(--card-elevated);
+      border-color: var(--accent);
     }
 
     .streak-strip-card {
       background: var(--card);
       border-radius: 16px;
-      padding: 20px;
+      padding: 16px 18px;
       margin-bottom: 18px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
+      align-items: center;
       gap: 16px;
-    }
-
-    .streak-summary {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
     }
 
     .streak-kicker {
       font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
     .streak-value-row {
       display: flex;
       align-items: baseline;
-      gap: 10px;
       flex-wrap: wrap;
+      gap: 10px;
     }
 
     .streak-badge-text {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.02em;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
     }
 
     .streak-flame-icon {
@@ -612,67 +648,55 @@
     }
 
     .streak-sub-text {
-      font-size: 0.82rem;
-      color: var(--muted);
+      font-size: 0.8rem;
       font-weight: 600;
+      color: var(--muted);
     }
 
     .week-days-strip {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
+      gap: 6px;
     }
 
     .week-day-pill {
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      background: var(--recessed);
-      border: 1px solid transparent;
-      border-radius: 14px;
-      padding: 9px 6px;
-      min-width: 44px;
-      min-height: 62px;
+      gap: 4px;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .week-day-pill:hover {
-      background: var(--card-elevated);
+      color: var(--muted);
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .week-day-pill.is-today {
-      border-color: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 90, 31, 0.5);
+    }
+
+    .week-day-pill.is-active-day {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
     }
 
     .week-day-code {
       font-size: 0.68rem;
       font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
     }
 
     .week-day-circle {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: var(--card);
-      color: var(--muted);
-    }
-
-    .week-day-pill.is-active-day .week-day-circle {
-      background: var(--accent);
-      color: var(--accent-ink);
-    }
-
-    .week-day-pill.is-active-day .week-day-code {
-      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 800;
     }
 
     .history-header {
@@ -688,56 +712,45 @@
       font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--text);
     }
 
     .history-controls {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .history-controls select {
       width: auto;
-      min-width: 148px;
-      padding: 10px 14px;
-      min-height: 44px;
-      font-size: 0.86rem;
+      min-width: 145px;
+      padding: 9px 12px;
+      min-height: 40px;
+      font-size: 0.84rem;
     }
 
     .session-card {
-      background: var(--card);
+      background: var(--session-card);
+      border: 1px solid var(--border);
       border-radius: 16px;
       margin-bottom: 14px;
       overflow: hidden;
     }
 
     .session-card-header {
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 16px 20px;
-      min-height: 56px;
-      background: var(--card);
       cursor: pointer;
-      user-select: none;
-      transition: background 0.15s ease;
-    }
-
-    .session-card-header:hover {
-      background: var(--card-elevated);
-    }
-
-    .session-card:not(.collapsed) .session-card-header {
-      border-bottom: 1px solid var(--border);
+      background: var(--card);
     }
 
     .session-header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -745,20 +758,36 @@
       color: var(--muted);
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      transition: transform 0.18s ease;
+      transition: transform 0.2s ease;
     }
 
     .session-card.collapsed .session-chevron {
       transform: rotate(-90deg);
     }
 
+    .session-card.collapsed .session-card-body {
+      display: none;
+    }
+
     .session-date-title {
-      font-weight: 700;
-      font-size: 0.98rem;
-      letter-spacing: -0.015em;
+      font-size: 0.94rem;
+      font-weight: 800;
       color: var(--text);
     }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-Push { background: var(--badge-push); }
+    .badge-Pull { background: var(--badge-pull); }
+    .badge-Legs { background: var(--badge-legs); }
 
     .session-header-right {
       display: flex;
@@ -768,104 +797,89 @@
     }
 
     .session-metrics-group {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 6px;
     }
 
     .session-metric-chip {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--text-dim);
       background: var(--recessed);
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
-    }
-
-    .session-metric-chip.vol {
-      color: var(--text);
     }
 
     .btn-share-flex {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.75rem;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      min-height: 36px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: none;
-      color: var(--accent);
-      font-size: 0.76rem;
-      font-weight: 700;
+      gap: 5px;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-share-flex:hover {
       background: var(--accent);
-      color: var(--accent-ink);
+      color: #ffffff;
     }
 
     .session-card-body {
-      padding: 16px 20px 20px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .session-card.collapsed .session-card-body {
-      display: none;
-    }
-
     .session-exercise-block {
       background: var(--recessed);
-      border-radius: 16px;
-      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
     }
 
     .session-exercise-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 10px;
+      flex-wrap: wrap;
       cursor: pointer;
       user-select: none;
-    }
-
-    .session-exercise-block.collapsed .session-exercise-top {
-      margin-bottom: 0;
-    }
-
-    .session-exercise-block.collapsed .set-pills-list {
-      display: none;
     }
 
     .session-exercise-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .exercise-chevron {
       color: var(--muted);
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      transition: transform 0.18s ease;
+      transition: transform 0.2s ease;
     }
 
     .session-exercise-block.collapsed .exercise-chevron {
       transform: rotate(-90deg);
     }
 
+    .session-exercise-block.collapsed .set-pills-list {
+      display: none;
+    }
+
     .session-exercise-name {
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 0.92rem;
+      font-weight: 800;
       color: var(--text);
-      letter-spacing: -0.01em;
     }
 
     .session-exercise-tags {
@@ -876,121 +890,103 @@
     }
 
     .overload-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.71rem;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
+      gap: 3px;
     }
 
     .e1rm-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.71rem;
-      font-weight: 600;
-      background: var(--card);
+      font-size: 0.72rem;
+      font-weight: 700;
       color: var(--muted);
+      background: var(--card);
+      padding: 3px 8px;
+      border-radius: 999px;
     }
 
     .set-pills-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
+      margin-top: 10px;
     }
 
     .set-pill-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 9px 14px;
-      min-height: 44px;
-      border-radius: 14px;
-      background: var(--session-card);
+      background: var(--card);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
     }
 
     .set-pill-row.is-pr {
-      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
     }
 
     .set-pill-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .set-num-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 3px 9px;
-      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--recessed);
+      padding: 2px 7px;
+      border-radius: 7px;
     }
 
     .set-load-text {
-      font-size: 0.9rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text);
     }
 
     .set-reps-text {
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: var(--muted);
+      color: var(--text-dim);
+      font-weight: 600;
     }
 
     .pr-gold-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+      padding: 2px 7px;
+      border-radius: 999px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.16);
     }
 
     .btn-pill-delete {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: none;
       background: transparent;
+      border: none;
       color: var(--muted);
-      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-pill-delete:hover {
       background: var(--danger-soft);
-      color: #f87171;
+      color: #fca5a5;
     }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .badge-Push { background: var(--badge-push); }
-    .badge-Pull { background: var(--badge-pull); }
-    .badge-Legs { background: var(--badge-legs); }
 
     .empty-state {
       text-align: center;
@@ -1614,12 +1610,8 @@
         grid-column: 1 / -1;
       }
       .motivation-body {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .motivation-illustration-box {
-        width: 100%;
-        height: 88px;
+        flex-direction: row;
+        align-items: center;
       }
       .chart-canvas-wrap {
         height: 230px;
@@ -1642,12 +1634,33 @@
         </h1>
       </div>
       <div class="header-right">
-        <div class="current-date-badge" id="todayBadge"></div>
-        <div class="user-badge" id="userBadge" style="display: none;"></div>
-        <button type="button" class="btn-signout" id="signOutBtn" style="display: none;">
-          <i data-lucide="log-out" style="width:14px;height:14px;"></i>
-          <span>Sign Out</span>
-        </button>
+        <div class="profile-menu-wrapper" id="profileMenuWrapper">
+          <button
+            type="button"
+            class="profile-avatar-btn"
+            id="profileMenuBtn"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="profileDropdownMenu"
+            title="Account & Date"
+          >
+            <span id="profileAvatarInitial">G</span>
+          </button>
+
+          <div class="profile-dropdown-menu" id="profileDropdownMenu" role="menu">
+            <div class="profile-dropdown-meta">
+              <div class="profile-dropdown-name" id="userBadge">Guest Mode</div>
+              <div class="profile-dropdown-date">
+                <i data-lucide="calendar" style="width:13px;height:13px;"></i>
+                <span id="todayBadge"></span>
+              </div>
+            </div>
+            <button type="button" class="btn-signout" id="signOutBtn" role="menuitem">
+              <i data-lucide="log-out" style="width:14px;height:14px;"></i>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -2167,10 +2180,11 @@
     const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
     const GUEST_SETTINGS_KEY = "ppl_guest_exercise_settings_v1";
     const LOCAL_CACHE_PREFIX = "ppl_local_workouts_cache_";
+    const LOCAL_USER_SETTINGS_PREFIX = "ppl_local_user_settings_";
     const SYNC_QUEUE_STORAGE_KEY = "ppl_sync_queue_v1";
     const OUTBOX_DB_NAME = "ppl_offline_sync_db";
     const OUTBOX_STORE_NAME = "workout_outbox";
-
+    const WORKOUTS_DB_STORE_NAME = "workouts_local_store";
     let allLogs = [];
     let cloudLogs = [];
     let pendingOutboxLogs = [];
@@ -2217,6 +2231,10 @@
     const todayBadge = document.getElementById("todayBadge");
     const userBadge = document.getElementById("userBadge");
     const signOutBtn = document.getElementById("signOutBtn");
+    const profileMenuWrapper = document.getElementById("profileMenuWrapper");
+    const profileMenuBtn = document.getElementById("profileMenuBtn");
+    const profileAvatarInitial = document.getElementById("profileAvatarInitial");
+    const profileDropdownMenu = document.getElementById("profileDropdownMenu");
     const authGate = document.getElementById("authGate");
     const googleSignInBtn = document.getElementById("googleSignInBtn");
     const guestSignInBtn = document.getElementById("guestSignInBtn");
@@ -2277,6 +2295,9 @@
     const sharePrsSection = document.getElementById("sharePrsSection");
     const sharePrsList = document.getElementById("sharePrsList");
     const copyShareSummaryBtn = document.getElementById("copyShareSummaryBtn");
+    const navHomeBtn = document.getElementById("navHomeBtn");
+    const navHistoryBtn = document.getElementById("navHistoryBtn");
+    const navProgressBtn = document.getElementById("navProgressBtn");
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -2399,11 +2420,14 @@
 
     function openOutboxDb() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(OUTBOX_DB_NAME, 1);
+        const req = indexedDB.open(OUTBOX_DB_NAME, 2);
         req.onupgradeneeded = () => {
           const dbInst = req.result;
           if (!dbInst.objectStoreNames.contains(OUTBOX_STORE_NAME)) {
             dbInst.createObjectStore(OUTBOX_STORE_NAME, { keyPath: "clientId" });
+          }
+          if (!dbInst.objectStoreNames.contains(WORKOUTS_DB_STORE_NAME)) {
+            dbInst.createObjectStore(WORKOUTS_DB_STORE_NAME, { keyPath: "storageKey" });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -2419,7 +2443,12 @@
       return `${LOCAL_CACHE_PREFIX}${userId || "anon"}`;
     }
 
+    function getLocalUserSettingsKey(userId) {
+      return `${LOCAL_USER_SETTINGS_PREFIX}${userId || "anon"}`;
+    }
+
     function readLocalWorkoutsCache(userId) {
+      if (!userId) return [];
       try {
         const raw = localStorage.getItem(getLocalWorkoutsCacheKey(userId));
         const parsed = raw ? JSON.parse(raw) : [];
@@ -2431,10 +2460,62 @@
 
     function writeLocalWorkoutsCache(userId, logs) {
       if (!userId) return;
+      const safeLogs = Array.isArray(logs) ? logs : [];
       try {
-        localStorage.setItem(getLocalWorkoutsCacheKey(userId), JSON.stringify(logs));
+        localStorage.setItem(getLocalWorkoutsCacheKey(userId), JSON.stringify(safeLogs));
       } catch (err) {
         console.warn("Local cache write warning:", err);
+      }
+      saveWorkoutsToIndexedDb(userId, safeLogs).catch(() => {});
+    }
+
+    async function saveWorkoutsToIndexedDb(userId, logs) {
+      if (!userId) return;
+      const dbInstance = await openOutboxDb();
+      return new Promise((resolve, reject) => {
+        const tx = dbInstance.transaction(WORKOUTS_DB_STORE_NAME, "readwrite");
+        tx.objectStore(WORKOUTS_DB_STORE_NAME).put({
+          storageKey: getLocalWorkoutsCacheKey(userId),
+          userId,
+          logs: Array.isArray(logs) ? logs : [],
+          updatedAt: Date.now()
+        });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function readWorkoutsFromIndexedDb(userId) {
+      if (!userId) return [];
+      try {
+        const dbInstance = await openOutboxDb();
+        return await new Promise((resolve, reject) => {
+          const tx = dbInstance.transaction(WORKOUTS_DB_STORE_NAME, "readonly");
+          const req = tx.objectStore(WORKOUTS_DB_STORE_NAME).get(getLocalWorkoutsCacheKey(userId));
+          req.onsuccess = () => resolve(Array.isArray(req.result?.logs) ? req.result.logs : []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function readLocalUserSettingsCache(userId) {
+      if (!userId) return null;
+      try {
+        const raw = localStorage.getItem(getLocalUserSettingsKey(userId));
+        return raw ? normalizeUserExerciseSettings(JSON.parse(raw)) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function writeLocalUserSettingsCache(userId, settings) {
+      if (!userId) return;
+      try {
+        localStorage.setItem(getLocalUserSettingsKey(userId), JSON.stringify(settings));
+      } catch (err) {
+        // Ignore storage write errors
       }
     }
 
@@ -2574,6 +2655,48 @@
       rebuildMergedLogs();
     }
 
+    async function hydrateLocalFirstWorkoutsForUser(user) {
+      if (!user) return;
+      if (isGuestUser(user)) {
+        const stored = loadGuestLogs();
+        cloudLogs = stored.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+        rebuildMergedLogs();
+        return;
+      }
+
+      const lsLogs = readLocalWorkoutsCache(user.uid);
+      const lsQueue = readSyncQueueFromLocalStorage().filter((item) => item.userId === user.uid);
+      if (lsLogs.length > 0 && cloudLogs.length === 0) {
+        cloudLogs = lsLogs;
+      }
+      if (lsQueue.length > 0) {
+        pendingOutboxLogs = lsQueue;
+      }
+      rebuildMergedLogs();
+
+      const [idbLogs, idbQueue] = await Promise.all([
+        readWorkoutsFromIndexedDb(user.uid),
+        readOutboxFromDb()
+      ]);
+
+      const mergedById = new Map();
+      [...idbLogs, ...cloudLogs].forEach((entry) => {
+        if (!entry) return;
+        const key = String(entry.clientId || entry.id || `${entry.date}-${entry.exercise}-${entry.set}-${getEntryTimestampMs(entry)}`);
+        if (!mergedById.has(key)) {
+          mergedById.set(key, entry);
+        }
+      });
+
+      if (mergedById.size > 0) {
+        cloudLogs = Array.from(mergedById.values()).sort(
+          (a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a)
+        );
+      }
+      pendingOutboxLogs = idbQueue;
+      rebuildMergedLogs();
+    }
+
     async function flushOutboxQueue(notifyOnComplete = false) {
       if (isFlushingOutbox) return;
       pendingOutboxLogs = await readOutboxFromDb();
@@ -2677,6 +2800,7 @@
         saveGuestExerciseSettings(userExerciseSettings);
         return;
       }
+      writeLocalUserSettingsCache(currentUser.uid, userExerciseSettings);
       if (!cloudAvailable || !db) return;
       try {
         const settingsRef = doc(db, "userSettings", currentUser.uid);
@@ -2797,11 +2921,6 @@
       return { heatmapMuscle: "Chest", chartGroup: "Chest" };
     }
 
-    function calculateStimulationPercent(setsCount) {
-      if (!setsCount || setsCount <= 0) return 0;
-      return Math.min(100, Math.round((setsCount / MUSCLE_BAR_MAX_SETS) * 100));
-    }
-
     function getTargetMusclesForDay(selectedDay) {
       const baseTargets = [...(DAY_TARGET_MUSCLES[selectedDay] || ["Chest", "Triceps"])];
       userExerciseSettings.customExercises.forEach((item) => {
@@ -2844,16 +2963,6 @@
         endIso: formatIsoDateFromLocal(sunday),
         weekDays
       };
-    }
-
-    function updateTodayMuscleHeatmap() {
-      const { dateStr: todayIso } = getTodayInfo();
-      const selectedDay = daySelect ? daySelect.value : "Push";
-      const dayTargets = getTargetMusclesForDay(selectedDay);
-
-      if (selectedTargetNote) {
-        selectedTargetNote.textContent = `Selected: ${dayTargets.join(" & ")} (${selectedDay})`;
-      }
     }
 
     function loadShuffleBag() {
@@ -2922,6 +3031,22 @@
       } catch (err) {
         // Ignore storage write errors
       }
+    }
+
+    function clearMotivationRotationTimer() {
+      if (motivationTimeoutId !== null) {
+        clearTimeout(motivationTimeoutId);
+        motivationTimeoutId = null;
+      }
+    }
+
+    function scheduleMotivationExpirationTimer() {
+      clearMotivationRotationTimer();
+      const remainingMs = Math.max(0, motivationExpiresAtMs - Date.now());
+      motivationTimeoutId = setTimeout(() => {
+        updateDailyMotivationCard(true);
+        renderLucideIcons();
+      }, remainingMs);
     }
 
     function selectAndPersistNextQuote() {
@@ -4012,6 +4137,12 @@
       navHistoryBtn.classList.toggle("active", activeTab === "history");
       navProgressBtn.classList.toggle("active", activeTab === "progress");
 
+      if (currentUser && allLogs.length === 0) {
+        hydrateLocalFirstWorkoutsForUser(currentUser).then(() => {
+          refreshAllDataViews();
+        });
+      }
+
       if (activeTab === "history") {
         renderHistory();
       } else if (activeTab === "progress") {
@@ -4038,8 +4169,16 @@
         return;
       }
 
+      const cachedSettings = readLocalUserSettingsCache(user.uid);
+      if (cachedSettings) {
+        userExerciseSettings = cachedSettings;
+        refreshAllDataViews();
+      }
+
       if (!cloudAvailable || !db) {
-        userExerciseSettings = { customExercises: [], hiddenExercises: {} };
+        if (!cachedSettings) {
+          userExerciseSettings = { customExercises: [], hiddenExercises: {} };
+        }
         refreshAllDataViews();
         return;
       }
@@ -4050,7 +4189,8 @@
         (docSnap) => {
           if (docSnap.exists()) {
             userExerciseSettings = normalizeUserExerciseSettings(docSnap.data());
-          } else {
+            writeLocalUserSettingsCache(user.uid, userExerciseSettings);
+          } else if (!readLocalUserSettingsCache(user.uid)) {
             userExerciseSettings = { customExercises: [], hiddenExercises: {} };
           }
           refreshAllDataViews();
@@ -4083,34 +4223,53 @@
         return;
       }
 
-      if (!cloudAvailable || !workoutsCol) {
-        cloudLogs = readLocalWorkoutsCache(user.uid);
-        rebuildMergedLogs();
+      hydrateLocalFirstWorkoutsForUser(user).then(() => {
         refreshAllDataViews();
-        return;
-      }
+      });
 
-      const cachedLocal = readLocalWorkoutsCache(user.uid);
-      if (cachedLocal.length > 0 && cloudLogs.length === 0) {
-        cloudLogs = cachedLocal;
-        rebuildMergedLogs();
-        refreshAllDataViews();
+      if (!cloudAvailable || !workoutsCol) {
+        setSyncStatus("● Offline • Local storage", "#f59e0b");
+        return;
       }
 
       const userQuery = query(workoutsCol, where("userId", "==", user.uid));
       unsubscribeWorkouts = onSnapshot(
         userQuery,
         async (snapshot) => {
+          if (!navigator.onLine && snapshot.empty && allLogs.length > 0) {
+            setSyncStatus("● Offline • Local storage", "#f59e0b");
+            updateWorkoutBackupStatus(false);
+            return;
+          }
+
           const hadPending = hasPendingCloudBackup();
-          cloudLogs = snapshot.docs
-            .map((d) => ({
-              id: d.id,
-              ...d.data()
-            }))
-            .sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+          const remoteDocs = snapshot.docs.map((d) => ({
+            id: d.id,
+            ...d.data(),
+            timestamp: getEntryTimestampMs(d.data())
+          }));
+
+          const existingLocal = readLocalWorkoutsCache(user.uid);
+          const mergedMap = new Map();
+
+          if (!navigator.onLine || snapshot.metadata?.fromCache) {
+            existingLocal.forEach((item) => {
+              const k = String(item.clientId || item.id);
+              if (k) mergedMap.set(k, item);
+            });
+          }
+
+          remoteDocs.forEach((item) => {
+            const k = String(item.clientId || item.id);
+            if (k) mergedMap.set(k, item);
+          });
+
+          cloudLogs = Array.from(mergedMap.values()).sort(
+            (a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a)
+          );
 
           const confirmedClientIds = new Set(
-            cloudLogs.map((item) => item.clientId).filter(Boolean)
+            remoteDocs.map((item) => item.clientId).filter(Boolean)
           );
           const currentQueue = await readOutboxFromDb();
           for (const queued of currentQueue) {
@@ -4134,7 +4293,7 @@
         },
         (err) => {
           console.error("Firestore snapshot error:", err);
-          setSyncStatus("● Offline • Local cache", "#f59e0b");
+          setSyncStatus("● Offline • Local storage", "#f59e0b");
           updateWorkoutBackupStatus(false);
         }
       );
@@ -4146,11 +4305,18 @@
 
       if (user) {
         renderMainApp();
-        userBadge.textContent = isGuestUser(user)
+        const displayLabel = isGuestUser(user)
           ? "Guest Mode"
           : (user.displayName ? `${user.displayName} (${user.email || ""})` : (user.email || user.uid));
-        userBadge.style.display = "inline-block";
-        signOutBtn.style.display = "inline-block";
+        const rawInitialSource = isGuestUser(user)
+          ? "G"
+          : (user.displayName || user.email || "U").trim();
+        const initialChar = rawInitialSource ? rawInitialSource.charAt(0).toUpperCase() : "U";
+        if (profileAvatarInitial) {
+          profileAvatarInitial.textContent = initialChar;
+        }
+        userBadge.textContent = displayLabel;
+        signOutBtn.style.display = "inline-flex";
         authError.textContent = "";
         setActiveTab(activeTab);
         setInput.value = "1";
@@ -4196,13 +4362,33 @@
         closeShareModal();
         updateDashboardVisuals();
         renderLoginScreen();
+        if (profileDropdownMenu) profileDropdownMenu.classList.remove("open");
+        if (profileMenuBtn) profileMenuBtn.setAttribute("aria-expanded", "false");
         userBadge.textContent = "";
-        userBadge.style.display = "none";
-        signOutBtn.style.display = "none";
         setSyncStatus("● Signed out", "#9ca3af");
       }
       renderLucideIcons();
     }
+
+    function setProfileDropdownOpen(isOpen) {
+      if (!profileDropdownMenu || !profileMenuBtn) return;
+      profileDropdownMenu.classList.toggle("open", isOpen);
+      profileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    if (profileMenuBtn) {
+      profileMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = profileDropdownMenu.classList.contains("open");
+        setProfileDropdownOpen(!isOpen);
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (profileMenuWrapper && !profileMenuWrapper.contains(e.target)) {
+        setProfileDropdownOpen(false);
+      }
+    });
 
     toggleExerciseManagerBtn.addEventListener("click", () => {
       const currentlyOpen = exerciseManagerPanel.style.display !== "none";
@@ -4577,70 +4763,40 @@
       }
     });
 
-    function clearMotivationRotationTimer() {
-      if (motivationTimeoutId !== null) {
-        clearTimeout(motivationTimeoutId);
-        motivationTimeoutId = null;
-      }
-    }
+    window.addEventListener("offline", () => {
+      setSyncStatus("● Offline • Local storage", "#f59e0b");
+      updateWorkoutBackupStatus(false);
+    });
 
-    function scheduleMotivationExpirationTimer() {
+    window.addEventListener("beforeunload", () => {
       clearMotivationRotationTimer();
-      const remainingMs = Math.max(0, motivationExpiresAtMs - Date.now());
-      motivationTimeoutId = setTimeout(() => {
-        updateDailyMotivationCard(true);
-      }, remainingMs);
-    }
+    });
 
-    window.addEventListener("beforeunload", clearMotivationRotationTimer);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        if (event.data && event.data.type === "TRIGGER_OUTBOX_SYNC") {
+          flushOutboxQueue(true);
+        }
+      });
+    }
 
     function initApp() {
-      motivationShuffleBag = loadShuffleBag();
-      ensureActiveMotivationQuote(false);
-      scheduleMotivationExpirationTimer();
-
       const { dateStr, weekday } = getTodayInfo();
       todayBadge.textContent = `${weekday}, ${dateStr}`;
+      motivationShuffleBag = loadShuffleBag();
+      setActiveTab("home");
       populateRepsOptions(10);
       populateExercises();
       populateExerciseFilter(true);
       populateProgressionLiftSelect();
-
-      const initialLocalUser = runAuthGateInitialCheck();
-      if (initialLocalUser) {
-        currentUser = initialLocalUser;
-        setActiveTab("home");
-        userBadge.textContent = isGuestUser(initialLocalUser)
-          ? "Guest Mode"
-          : (initialLocalUser.displayName
-              ? `${initialLocalUser.displayName} (${initialLocalUser.email || ""})`
-              : (initialLocalUser.email || initialLocalUser.uid));
-        userBadge.style.display = "inline-block";
-        signOutBtn.style.display = "inline-block";
-
-        if (isGuestUser(initialLocalUser)) {
-          cloudLogs = loadGuestLogs().sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
-          userExerciseSettings = loadGuestExerciseSettings();
-          rebuildMergedLogs();
-          setSyncStatus("● Guest local", "#ff5a1f");
-        } else {
-          cloudLogs = readLocalWorkoutsCache(initialLocalUser.uid);
-          pendingOutboxLogs = readSyncQueueFromLocalStorage().filter(
-            (item) => item.userId === initialLocalUser.uid
-          );
-          rebuildMergedLogs();
-          setSyncStatus("● Connecting...", "#34d399");
-        }
-
-        refreshAllDataViews();
-        updateDashboardVisuals();
-        updateWorkoutBackupStatus(false);
-      } else {
-        updateDashboardVisuals();
-        updateWorkoutBackupStatus(false);
-      }
-
+      updateDashboardVisuals();
+      updateWorkoutBackupStatus(false);
       renderLucideIcons();
+
+      const localSessionUser = runAuthGateInitialCheck();
+      if (localSessionUser) {
+        applyAuthState(localSessionUser);
+      }
 
       try {
         const app = initializeApp(firebaseConfig);
@@ -4658,6 +4814,9 @@
               email: firebaseUser.email || "",
               isGuest: false
             });
+          } else if (!navigator.onLine && currentUser) {
+            setSyncStatus("● Offline • Local storage", "#f59e0b");
+            updateWorkoutBackupStatus(false);
           } else if (!currentUser || !isGuestUser(currentUser)) {
             applyAuthState(null);
           }
