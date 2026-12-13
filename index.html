@@ -1558,6 +1558,63 @@
       color: var(--accent);
     }
 
+    /* Simple Backup Indicator & Notification Toast */
+    .backup-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--recessed);
+      color: var(--muted);
+    }
+
+    .backup-pill.is-backed-up {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .backup-pill.is-waiting {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .backup-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 14px);
+      background: var(--card-elevated);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+
+    .backup-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .backup-toast.is-backed-up {
+      color: #34d399;
+    }
+
+    .backup-toast.is-waiting {
+      color: #fbbf24;
+    }
+
     @media (max-width: 740px) {
       .dashboard-rings-grid {
         grid-template-columns: 1fr;
@@ -1904,7 +1961,10 @@
         <div class="card">
           <div class="section-heading-row">
             <h2>Log Set</h2>
-            <span class="section-kicker">Quick Entry</span>
+            <span class="backup-pill is-waiting" id="workoutBackupPill" aria-live="polite">
+              <i data-lucide="clock" style="width:13px;height:13px;"></i>
+              <span>Waiting to back up</span>
+            </span>
           </div>
           <form id="workoutForm">
             <div class="form-grid">
@@ -2115,7 +2175,7 @@
         </div>
       </nav>
     </div>
-  </div>
+  <div class="backup-toast" id="backupToast" role="status" aria-live="polite"></div>
 
   <div class="share-modal-backdrop" id="shareModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="shareHeroDate">
     <div class="share-story-card" id="shareStoryCard">
@@ -2337,6 +2397,9 @@
     const progressionChartSubtitle = document.getElementById("progressionChartSubtitle");
     const progressionLiftSelect = document.getElementById("progressionLiftSelect");
     const workoutForm = document.getElementById("workoutForm");
+    const workoutBackupPill = document.getElementById("workoutBackupPill");
+    const backupToast = document.getElementById("backupToast");
+    let backupToastTimer = null;
     const daySelect = document.getElementById("daySelect");
     const exerciseSelect = document.getElementById("exerciseSelect");
     const toggleExerciseManagerBtn = document.getElementById("toggleExerciseManagerBtn");
@@ -2388,6 +2451,30 @@
       if (!syncStatus) return;
       syncStatus.innerHTML = `<span class="status-dot"></span><span>${escapeHtml(label)}</span>`;
       syncStatus.style.color = colorHex;
+    }
+
+    function updateWorkoutBackupStatus(isBackedUp, showNotification = false) {
+      const label = isBackedUp ? "Backed up ✓" : "Waiting to back up";
+      if (workoutBackupPill) {
+        workoutBackupPill.classList.toggle("is-backed-up", Boolean(isBackedUp));
+        workoutBackupPill.classList.toggle("is-waiting", !isBackedUp);
+        workoutBackupPill.innerHTML = isBackedUp
+          ? `<i data-lucide="cloud-check" style="width:13px;height:13px;"></i><span>Backed up ✓</span>`
+          : `<i data-lucide="clock" style="width:13px;height:13px;"></i><span>Waiting to back up</span>`;
+      }
+      if (showNotification && backupToast) {
+        backupToast.classList.toggle("is-backed-up", Boolean(isBackedUp));
+        backupToast.classList.toggle("is-waiting", !isBackedUp);
+        backupToast.innerHTML = isBackedUp
+          ? `<i data-lucide="cloud-check" style="width:15px;height:15px;"></i><span>Backed up ✓</span>`
+          : `<i data-lucide="clock" style="width:15px;height:15px;"></i><span>Waiting to back up</span>`;
+        backupToast.classList.add("show");
+        if (backupToastTimer) clearTimeout(backupToastTimer);
+        backupToastTimer = setTimeout(() => {
+          backupToast.classList.remove("show");
+        }, 2600);
+      }
+      renderLucideIcons();
     }
 
     function isGuestUser(user) {
@@ -3773,12 +3860,14 @@
         const stored = loadGuestLogs();
         allLogs = stored.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
         setSyncStatus("Guest local", "#ff9c75");
+        updateWorkoutBackupStatus(false);
         refreshAllDataViews();
         return;
       }
 
       if (!cloudAvailable || !workoutsCol) {
         allLogs = [];
+        updateWorkoutBackupStatus(false);
         refreshAllDataViews();
         return;
       }
@@ -3786,18 +3875,27 @@
       const userQuery = query(workoutsCol, where("userId", "==", user.uid));
       unsubscribeWorkouts = onSnapshot(
         userQuery,
+        { includeMetadataChanges: true },
         (snapshot) => {
           const docs = snapshot.docs.map((d) => ({
             id: d.id,
             ...d.data()
           }));
           allLogs = docs.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
-          setSyncStatus("Cloud synced", "#34d399");
+          const hasPendingWrites = snapshot.metadata && snapshot.metadata.hasPendingWrites;
+          if (hasPendingWrites) {
+            setSyncStatus("Syncing...", "#fbbf24");
+            updateWorkoutBackupStatus(false);
+          } else {
+            setSyncStatus("Cloud synced", "#34d399");
+            updateWorkoutBackupStatus(true);
+          }
           refreshAllDataViews();
         },
         (err) => {
           console.error("Firestore snapshot error:", err);
           setSyncStatus("Sync error", "#f59e0b");
+          updateWorkoutBackupStatus(false);
           historyContainer.innerHTML = `<div class="empty-state">Unable to load your cloud workouts. Check your connection and Firestore security rules.</div>`;
         }
       );
@@ -4026,7 +4124,9 @@
         };
 
         if (!isGuest && cloudAvailable && workoutsCol) {
+          updateWorkoutBackupStatus(false, true);
           await addDoc(workoutsCol, entryData);
+          updateWorkoutBackupStatus(true, true);
         } else {
           const localEntry = { id: `local-${Date.now()}`, ...entryData };
           allLogs.unshift(localEntry);
@@ -4034,6 +4134,7 @@
           if (isGuest) {
             saveGuestLogs(allLogs);
           }
+          updateWorkoutBackupStatus(false, true);
           refreshAllDataViews(selectedExercise);
         }
 
@@ -4041,6 +4142,7 @@
       } catch (err) {
         console.error("Error saving workout:", err);
         setSyncStatus("Offline / Save error", "#f59e0b");
+        updateWorkoutBackupStatus(false, true);
       } finally {
         addEntryBtn.disabled = false;
       }
@@ -4212,6 +4314,7 @@
         console.error("Firebase init error:", err);
         cloudAvailable = false;
         setSyncStatus("Offline mode", "#f59e0b");
+        updateWorkoutBackupStatus(false);
       }
     }
 
