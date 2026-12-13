@@ -4,16 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PPL Workout Tracker PWA</title>
-  <!-- PWA Manifest & Mobile Web App Meta Tags -->
   <meta name="theme-color" content="#ff5a1f" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="manifest.json" />
-  <script>
-    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-  </script>
-
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -78,7 +69,6 @@
       margin: 0 auto;
     }
 
-    /* Top Header */
     header {
       display: flex;
       justify-content: space-between;
@@ -190,7 +180,6 @@
       color: var(--text);
     }
 
-    /* Flat Cards */
     .card {
       background: var(--card);
       border-radius: 16px;
@@ -215,7 +204,6 @@
       font-weight: 700;
     }
 
-    /* Auth Gate */
     .auth-gate {
       max-width: 440px;
       margin: 44px auto;
@@ -257,7 +245,6 @@
       color: var(--text);
     }
 
-    /* Form Controls */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -338,7 +325,6 @@
       color: var(--accent-ink);
     }
 
-    /* Exercise Manager Panel */
     .exercise-manager-panel {
       background: var(--recessed);
       border-radius: 16px;
@@ -580,7 +566,6 @@
       background: var(--card-elevated);
     }
 
-    /* History Tab: Streak & 7-Day Activity Strip */
     .streak-strip-card {
       background: var(--card);
       border-radius: 16px;
@@ -722,7 +707,6 @@
       font-size: 0.86rem;
     }
 
-    /* Collapsible Session Cards */
     .session-card {
       background: var(--card);
       border-radius: 16px;
@@ -991,7 +975,6 @@
       font-size: 0.92rem;
     }
 
-    /* Share Workout Card Modal */
     .share-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1149,7 +1132,6 @@
       margin-top: 2px;
     }
 
-    /* Home Bento Grid: Muscle Body Figure + Weekly Muscle Built Ring */
     .dashboard-rings-grid {
       display: grid;
       grid-template-columns: 1.45fr 1fr;
@@ -1324,7 +1306,6 @@
       background: transparent;
     }
 
-    /* Ring Card */
     .ring-card {
       background: var(--card);
       border-radius: 16px;
@@ -1433,7 +1414,6 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Progress Tab Styling */
     .progress-header {
       display: flex;
       justify-content: space-between;
@@ -1519,7 +1499,6 @@
       width: 100%;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -1566,7 +1545,6 @@
       color: var(--accent);
     }
 
-    /* Backup Indicator & Notification Toast */
     .backup-pill {
       display: inline-flex;
       align-items: center;
@@ -1758,7 +1736,6 @@
                       C39.5 17.5 42.5 14 47 14 Z
                     "></path>
 
-                    <!-- Front Chest -->
                     <path data-muscle-zone="Chest" class="muscle-3d-zone" d="
                       M33 41.5
                       C38 40.5 43.5 41.5 46.2 43.5
@@ -1774,7 +1751,6 @@
                       C62.5 48 62.2 44 61 41.5 Z
                     "></path>
 
-                    <!-- Front Shoulders -->
                     <path data-muscle-zone="Shoulders" class="muscle-3d-zone" d="
                       M23.5 44.5
                       C27 41.5 31 41.5 32.5 44
@@ -1788,7 +1764,6 @@
                       C71.5 50.5 72 47 70.5 44.5 Z
                     "></path>
 
-                    <!-- Front Biceps -->
                     <path data-muscle-zone="Biceps" class="muscle-3d-zone" d="
                       M24.5 54.5
                       C27.5 54 29.5 56 29.8 60
@@ -1802,7 +1777,6 @@
                       C67.5 69.2 69.5 68.2 70 65.5 Z
                     "></path>
 
-                    <!-- Front Legs -->
                     <path data-muscle-zone="Legs" class="muscle-3d-zone" d="
                       M36.5 98
                       L45.5 98
@@ -1856,7 +1830,6 @@
                       C39.5 17.5 42.5 14 47 14 Z
                     "></path>
 
-                    <!-- Back Shoulders -->
                     <path data-muscle-zone="Shoulders" class="muscle-3d-zone" d="
                       M23.5 44.5
                       C27 41.5 31 41.5 32.5 44
@@ -1870,7 +1843,6 @@
                       C71.5 49.5 72 47 70.5 44.5 Z
                     "></path>
 
-                    <!-- Back -->
                     <path data-muscle-zone="Back" class="muscle-3d-zone" d="
                       M38 38.5
                       L56 38.5
@@ -1891,7 +1863,6 @@
                       L60.5 81 Z
                     "></path>
 
-                    <!-- Back Triceps -->
                     <path data-muscle-zone="Triceps" class="muscle-3d-zone" d="
                       M23.5 54
                       C26.5 53.5 28.8 55.5 29.2 60
@@ -1905,7 +1876,6 @@
                       C68.2 69.8 70.2 68.8 70.8 66 Z
                     "></path>
 
-                    <!-- Back Legs -->
                     <path data-muscle-zone="Legs" class="muscle-3d-zone" d="
                       M36.5 96
                       L45.5 96
@@ -2002,7 +1972,6 @@
                 </select>
               </div>
 
-              <!-- Collapsible Custom Exercise Manager Panel -->
               <div class="exercise-manager-panel full-width" id="exerciseManagerPanel" style="display: none;">
                 <div class="manager-panel-header">
                   <span class="manager-panel-title">Manage Exercises (Add / Remove)</span>
@@ -2237,7 +2206,6 @@
     </div>
   </div>
 
-  <!-- Service Worker Registration & Background Sync Trigger -->
   <script>
     if (
       "serviceWorker" in navigator &&
@@ -2258,7 +2226,7 @@
           await reg.sync.register("ppl-sync-workouts");
         }
       } catch (err) {
-        // Background Sync API is optional across browsers; online listener handles fallback
+        // Background Sync API fallback handled via online event
       }
     }
   </script>
@@ -2361,6 +2329,8 @@
 
     const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
     const GUEST_SETTINGS_KEY = "ppl_guest_exercise_settings_v1";
+    const LOCAL_CACHE_PREFIX = "ppl_local_workouts_cache_";
+    const SYNC_QUEUE_STORAGE_KEY = "ppl_sync_queue_v1";
     const OUTBOX_DB_NAME = "ppl_offline_sync_db";
     const OUTBOX_STORE_NAME = "workout_outbox";
 
@@ -2397,6 +2367,8 @@
     const MUSCLE_BAR_MAX_SETS = 12;
 
     const syncStatus = document.getElementById("syncStatus");
+    const workoutBackupPill = document.getElementById("workoutBackupPill");
+    const backupToast = document.getElementById("backupToast");
     const todayBadge = document.getElementById("todayBadge");
     const userBadge = document.getElementById("userBadge");
     const signOutBtn = document.getElementById("signOutBtn");
@@ -2442,8 +2414,6 @@
     const setInput = document.getElementById("setInput");
     const lastSessionText = document.getElementById("lastSessionText");
     const addEntryBtn = document.getElementById("addEntryBtn");
-    const workoutBackupPill = document.getElementById("workoutBackupPill");
-    const backupToast = document.getElementById("backupToast");
     const streakBadgeText = document.getElementById("streakBadgeText");
     const streakWeekSummaryText = document.getElementById("streakWeekSummaryText");
     const weekDaysStrip = document.getElementById("weekDaysStrip");
@@ -2462,36 +2432,40 @@
     const sharePrsList = document.getElementById("sharePrsList");
     const copyShareSummaryBtn = document.getElementById("copyShareSummaryBtn");
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function renderLucideIcons() {
       if (window.lucide && typeof window.lucide.createIcons === "function") {
         window.lucide.createIcons();
       }
     }
 
-    function setSyncStatus(labelText, colorHex = "#34d399") {
+    function setSyncStatus(labelText, colorHex) {
       if (!syncStatus) return;
-      syncStatus.style.color = colorHex;
-      syncStatus.innerHTML = `<span class="status-dot"></span><span>${escapeHtml(labelText)}</span>`;
+      const cleanLabel = String(labelText || "").replace(/^●\s*/, "");
+      syncStatus.innerHTML = `<span class="status-dot"></span><span>${escapeHtml(cleanLabel)}</span>`;
+      if (colorHex) {
+        syncStatus.style.color = colorHex;
+      }
     }
 
-    function showBackupToast(message, isBackedUp) {
+    function showBackupToast(text, isBackedUp) {
       if (!backupToast) return;
+      backupToast.textContent = text;
       backupToast.classList.remove("is-backed-up", "is-waiting", "show");
       backupToast.classList.add(isBackedUp ? "is-backed-up" : "is-waiting");
-      backupToast.innerHTML = `
-        <i data-lucide="${isBackedUp ? "check-circle-2" : "clock"}" style="width:15px;height:15px;"></i>
-        <span>${escapeHtml(message)}</span>
-      `;
-      renderLucideIcons();
       void backupToast.offsetWidth;
       backupToast.classList.add("show");
-
-      if (backupToastTimer) {
-        clearTimeout(backupToastTimer);
-      }
+      if (backupToastTimer) clearTimeout(backupToastTimer);
       backupToastTimer = setTimeout(() => {
         backupToast.classList.remove("show");
-      }, 2800);
+      }, 2600);
     }
 
     function hasPendingCloudBackup() {
@@ -2500,47 +2474,34 @@
       return userPending.length > 0 || !navigator.onLine;
     }
 
-    function updateWorkoutBackupStatus(showNotification = false) {
+    function updateWorkoutBackupStatus(showToastNotification = false) {
       if (!workoutBackupPill) return;
-      const isGuest = isGuestUser(currentUser);
-      const isBackedUp = !isGuest && Boolean(currentUser) && !hasPendingCloudBackup();
+      const waiting = !currentUser || isGuestUser(currentUser) || hasPendingCloudBackup();
 
-      workoutBackupPill.classList.toggle("is-backed-up", isBackedUp);
-      workoutBackupPill.classList.toggle("is-waiting", !isBackedUp);
-
-      if (isBackedUp) {
-        workoutBackupPill.innerHTML = `
-          <i data-lucide="check-circle-2" style="width:13px;height:13px;"></i>
-          <span>Backed up ✓</span>
-        `;
+      workoutBackupPill.classList.remove("is-backed-up", "is-waiting");
+      if (waiting) {
+        workoutBackupPill.classList.add("is-waiting");
+        workoutBackupPill.innerHTML = `<i data-lucide="clock" style="width:13px;height:13px;"></i><span>Waiting to back up</span>`;
+        if (showToastNotification) {
+          showBackupToast("Saved on phone • Waiting to back up", false);
+        }
       } else {
-        workoutBackupPill.innerHTML = `
-          <i data-lucide="clock" style="width:13px;height:13px;"></i>
-          <span>Waiting to back up</span>
-        `;
-      }
-      renderLucideIcons();
-
-      if (showNotification) {
-        if (isBackedUp) {
+        workoutBackupPill.classList.add("is-backed-up");
+        workoutBackupPill.innerHTML = `<i data-lucide="check" style="width:13px;height:13px;"></i><span>Backed up ✓</span>`;
+        if (showToastNotification) {
           showBackupToast("Backed up ✓", true);
-        } else {
-          showBackupToast("Waiting to back up", false);
         }
       }
+      renderLucideIcons();
     }
 
     function openOutboxDb() {
       return new Promise((resolve, reject) => {
-        if (!("indexedDB" in window)) {
-          reject(new Error("IndexedDB unavailable"));
-          return;
-        }
         const req = indexedDB.open(OUTBOX_DB_NAME, 1);
         req.onupgradeneeded = () => {
-          const dbInstance = req.result;
-          if (!dbInstance.objectStoreNames.contains(OUTBOX_STORE_NAME)) {
-            dbInstance.createObjectStore(OUTBOX_STORE_NAME, { keyPath: "clientId" });
+          const dbInst = req.result;
+          if (!dbInst.objectStoreNames.contains(OUTBOX_STORE_NAME)) {
+            dbInst.createObjectStore(OUTBOX_STORE_NAME, { keyPath: "clientId" });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -2548,21 +2509,99 @@
       });
     }
 
-    async function readOutboxFromDb() {
+    function isGuestUser(user) {
+      return Boolean(user && user.isGuest);
+    }
+
+    function getLocalWorkoutsCacheKey(userId) {
+      return `${LOCAL_CACHE_PREFIX}${userId || "anon"}`;
+    }
+
+    function readLocalWorkoutsCache(userId) {
       try {
-        const dbInstance = await openOutboxDb();
-        return await new Promise((resolve, reject) => {
-          const tx = dbInstance.transaction(OUTBOX_STORE_NAME, "readonly");
-          const req = tx.objectStore(OUTBOX_STORE_NAME).getAll();
-          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
-          req.onerror = () => reject(req.error);
-        });
+        const raw = localStorage.getItem(getLocalWorkoutsCacheKey(userId));
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch (err) {
         return [];
       }
     }
 
+    function writeLocalWorkoutsCache(userId, logs) {
+      if (!userId) return;
+      try {
+        localStorage.setItem(getLocalWorkoutsCacheKey(userId), JSON.stringify(logs));
+      } catch (err) {
+        console.warn("Local cache write warning:", err);
+      }
+    }
+
+    function readSyncQueueFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(SYNC_QUEUE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function writeSyncQueueToLocalStorage(items) {
+      try {
+        localStorage.setItem(SYNC_QUEUE_STORAGE_KEY, JSON.stringify(items));
+      } catch (err) {
+        console.warn("Sync queue localStorage write warning:", err);
+      }
+    }
+
+    function loadGuestLogs() {
+      try {
+        const raw = localStorage.getItem(GUEST_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveGuestLogs(logs) {
+      try {
+        localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(logs));
+      } catch (err) {
+        console.warn("Unable to save guest workouts locally:", err);
+      }
+    }
+
+    async function readOutboxFromDb() {
+      const lsItems = readSyncQueueFromLocalStorage();
+      try {
+        const dbInstance = await openOutboxDb();
+        const idbItems = await new Promise((resolve, reject) => {
+          const tx = dbInstance.transaction(OUTBOX_STORE_NAME, "readonly");
+          const req = tx.objectStore(OUTBOX_STORE_NAME).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => reject(req.error);
+        });
+        const mergedMap = new Map();
+        lsItems.forEach((item) => {
+          if (item && item.clientId) mergedMap.set(item.clientId, item);
+        });
+        idbItems.forEach((item) => {
+          if (item && item.clientId) mergedMap.set(item.clientId, item);
+        });
+        return Array.from(mergedMap.values());
+      } catch (err) {
+        return lsItems;
+      }
+    }
+
     async function writeOutboxItemToDb(item) {
+      const currentLs = readSyncQueueFromLocalStorage().filter(
+        (existing) => existing.clientId !== item.clientId
+      );
+      currentLs.push(item);
+      writeSyncQueueToLocalStorage(currentLs);
+
       try {
         const dbInstance = await openOutboxDb();
         await new Promise((resolve, reject) => {
@@ -2577,6 +2616,11 @@
     }
 
     async function removeOutboxItemFromDb(clientId) {
+      const filteredLs = readSyncQueueFromLocalStorage().filter(
+        (existing) => existing.clientId !== clientId && existing.id !== clientId
+      );
+      writeSyncQueueToLocalStorage(filteredLs);
+
       try {
         const dbInstance = await openOutboxDb();
         await new Promise((resolve, reject) => {
@@ -2590,9 +2634,11 @@
       }
     }
 
-    async function refreshPendingOutboxState() {
-      pendingOutboxLogs = await readOutboxFromDb();
-      rebuildMergedLogs();
+    function getEntryTimestampMs(entry) {
+      if (entry.timestamp?.toMillis) return entry.timestamp.toMillis();
+      if (typeof entry.timestamp === "number") return entry.timestamp;
+      if (entry.timestamp?.seconds) return entry.timestamp.seconds * 1000;
+      return 0;
     }
 
     function rebuildMergedLogs() {
@@ -2610,14 +2656,20 @@
       const cloudClientIds = new Set(
         cloudLogs.map((item) => item.clientId).filter(Boolean)
       );
-      const remainingPending = pendingOutboxLogs.filter(
-        (item) => item.userId === currentUser.uid && !cloudClientIds.has(item.clientId)
-      );
+      const remainingPending = pendingOutboxLogs
+        .filter((item) => item.userId === currentUser.uid && !cloudClientIds.has(item.clientId))
+        .map((item) => ({ ...item, id: item.id || item.clientId }));
 
       allLogs = [...remainingPending, ...cloudLogs].sort(
         (a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a)
       );
+      writeLocalWorkoutsCache(currentUser.uid, allLogs);
       updateWorkoutBackupStatus(false);
+    }
+
+    async function refreshPendingOutboxState() {
+      pendingOutboxLogs = await readOutboxFromDb();
+      rebuildMergedLogs();
     }
 
     async function flushOutboxQueue(notifyOnComplete = false) {
@@ -2677,28 +2729,6 @@
         if (syncedAny || notifyOnComplete) {
           updateWorkoutBackupStatus(true);
         }
-      }
-    }
-
-    function isGuestUser(user) {
-      return Boolean(user && user.isGuest);
-    }
-
-    function loadGuestLogs() {
-      try {
-        const raw = localStorage.getItem(GUEST_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (err) {
-        return [];
-      }
-    }
-
-    function saveGuestLogs(logs) {
-      try {
-        localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(logs));
-      } catch (err) {
-        console.warn("Unable to save guest workouts locally:", err);
       }
     }
 
@@ -2880,6 +2910,40 @@
       return baseTargets;
     }
 
+    function formatIsoDateFromLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const dt = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${dt}`;
+    }
+
+    function getTodayInfo() {
+      const now = new Date();
+      const dateStr = formatIsoDateFromLocal(now);
+      const weekday = now.toLocaleDateString(undefined, { weekday: "long" });
+      return { dateStr, weekday };
+    }
+
+    function getCurrentWeekBounds() {
+      const now = new Date();
+      const dayOfWeek = now.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+      const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+
+      const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const weekDays = dayLabels.map((label, idx) => {
+        const dt = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
+        return { label, iso: formatIsoDateFromLocal(dt) };
+      });
+
+      return {
+        startIso: formatIsoDateFromLocal(monday),
+        endIso: formatIsoDateFromLocal(sunday),
+        weekDays
+      };
+    }
+
     function updateTodayMuscleHeatmap() {
       const { dateStr: todayIso } = getTodayInfo();
       const selectedDay = daySelect ? daySelect.value : "Push";
@@ -2925,7 +2989,7 @@
 
         if (setCount > 0 && stimPct > 0) {
           const intensity = stimPct / 100;
-          const opacity = (0.55 + intensity * 0.45).toFixed(2);
+          const opacity = (0.58 + intensity * 0.42).toFixed(2);
           zoneEl.classList.add("heat-active");
           zoneEl.style.setProperty("--heat-opacity", opacity);
         }
@@ -2962,6 +3026,35 @@
           })
           .join("");
       }
+    }
+
+    function updateDashboardVisuals() {
+      updateTodayMuscleHeatmap();
+
+      if (!muscleRingCircle) return;
+      const { startIso, endIso } = getCurrentWeekBounds();
+
+      let weeklySets = 0;
+      allLogs.forEach((entry) => {
+        const entryDate = entry.date || "";
+        if (entryDate >= startIso && entryDate <= endIso) {
+          weeklySets += 1;
+        }
+      });
+
+      const rawMuscleGrams = weeklySets * 3.5;
+      const cappedMuscleGrams = Math.min(WEEKLY_MUSCLE_CAP_G, Number(rawMuscleGrams.toFixed(1)));
+      const muscleRatio = Math.min(1, cappedMuscleGrams / WEEKLY_MUSCLE_CAP_G);
+      const musclePct = Math.round(muscleRatio * 100);
+      const formattedMuscle = Number.isInteger(cappedMuscleGrams)
+        ? `${cappedMuscleGrams}g`
+        : `${cappedMuscleGrams.toFixed(1)}g`;
+
+      muscleRingCircle.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+      muscleRingCircle.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - muscleRatio)}`;
+      muscleRingPct.textContent = `${musclePct}%`;
+      weeklyMuscleText.textContent = `${formattedMuscle} / ${WEEKLY_MUSCLE_CAP_G}g`;
+      weeklySetsText.textContent = `${weeklySets} ${weeklySets === 1 ? "set" : "sets"} (Mon–Sun)`;
     }
 
     function populateRepsOptions(selectedReps = 10) {
@@ -3046,118 +3139,6 @@
       if (match) {
         selectEl.value = match.value;
       }
-    }
-
-    function formatIsoDateFromLocal(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const dt = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${dt}`;
-    }
-
-    function getTodayInfo() {
-      const now = new Date();
-      const dateStr = formatIsoDateFromLocal(now);
-      const weekday = now.toLocaleDateString(undefined, { weekday: "long" });
-      return { dateStr, weekday };
-    }
-
-    function getCurrentWeekBounds() {
-      const now = new Date();
-      const dayOfWeek = now.getDay();
-      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
-      const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-
-      const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-      const weekDays = dayLabels.map((label, idx) => {
-        const dt = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
-        return { label, iso: formatIsoDateFromLocal(dt) };
-      });
-
-      return {
-        startIso: formatIsoDateFromLocal(monday),
-        endIso: formatIsoDateFromLocal(sunday),
-        weekDays
-      };
-    }
-
-    function calculateWorkoutStreak(activeDatesSet, todayIso) {
-      if (!activeDatesSet || activeDatesSet.size === 0) return 0;
-      const parseIso = (iso) => {
-        const [y, m, d] = String(iso).split("-").map(Number);
-        return new Date(y, (m || 1) - 1, d || 1);
-      };
-
-      const todayDate = parseIso(todayIso);
-      const yesterdayDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() - 1);
-      const yesterdayIso = formatIsoDateFromLocal(yesterdayDate);
-
-      let cursor = null;
-      if (activeDatesSet.has(todayIso)) {
-        cursor = todayDate;
-      } else if (activeDatesSet.has(yesterdayIso)) {
-        cursor = yesterdayDate;
-      } else {
-        return 0;
-      }
-
-      let streak = 0;
-      while (activeDatesSet.has(formatIsoDateFromLocal(cursor))) {
-        streak += 1;
-        cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - 1);
-      }
-      return streak;
-    }
-
-    function getTimeframeStartDateStr(timeframeKey) {
-      const now = new Date();
-      const daysBack = timeframeKey === "1w" ? 7 : timeframeKey === "3m" ? 90 : 30;
-      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (daysBack - 1));
-      return formatIsoDateFromLocal(start);
-    }
-
-    function getTimeframeLabel(timeframeKey) {
-      if (timeframeKey === "1w") return "Last 1 Week";
-      if (timeframeKey === "3m") return "Last 3 Months";
-      return "Last 1 Month";
-    }
-
-    function updateDashboardVisuals() {
-      updateTodayMuscleHeatmap();
-
-      if (!muscleRingCircle) return;
-      const { startIso, endIso } = getCurrentWeekBounds();
-
-      let weeklySets = 0;
-      allLogs.forEach((entry) => {
-        const entryDate = entry.date || "";
-        if (entryDate >= startIso && entryDate <= endIso) {
-          weeklySets += 1;
-        }
-      });
-
-      const rawMuscleGrams = weeklySets * 3.5;
-      const cappedMuscleGrams = Math.min(WEEKLY_MUSCLE_CAP_G, Number(rawMuscleGrams.toFixed(1)));
-      const muscleRatio = Math.min(1, cappedMuscleGrams / WEEKLY_MUSCLE_CAP_G);
-      const musclePct = Math.round(muscleRatio * 100);
-      const formattedMuscle = Number.isInteger(cappedMuscleGrams)
-        ? `${cappedMuscleGrams}g`
-        : `${cappedMuscleGrams.toFixed(1)}g`;
-
-      muscleRingCircle.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
-      muscleRingCircle.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - muscleRatio)}`;
-      muscleRingPct.textContent = `${musclePct}%`;
-      weeklyMuscleText.textContent = `${formattedMuscle} / ${WEEKLY_MUSCLE_CAP_G}g`;
-      weeklySetsText.textContent = `${weeklySets} ${weeklySets === 1 ? "set" : "sets"} (Mon–Sun)`;
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
 
     function syncWeightFieldMode() {
@@ -3262,11 +3243,14 @@
                 data-remove-day="${escapeHtml(activeDay)}"
                 title="Remove ${escapeHtml(exName)}"
                 aria-label="Remove ${escapeHtml(exName)}"
-              ><i data-lucide="x" style="width:13px;height:13px;"></i></button>
+              >
+                <i data-lucide="x" style="width:13px;height:13px;"></i>
+              </button>
             </span>
           `;
         })
         .join("");
+
       renderLucideIcons();
     }
 
@@ -3318,14 +3302,6 @@
       filterExerciseSelect.value = !resetToAll && options.includes(prevValue) ? prevValue : "All";
     }
 
-    function getEntryTimestampMs(entry) {
-      if (entry.timestamp?.toMillis) return entry.timestamp.toMillis();
-      if (typeof entry.timestamp === "number") return entry.timestamp;
-      if (entry.timestamp?.seconds) return entry.timestamp.seconds * 1000;
-      if (typeof entry.createdAtMs === "number") return entry.createdAtMs;
-      return 0;
-    }
-
     function updateLastSession() {
       updateDashboardVisuals();
       const selectedExercise = exerciseSelect.value;
@@ -3348,6 +3324,47 @@
       }
     }
 
+    function calculateWorkoutStreak(activeDatesSet, todayIso) {
+      if (!activeDatesSet || activeDatesSet.size === 0) return 0;
+      const parseIso = (iso) => {
+        const [y, m, d] = String(iso).split("-").map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      };
+
+      const todayDate = parseIso(todayIso);
+      const yesterdayDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() - 1);
+      const yesterdayIso = formatIsoDateFromLocal(yesterdayDate);
+
+      let cursor = null;
+      if (activeDatesSet.has(todayIso)) {
+        cursor = todayDate;
+      } else if (activeDatesSet.has(yesterdayIso)) {
+        cursor = yesterdayDate;
+      } else {
+        return 0;
+      }
+
+      let streak = 0;
+      while (activeDatesSet.has(formatIsoDateFromLocal(cursor))) {
+        streak += 1;
+        cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function getTimeframeStartDateStr(timeframeKey) {
+      const now = new Date();
+      const daysBack = timeframeKey === "1w" ? 7 : timeframeKey === "3m" ? 90 : 30;
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (daysBack - 1));
+      return formatIsoDateFromLocal(start);
+    }
+
+    function getTimeframeLabel(timeframeKey) {
+      if (timeframeKey === "1w") return "Last 1 Week";
+      if (timeframeKey === "3m") return "Last 3 Months";
+      return "Last 1 Month";
+    }
+
     function renderStreakAndWeekStrip() {
       if (!streakBadgeText || !streakWeekSummaryText || !weekDaysStrip) return;
       const { dateStr: todayIso } = getTodayInfo();
@@ -3361,10 +3378,7 @@
       const streakCount = calculateWorkoutStreak(activeDates, todayIso);
       const activeWeekCount = weekDays.filter((d) => activeDates.has(d.iso)).length;
 
-      streakBadgeText.innerHTML = `
-        <i data-lucide="flame" class="streak-flame-icon" style="width:20px;height:20px;"></i>
-        <span>${streakCount}-${streakCount === 1 ? "Day" : "Days"} Streak</span>
-      `;
+      streakBadgeText.innerHTML = `<i data-lucide="flame" class="streak-flame-icon" style="width:20px;height:20px;"></i><span>${streakCount}-${streakCount === 1 ? "Day" : "Days"} Streak</span>`;
       streakWeekSummaryText.textContent = `${activeWeekCount} / 7 days active this week`;
 
       weekDaysStrip.innerHTML = weekDays
@@ -3384,11 +3398,12 @@
               aria-label="${escapeHtml(`${dayObj.label} ${isActiveDay ? "completed" : "no workout"}`)}"
             >
               <span class="week-day-code">${escapeHtml(dayObj.label)}</span>
-              <span class="week-day-circle">${isActiveDay ? "✓" : "·"}</span>
+              <span class="week-day-circle">${isActiveDay ? `<i data-lucide="check" style="width:14px;height:14px;"></i>` : "&middot;"}</span>
             </button>
           `;
         })
         .join("");
+
       renderLucideIcons();
     }
 
@@ -3431,12 +3446,9 @@
         sharePrsList.innerHTML = "";
       }
 
-      copyShareSummaryBtn.innerHTML = `
-        <i data-lucide="copy" style="width:17px;height:17px;"></i>
-        <span>Copy Summary</span>
-      `;
-      renderLucideIcons();
+      copyShareSummaryBtn.innerHTML = `<i data-lucide="copy" style="width:17px;height:17px;"></i><span>Copy Summary</span>`;
       shareModalBackdrop.classList.add("open");
+      renderLucideIcons();
     }
 
     function closeShareModal() {
@@ -3539,12 +3551,12 @@
 
           if (currTop.weightKg > 0 && prevTop.weightKg > 0 && currTop.weightKg > prevTop.weightKg) {
             const diffKg = Number((currTop.weightKg - prevTop.weightKg).toFixed(1));
-            sessionOverloadBadgeByKey.set(`${currDate}::${exName}`, `+${diffKg} kg ↑`);
+            sessionOverloadBadgeByKey.set(`${currDate}::${exName}`, `+${diffKg} kg`);
           } else if (currTop.reps > prevTop.reps && currTop.weightKg >= prevTop.weightKg) {
             const diffReps = currTop.reps - prevTop.reps;
             sessionOverloadBadgeByKey.set(
               `${currDate}::${exName}`,
-              `+${diffReps} ${diffReps === 1 ? "Rep" : "Reps"} ↑`
+              `+${diffReps} ${diffReps === 1 ? "Rep" : "Reps"}`
             );
           }
         }
@@ -3653,7 +3665,7 @@
 
               const overloadPillText = sessionOverloadBadgeByKey.get(`${session.date}::${exName}`);
               const overloadBadgeHtml = overloadPillText
-                ? `<span class="overload-pill">${escapeHtml(overloadPillText)}</span>`
+                ? `<span class="overload-pill"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i><span>${escapeHtml(overloadPillText)}</span></span>`
                 : "";
               const e1rmBadgeHtml =
                 best1RMInBlock > 0
@@ -3671,7 +3683,7 @@
                         <span class="set-num-badge">#${escapeHtml(s.set || 1)}</span>
                         <span class="set-load-text">${escapeHtml(formattedLoad)}</span>
                         <span class="set-reps-text">&times; ${escapeHtml(String(repsNum))} reps</span>
-                        ${isPr ? `<span class="pr-gold-badge">PR</span>` : ""}
+                        ${isPr ? `<span class="pr-gold-badge"><i data-lucide="award" style="width:12px;height:12px;"></i><span>PR</span></span>` : ""}
                       </div>
                       <button
                         type="button"
@@ -3679,7 +3691,9 @@
                         data-delete-id="${escapeHtml(s.id)}"
                         title="Delete set"
                         aria-label="Delete set ${escapeHtml(s.set || 1)} of ${escapeHtml(exName)}"
-                      ><i data-lucide="trash-2" style="width:15px;height:15px;"></i></button>
+                      >
+                        <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+                      </button>
                     </div>
                   `;
                 })
@@ -3719,7 +3733,7 @@
             <div class="session-card${isCollapsed ? " collapsed" : ""}" data-session-date="${escapeHtml(session.date)}">
               <div class="session-card-header" data-toggle-session="${escapeHtml(sessionKey)}">
                 <div class="session-header-left">
-                  <span class="session-chevron"><i data-lucide="chevron-down" style="width:17px;height:17px;"></i></span>
+                  <span class="session-chevron"><i data-lucide="chevron-down" style="width:18px;height:18px;"></i></span>
                   <span class="session-date-title">${escapeHtml(dateTitleText)}</span>
                   <span class="badge badge-${escapeHtml(primaryDay)}">${escapeHtml(primaryDay)}</span>
                 </div>
@@ -3732,10 +3746,10 @@
                     type="button"
                     class="btn-share-flex"
                     data-share-session="${escapeHtml(sessionKey)}"
-                    title="View workout summary card"
+                    title="Share workout summary card"
                   >
-                    <i data-lucide="share-2" style="width:14px;height:14px;"></i>
-                    <span>Summary</span>
+                    <i data-lucide="share-2" style="width:13px;height:13px;"></i>
+                    <span>Share</span>
                   </button>
                 </div>
               </div>
@@ -3744,6 +3758,7 @@
           `;
         })
         .join("");
+
       renderLucideIcons();
     }
 
@@ -3752,7 +3767,6 @@
       populateExerciseFilter(false);
       populateProgressionLiftSelect();
       renderHistory();
-      updateWorkoutBackupStatus(false);
       if (activeTab === "progress") {
         renderProgressCharts();
       }
@@ -3832,7 +3846,7 @@
                   backgroundColor: barColors,
                   borderColor: barColors,
                   borderWidth: 1,
-                  borderRadius: 6
+                  borderRadius: 8
                 }
               ]
             },
@@ -3844,7 +3858,7 @@
                 tooltip: {
                   backgroundColor: "#1a1a1d",
                   titleColor: "#ffffff",
-                  bodyColor: "#e5e7eb",
+                  bodyColor: "#d4d4d8",
                   borderColor: "#26262b",
                   borderWidth: 1
                 }
@@ -3956,7 +3970,7 @@
                 tooltip: {
                   backgroundColor: "#1a1a1d",
                   titleColor: "#ffffff",
-                  bodyColor: "#e5e7eb",
+                  bodyColor: "#d4d4d8",
                   borderColor: "#26262b",
                   borderWidth: 1
                 }
@@ -4061,10 +4075,17 @@
       }
 
       if (!cloudAvailable || !workoutsCol) {
-        cloudLogs = [];
+        cloudLogs = readLocalWorkoutsCache(user.uid);
         rebuildMergedLogs();
         refreshAllDataViews();
         return;
+      }
+
+      const cachedLocal = readLocalWorkoutsCache(user.uid);
+      if (cachedLocal.length > 0 && cloudLogs.length === 0) {
+        cloudLogs = cachedLocal;
+        rebuildMergedLogs();
+        refreshAllDataViews();
       }
 
       const userQuery = query(workoutsCol, where("userId", "==", user.uid));
@@ -4078,6 +4099,16 @@
               ...d.data()
             }))
             .sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+
+          const confirmedClientIds = new Set(
+            cloudLogs.map((item) => item.clientId).filter(Boolean)
+          );
+          const currentQueue = await readOutboxFromDb();
+          for (const queued of currentQueue) {
+            if (queued.clientId && confirmedClientIds.has(queued.clientId)) {
+              await removeOutboxItemFromDb(queued.clientId);
+            }
+          }
 
           pendingOutboxLogs = await readOutboxFromDb();
           rebuildMergedLogs();
@@ -4094,8 +4125,8 @@
         },
         (err) => {
           console.error("Firestore snapshot error:", err);
-          setSyncStatus("● Sync error", "#f59e0b");
-          historyContainer.innerHTML = `<div class="empty-state">Unable to load your cloud workouts. Check your connection and Firestore security rules.</div>`;
+          setSyncStatus("● Offline • Local cache", "#f59e0b");
+          updateWorkoutBackupStatus(false);
         }
       );
     }
@@ -4117,8 +4148,9 @@
         await refreshPendingOutboxState();
         subscribeToUserExerciseSettings(user);
         subscribeToUserWorkouts(user);
-        flushOutboxQueue(false);
-        renderLucideIcons();
+        if (!isGuestUser(user) && navigator.onLine) {
+          flushOutboxQueue(false);
+        }
       } else {
         if (unsubscribeWorkouts) {
           unsubscribeWorkouts();
@@ -4135,15 +4167,14 @@
         setExerciseManagerOpen(false);
         closeShareModal();
         updateDashboardVisuals();
-        updateWorkoutBackupStatus(false);
         authGate.style.display = "block";
         trackerApp.style.display = "none";
         userBadge.textContent = "";
         userBadge.style.display = "none";
         signOutBtn.style.display = "none";
         setSyncStatus("● Signed out", "#9ca3af");
-        renderLucideIcons();
       }
+      renderLucideIcons();
     }
 
     toggleExerciseManagerBtn.addEventListener("click", () => {
@@ -4284,7 +4315,7 @@
       signOutBtn.disabled = true;
       try {
         if (isGuestUser(currentUser)) {
-          applyAuthState(null);
+          await applyAuthState(null);
         } else if (auth) {
           await signOut(auth);
         }
@@ -4314,7 +4345,7 @@
         const savedWeight = getCurrentWeightValue();
         const savedReps = parseInt(repsSelect.value, 10);
         const nowMs = Date.now();
-        const clientId = `sync-${currentUser.uid}-${nowMs}-${Math.random().toString(36).slice(2, 8)}`;
+        const clientId = `sync-${currentUser.uid}-${nowMs}-${Math.random().toString(36).slice(2, 7)}`;
 
         const isGuest = isGuestUser(currentUser);
         const baseEntry = {
@@ -4331,45 +4362,28 @@
         };
 
         if (isGuest) {
-          const localEntry = { id: clientId, ...baseEntry, timestamp: nowMs };
+          const localEntry = { id: `local-${nowMs}`, ...baseEntry, timestamp: nowMs };
           cloudLogs.unshift(localEntry);
-          cloudLogs.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
-          saveGuestLogs(cloudLogs);
           rebuildMergedLogs();
+          saveGuestLogs(cloudLogs);
           refreshAllDataViews(selectedExercise);
           setInput.value = String(setNum + 1);
           updateWorkoutBackupStatus(true);
           return;
         }
 
-        // Write-ahead to IndexedDB outbox first so offline sets are never lost
-        const outboxEntry = { ...baseEntry, timestamp: nowMs };
+        const outboxEntry = { ...baseEntry, id: clientId, timestamp: nowMs };
         await writeOutboxItemToDb(outboxEntry);
         await refreshPendingOutboxState();
         refreshAllDataViews(selectedExercise);
         setInput.value = String(setNum + 1);
+        updateWorkoutBackupStatus(true);
 
         if (navigator.onLine && cloudAvailable && workoutsCol) {
-          try {
-            await addDoc(workoutsCol, {
-              ...baseEntry,
-              timestamp: serverTimestamp()
-            });
-            await removeOutboxItemFromDb(clientId);
-            await refreshPendingOutboxState();
-            setSyncStatus("● Cloud synced", "#34d399");
-            refreshAllDataViews(selectedExercise);
-            updateWorkoutBackupStatus(true);
-          } catch (cloudErr) {
-            console.warn("Cloud write queued in outbox:", cloudErr);
-            setSyncStatus("● Offline • Queued", "#f59e0b");
-            await requestBackgroundWorkoutSync();
-            updateWorkoutBackupStatus(true);
-          }
+          flushOutboxQueue(true);
         } else {
           setSyncStatus("● Offline • Queued", "#f59e0b");
           await requestBackgroundWorkoutSync();
-          updateWorkoutBackupStatus(true);
         }
       } catch (err) {
         console.error("Error saving workout:", err);
@@ -4410,18 +4424,21 @@
         deleteBtn.disabled = true;
         try {
           const isGuest = isGuestUser(currentUser);
-          if (isGuest) {
-            cloudLogs = cloudLogs.filter((item) => String(item.id) !== String(docId));
-            saveGuestLogs(cloudLogs);
-            rebuildMergedLogs();
-            refreshAllDataViews();
-          } else {
+          if (String(docId).startsWith("sync-")) {
             await removeOutboxItemFromDb(docId);
-            if (cloudAvailable && db && !String(docId).startsWith("sync-")) {
-              await deleteDoc(doc(db, "workouts", docId));
-            }
-            cloudLogs = cloudLogs.filter((item) => String(item.id) !== String(docId));
             await refreshPendingOutboxState();
+            refreshAllDataViews();
+            return;
+          }
+
+          if (!isGuest && cloudAvailable && db && !String(docId).startsWith("local-")) {
+            await deleteDoc(doc(db, "workouts", docId));
+          } else {
+            cloudLogs = cloudLogs.filter((item) => String(item.id) !== String(docId));
+            rebuildMergedLogs();
+            if (isGuest) {
+              saveGuestLogs(cloudLogs);
+            }
             refreshAllDataViews();
           }
         } catch (err) {
@@ -4452,20 +4469,14 @@
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);
-          copyShareSummaryBtn.innerHTML = `
-            <i data-lucide="check" style="width:17px;height:17px;"></i>
-            <span>Copied</span>
-          `;
+          copyShareSummaryBtn.innerHTML = `<i data-lucide="check" style="width:17px;height:17px;"></i><span>Copied to Clipboard</span>`;
           renderLucideIcons();
           return;
         }
       } catch (err) {
         // Fallback below
       }
-      copyShareSummaryBtn.innerHTML = `
-        <i data-lucide="check" style="width:17px;height:17px;"></i>
-        <span>Ready</span>
-      `;
+      copyShareSummaryBtn.innerHTML = `<i data-lucide="camera" style="width:17px;height:17px;"></i><span>Ready to Screenshot</span>`;
       renderLucideIcons();
     });
 
@@ -4515,17 +4526,13 @@
 
     window.addEventListener("online", () => {
       if (currentUser && !isGuestUser(currentUser)) {
-        setSyncStatus("● Syncing...", "#fbbf24");
         flushOutboxQueue(true);
       }
     });
 
     window.addEventListener("offline", () => {
-      if (currentUser && !isGuestUser(currentUser)) {
-        setSyncStatus("● Offline • Queued", "#f59e0b");
-        requestBackgroundWorkoutSync();
-        updateWorkoutBackupStatus(false);
-      }
+      setSyncStatus("● Offline", "#f59e0b");
+      updateWorkoutBackupStatus(false);
     });
 
     if ("serviceWorker" in navigator) {
@@ -4556,11 +4563,11 @@
         workoutsCol = collection(db, "workouts");
         cloudAvailable = true;
 
-        onAuthStateChanged(auth, async (user) => {
+        onAuthStateChanged(auth, (user) => {
           if (user) {
-            await applyAuthState(user);
+            applyAuthState(user);
           } else if (!isGuestUser(currentUser)) {
-            await applyAuthState(null);
+            applyAuthState(null);
           }
         });
       } catch (err) {
