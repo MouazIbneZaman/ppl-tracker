@@ -1135,173 +1135,129 @@
       grid-template-columns: 1.45fr 1fr;
       gap: 16px;
       margin-bottom: 18px;
+      align-items: stretch;
     }
 
-    .heatmap-card {
-      background: var(--card);
+    .motivation-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 55%, var(--card-tint-soft, rgba(255, 90, 31, 0.14)), transparent 54%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(15, 15, 17, 0.025) 0px,
+          rgba(15, 15, 17, 0.025) 2px,
+          transparent 2px,
+          transparent 12px
+        ),
+        linear-gradient(135deg, #ffffff 0%, var(--card-tint-wash, #fff8f5) 100%);
+      color: #0f0f11;
       border-radius: 16px;
       padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 100%;
+      transition: background 0.3s ease;
     }
 
-    .heatmap-header {
+    .motivation-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .motivation-watermark-icon {
+      position: absolute;
+      right: -12px;
+      bottom: -16px;
+      width: 148px;
+      height: 148px;
+      color: var(--card-accent, var(--accent));
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 0;
+      transform: rotate(-14deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.3s ease, transform 0.3s ease;
+    }
+
+    .motivation-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
     }
 
-    .heatmap-title-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .heatmap-kicker {
+    .motivation-kicker {
       font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .heatmap-subtitle {
-      font-size: 0.9rem;
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .heatmap-day-pill {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
-    .heatmap-body {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 16px;
-      align-items: center;
-    }
-
-    .anatomy-3d-stage {
-      background: var(--recessed);
-      border-radius: 16px;
-      padding: 10px 12px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .anatomy-3d-svg {
-      width: 196px;
-      height: 164px;
-      display: block;
-    }
-
-    .figure-view-label {
-      fill: #9ca3af;
-      font-size: 7.5px;
-      font-weight: 700;
       letter-spacing: 0.08em;
-      text-transform: uppercase;
+      color: #52525b;
+      font-weight: 800;
     }
 
-    .body-3d-shell {
-      fill: #1c1c21;
-      stroke: #3a3a42;
-      stroke-width: 1.1;
-    }
-
-    .muscle-3d-zone {
-      fill: #1c1c21;
-      stroke: #3a3a42;
-      stroke-width: 0.85;
-      transition: fill 0.2s ease, stroke 0.2s ease, opacity 0.2s ease;
-    }
-
-    .muscle-3d-zone.heat-active {
-      fill: #ff5a1f;
-      stroke: #ff5a1f;
-      stroke-width: 0.9;
-      opacity: var(--heat-opacity, 0.9);
-    }
-
-    .impact-bars-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .impact-bar-item {
-      background: var(--recessed);
-      border-radius: 14px;
-      padding: 10px 14px;
-    }
-
-    .impact-bar-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 7px;
-    }
-
-    .impact-muscle-label {
-      font-size: 0.86rem;
+    .motivation-tag {
+      font-size: 0.72rem;
       font-weight: 700;
-      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-tint-soft, rgba(255, 90, 31, 0.12));
+      color: var(--card-accent, var(--accent));
+      white-space: nowrap;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .motivation-body {
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 16px;
+      flex: 1;
     }
 
-    .impact-target-tag {
-      font-size: 0.66rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .impact-pct-label {
-      font-size: 0.86rem;
+    .motivation-quote-text {
+      font-family: "Manrope", "Inter", sans-serif;
+      font-size: 1.32rem;
       font-weight: 800;
-      color: var(--text);
-      white-space: nowrap;
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      color: #0f0f11;
+      max-width: 88%;
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
-    .impact-sets-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-      font-weight: 500;
+    .motivation-quote-text.is-fading {
+      opacity: 0;
+      transform: translateY(4px);
     }
 
-    .impact-track {
-      width: 100%;
-      height: 8px;
-      background: var(--card);
-      border-radius: 999px;
-      overflow: hidden;
+    .motivation-illustration-box {
+      display: none;
     }
 
-    .impact-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.35s ease;
+    .motivation-icon-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 15, 17, 0.08);
+      color: var(--card-accent, var(--accent));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: color 0.25s ease;
     }
 
-    .impact-fill.empty-bar {
-      background: transparent;
+    .motivation-footer-note {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #52525b;
+      padding-top: 10px;
+      border-top: 1px solid rgba(15, 15, 17, 0.09);
     }
 
     .ring-card {
@@ -1629,11 +1585,13 @@
       .last-session-box {
         grid-column: 1 / -1;
       }
-      .heatmap-body {
-        grid-template-columns: 1fr;
+      .motivation-body {
+        flex-direction: column;
+        align-items: flex-start;
       }
-      .anatomy-3d-stage {
+      .motivation-illustration-box {
         width: 100%;
+        height: 88px;
       }
       .chart-canvas-wrap {
         height: 230px;
@@ -1684,226 +1642,34 @@
 
     <div id="trackerApp" style="display: none;">
       <section id="homeTabSection">
-        <div class="dashboard-rings-grid" aria-label="Workout muscle impact and progress">
-          <div class="heatmap-card" id="heatmapCard">
-            <div class="heatmap-header">
-              <div class="heatmap-title-wrap">
-                <div class="heatmap-kicker">Today's Muscle Impact</div>
-                <div class="heatmap-subtitle" id="todayImpactSummary">0 sets logged today</div>
-              </div>
-              <div class="heatmap-day-pill" id="heatmapDayTargetBadge">Push: Chest &amp; Triceps</div>
+        <div class="dashboard-rings-grid" aria-label="Daily motivation and weekly muscle progress">
+          <div class="motivation-card" id="dailyMotivationCard">
+            <div class="motivation-watermark-icon" id="motivationWatermarkIcon" aria-hidden="true">
+              <i data-lucide="dumbbell" style="width:140px;height:140px;"></i>
             </div>
 
-            <div class="heatmap-body">
-              <div class="anatomy-3d-stage">
-                <svg class="anatomy-3d-svg" viewBox="0 0 220 176" aria-label="Front and Back Muscle Anatomy Diagram">
-                  <g transform="translate(8, 2)">
-                    <text x="47" y="10" text-anchor="middle" class="figure-view-label">FRONT</text>
-
-                    <path class="body-3d-shell" d="
-                      M47 14
-                      C51.5 14 54.5 17.5 54.5 22.5
-                      C54.5 26.5 52.2 29.5 50 31
-                      L50.5 36.5
-                      C57 38 66 39 71 44
-                      C75 49 77 62 79 84
-                      C79.5 87 77.5 89 75 88.5
-                      C72.8 88 71.8 86 71.2 83
-                      L67 57
-                      L63 88
-                      C62 93 59.5 96 58.5 99
-                      L59.5 151
-                      C59.5 153.5 57.5 155 54.5 155
-                      C51.8 155 50.2 153.5 50 151
-                      L48.5 112
-                      L47 104
-                      L45.5 112
-                      L44 151
-                      C43.8 153.5 42.2 155 39.5 155
-                      C36.5 155 34.5 153.5 34.5 151
-                      L35.5 99
-                      C34.5 96 32 93 31 88
-                      L27 57
-                      L22.8 83
-                      C22.2 86 21.2 88 19 88.5
-                      C16.5 89 14.5 87 15 84
-                      C17 62 19 49 23 44
-                      C28 39 37 38 43.5 36.5
-                      L44 31
-                      C41.8 29.5 39.5 26.5 39.5 22.5
-                      C39.5 17.5 42.5 14 47 14 Z
-                    "></path>
-
-                    <path data-muscle-zone="Chest" class="muscle-3d-zone" d="
-                      M33 41.5
-                      C38 40.5 43.5 41.5 46.2 43.5
-                      L46.2 54.5
-                      C41.5 56 35.5 54.5 32.2 51.5
-                      C31.5 48 31.8 44 33 41.5 Z
-                    "></path>
-                    <path data-muscle-zone="Chest" class="muscle-3d-zone" d="
-                      M61 41.5
-                      C56 40.5 50.5 41.5 47.8 43.5
-                      L47.8 54.5
-                      C52.5 56 58.5 54.5 61.8 51.5
-                      C62.5 48 62.2 44 61 41.5 Z
-                    "></path>
-
-                    <path data-muscle-zone="Shoulders" class="muscle-3d-zone" d="
-                      M23.5 44.5
-                      C27 41.5 31 41.5 32.5 44
-                      C31.5 48.5 29 51.5 25.5 52.5
-                      C22.5 50.5 22 47 23.5 44.5 Z
-                    "></path>
-                    <path data-muscle-zone="Shoulders" class="muscle-3d-zone" d="
-                      M70.5 44.5
-                      C67 41.5 63 41.5 61.5 44
-                      C62.5 48.5 65 51.5 68.5 52.5
-                      C71.5 50.5 72 47 70.5 44.5 Z
-                    "></path>
-
-                    <path data-muscle-zone="Biceps" class="muscle-3d-zone" d="
-                      M24.5 54.5
-                      C27.5 54 29.5 56 29.8 60
-                      L28.6 68.5
-                      C26.5 69.2 24.5 68.2 24 65.5 Z
-                    "></path>
-                    <path data-muscle-zone="Biceps" class="muscle-3d-zone" d="
-                      M69.5 54.5
-                      C66.5 54 64.5 56 64.2 60
-                      L65.4 68.5
-                      C67.5 69.2 69.5 68.2 70 65.5 Z
-                    "></path>
-
-                    <path data-muscle-zone="Legs" class="muscle-3d-zone" d="
-                      M36.5 98
-                      L45.5 98
-                      L44.5 124
-                      L37.2 124 Z
-                    "></path>
-                    <path data-muscle-zone="Legs" class="muscle-3d-zone" d="
-                      M48.5 98
-                      L57.5 98
-                      L56.8 124
-                      L49.5 124 Z
-                    "></path>
-                  </g>
-
-                  <line x1="110" y1="16" x2="110" y2="156" stroke="#26262b" stroke-width="1" stroke-dasharray="3 3"></line>
-
-                  <g transform="translate(118, 2)">
-                    <text x="47" y="10" text-anchor="middle" class="figure-view-label">BACK</text>
-
-                    <path class="body-3d-shell" d="
-                      M47 14
-                      C51.5 14 54.5 17.5 54.5 22.5
-                      C54.5 26.5 52.2 29.5 50 31
-                      L50.5 36.5
-                      C57 38 66 39 71 44
-                      C75 49 77 62 79 84
-                      C79.5 87 77.5 89 75 88.5
-                      C72.8 88 71.8 86 71.2 83
-                      L67 57
-                      L63 88
-                      C62 93 59.5 96 58.5 99
-                      L59.5 151
-                      C59.5 153.5 57.5 155 54.5 155
-                      C51.8 155 50.2 153.5 50 151
-                      L48.5 112
-                      L47 104
-                      L45.5 112
-                      L44 151
-                      C43.8 153.5 42.2 155 39.5 155
-                      C36.5 155 34.5 153.5 34.5 151
-                      L35.5 99
-                      C34.5 96 32 93 31 88
-                      L27 57
-                      L22.8 83
-                      C22.2 86 21.2 88 19 88.5
-                      C16.5 89 14.5 87 15 84
-                      C17 62 19 49 23 44
-                      C28 39 37 38 43.5 36.5
-                      L44 31
-                      C41.8 29.5 39.5 26.5 39.5 22.5
-                      C39.5 17.5 42.5 14 47 14 Z
-                    "></path>
-
-                    <path data-muscle-zone="Shoulders" class="muscle-3d-zone" d="
-                      M23.5 44.5
-                      C27 41.5 31 41.5 32.5 44
-                      C31.5 48 29 50.5 25.5 51.5
-                      C22.5 49.5 22 47 23.5 44.5 Z
-                    "></path>
-                    <path data-muscle-zone="Shoulders" class="muscle-3d-zone" d="
-                      M70.5 44.5
-                      C67 41.5 63 41.5 61.5 44
-                      C62.5 48 65 50.5 68.5 51.5
-                      C71.5 49.5 72 47 70.5 44.5 Z
-                    "></path>
-
-                    <path data-muscle-zone="Back" class="muscle-3d-zone" d="
-                      M38 38.5
-                      L56 38.5
-                      L60 48.5
-                      L47 56
-                      L34 48.5 Z
-                    "></path>
-                    <path data-muscle-zone="Back" class="muscle-3d-zone" d="
-                      M32.5 50
-                      L46 57.5
-                      L45 83
-                      L33.5 81 Z
-                    "></path>
-                    <path data-muscle-zone="Back" class="muscle-3d-zone" d="
-                      M61.5 50
-                      L48 57.5
-                      L49 83
-                      L60.5 81 Z
-                    "></path>
-
-                    <path data-muscle-zone="Triceps" class="muscle-3d-zone" d="
-                      M23.5 54
-                      C26.5 53.5 28.8 55.5 29.2 60
-                      L28 69
-                      C25.8 69.8 23.8 68.8 23.2 66 Z
-                    "></path>
-                    <path data-muscle-zone="Triceps" class="muscle-3d-zone" d="
-                      M70.5 54
-                      C67.5 53.5 65.2 55.5 64.8 60
-                      L66 69
-                      C68.2 69.8 70.2 68.8 70.8 66 Z
-                    "></path>
-
-                    <path data-muscle-zone="Legs" class="muscle-3d-zone" d="
-                      M36.5 96
-                      L45.5 96
-                      L44.5 123
-                      L37.2 123 Z
-                    "></path>
-                    <path data-muscle-zone="Legs" class="muscle-3d-zone" d="
-                      M48.5 96
-                      L57.5 96
-                      L56.8 123
-                      L49.5 123 Z
-                    "></path>
-                    <path data-muscle-zone="Legs" class="muscle-3d-zone" d="
-                      M37.5 128
-                      C40.5 127.5 42.5 131 42.2 145
-                      L38 145
-                      C37 137 36.8 131 37.5 128 Z
-                    "></path>
-                    <path data-muscle-zone="Legs" class="muscle-3d-zone" d="
-                      M56.5 128
-                      C53.5 127.5 51.5 131 51.8 145
-                      L56 145
-                      C57 137 57.2 131 56.5 128 Z
-                    "></path>
-                  </g>
-                </svg>
-              </div>
-
-              <div class="impact-bars-list" id="todayImpactBarsList" aria-live="polite"></div>
+            <div class="motivation-header">
+              <div class="motivation-kicker">Daily Motivation</div>
+              <div class="motivation-tag" id="motivationDayBadge">Push</div>
             </div>
+
+            <div class="motivation-body">
+              <div class="motivation-quote-text" id="dailyMotivationQuote">Keep Pushing Forward</div>
+              <div class="motivation-icon-badge" id="motivationBadgeIcon" aria-hidden="true">
+                <i data-lucide="dumbbell" style="width:24px;height:24px;"></i>
+              </div>
+              <div class="motivation-illustration-box" style="display: none;">
+                <img
+                  id="dailyMotivationImage"
+                  class="motivation-illustration-img"
+                  src="./fitness-illustration.png"
+                  alt="Minimalist fitness illustration"
+                  onerror="this.style.display='none';"
+                />
+              </div>
+            </div>
+
+            <div class="motivation-footer-note" id="dailyMotivationSubtext">Minimalist Gym Card</div>
           </div>
 
           <div class="ring-card muscle-ring-card" id="muscleRingCard">
@@ -2314,6 +2080,60 @@
       "85 kg", "90 kg", "95 kg", "100 kg"
     ];
 
+    const DAILY_MOTIVATION_QUOTES = [
+      "The only bad workout is the one that didn't happen.",
+      "Excuses don't burn calories.",
+      "Keep pushing forward.",
+      "Another year stronger.",
+      "Consistency is key.",
+      "No pain, no gain.",
+      "Stronger than yesterday.",
+      "Push yourself because no one else is going to do it for you.",
+      "The body achieves what the mind believes.",
+      "Sweat is just fat crying.",
+      "Your only limit is you.",
+      "Wake up. Work out. Look hot. Kick ass.",
+      "The pain you feel today will be the strength you feel tomorrow.",
+      "Don't limit your challenges. Challenge your limits.",
+      "Fitness is not about being better than someone else. It's about being better than you used to be.",
+      "The hardest lift of all is lifting your butt off the couch.",
+      "If it doesn't challenge you, it won't change you.",
+      "A one-hour workout is 4% of your day. No excuses.",
+      "Dead last finish is greater than did not finish.",
+      "You don't have to be great to start, but you have to start to be great.",
+      "The gym is my therapy.",
+      "Strive for progress, not perfection.",
+      "Sore today, strong tomorrow.",
+      "Fall in love with taking care of yourself.",
+      "What seems impossible today will one day become your warm-up.",
+      "Nothing truly great ever came from a comfort zone.",
+      "It's not about having time, it's about making time.",
+      "Hustle for that muscle.",
+      "You are one workout away from a good mood.",
+      "Success starts with self-discipline.",
+      "Your body can stand almost anything. It's your mind you have to convince.",
+      "The best project you'll ever work on is you.",
+      "Sweat now, shine later.",
+      "Every rep counts.",
+      "Focus on the step in front of you, not the whole staircase.",
+      "The only way to finish is to start.",
+      "Don't wish for it, work for it.",
+      "You didn't come this far to only come this far.",
+      "Strength does not come from winning. Your struggles develop your strengths.",
+      "Go the extra mile. It's never crowded.",
+      "You don't get what you wish for. You get what you work for.",
+      "Make yourself proud.",
+      "The difference between try and triumph is a little umph.",
+      "There are no shortcuts to any place worth going.",
+      "Train insane or remain the same.",
+      "It's going to be a journey. It's not a sprint to the finish line.",
+      "Stop wishing. Start doing.",
+      "Your future self is watching you right now through memories.",
+      "Motivation gets you started. Habit keeps you going.",
+      "Just do it."
+    ];
+
+    const SHUFFLE_BAG_STORAGE_KEY = "ppl_motivation_shuffle_bag_v1";
     const LOCAL_USER_SESSION_KEY = "ppl_local_user_session_v1";
     const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
     const GUEST_SETTINGS_KEY = "ppl_guest_exercise_settings_v1";
@@ -2327,6 +2147,9 @@
     let pendingOutboxLogs = [];
     let isFlushingOutbox = false;
     let backupToastTimer = null;
+    let quoteFadeTimer = null;
+    let motivationShuffleBag = [];
+    let currentMotivationQuote = DAILY_MOTIVATION_QUOTES[0];
     let userExerciseSettings = {
       customExercises: [],
       hiddenExercises: {}
@@ -2369,12 +2192,13 @@
     const homeTabSection = document.getElementById("homeTabSection");
     const historyTabSection = document.getElementById("historyTabSection");
     const progressTabSection = document.getElementById("progressTabSection");
-    const navHomeBtn = document.getElementById("navHomeBtn");
-    const navHistoryBtn = document.getElementById("navHistoryBtn");
-    const navProgressBtn = document.getElementById("navProgressBtn");
-    const todayImpactSummary = document.getElementById("todayImpactSummary");
-    const heatmapDayTargetBadge = document.getElementById("heatmapDayTargetBadge");
-    const todayImpactBarsList = document.getElementById("todayImpactBarsList");
+    const dailyMotivationCard = document.getElementById("dailyMotivationCard");
+    const motivationWatermarkIcon = document.getElementById("motivationWatermarkIcon");
+    const motivationBadgeIcon = document.getElementById("motivationBadgeIcon");
+    const dailyMotivationQuote = document.getElementById("dailyMotivationQuote");
+    const motivationDayBadge = document.getElementById("motivationDayBadge");
+    const dailyMotivationImage = document.getElementById("dailyMotivationImage");
+    const dailyMotivationSubtext = document.getElementById("dailyMotivationSubtext");
     const muscleRingCircle = document.getElementById("muscleRingCircle");
     const muscleRingPct = document.getElementById("muscleRingPct");
     const weeklyMuscleText = document.getElementById("weeklyMuscleText");
@@ -2994,87 +2818,119 @@
       const selectedDay = daySelect ? daySelect.value : "Push";
       const dayTargets = getTargetMusclesForDay(selectedDay);
 
-      const setsPerMuscle = {
-        Chest: 0,
-        Triceps: 0,
-        Back: 0,
-        Biceps: 0,
-        Legs: 0,
-        Shoulders: 0
-      };
+      if (selectedTargetNote) {
+        selectedTargetNote.textContent = `Selected: ${dayTargets.join(" & ")} (${selectedDay})`;
+      }
+    }
 
-      let todayTotalSets = 0;
-      allLogs.forEach((entry) => {
-        if ((entry.date || "") === todayIso) {
-          todayTotalSets += 1;
-          const mapped = mapExerciseToTargetMuscle(entry.exercise, entry.day);
-          if (Object.prototype.hasOwnProperty.call(setsPerMuscle, mapped.heatmapMuscle)) {
-            setsPerMuscle[mapped.heatmapMuscle] += 1;
+    function loadShuffleBag() {
+      try {
+        const raw = localStorage.getItem(SHUFFLE_BAG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.filter((q) => typeof q === "string" && DAILY_MOTIVATION_QUOTES.includes(q));
           }
         }
-      });
-
-      if (todayImpactSummary) {
-        todayImpactSummary.textContent = `${todayTotalSets} ${todayTotalSets === 1 ? "set" : "sets"} logged today`;
+      } catch (err) {
+        // Ignore storage read errors and refill bag
       }
-      if (heatmapDayTargetBadge) {
-        heatmapDayTargetBadge.textContent = `${selectedDay}: ${dayTargets.join(" & ")}`;
+      const refilled = [...DAILY_MOTIVATION_QUOTES];
+      try {
+        localStorage.setItem(SHUFFLE_BAG_STORAGE_KEY, JSON.stringify(refilled));
+      } catch (err) {
+        // Ignore storage write errors
+      }
+      return refilled;
+    }
+
+    function drawNextQuoteFromShuffleBag() {
+      if (!Array.isArray(motivationShuffleBag) || motivationShuffleBag.length === 0) {
+        motivationShuffleBag = [...DAILY_MOTIVATION_QUOTES];
+      }
+      const randomIndex = Math.floor(Math.random() * motivationShuffleBag.length);
+      const [pickedQuote] = motivationShuffleBag.splice(randomIndex, 1);
+      if (motivationShuffleBag.length === 0) {
+        motivationShuffleBag = [...DAILY_MOTIVATION_QUOTES];
+      }
+      try {
+        localStorage.setItem(SHUFFLE_BAG_STORAGE_KEY, JSON.stringify(motivationShuffleBag));
+      } catch (err) {
+        // Ignore storage write errors
+      }
+      return pickedQuote || DAILY_MOTIVATION_QUOTES[0];
+    }
+
+    const MOTIVATION_THEMES = [
+      { accent: "#ff5a1f", soft: "rgba(255, 90, 31, 0.14)", wash: "#fff8f5", icon: "dumbbell" },
+      { accent: "#059669", soft: "rgba(5, 150, 105, 0.14)", wash: "#f4fbf8", icon: "flame" },
+      { accent: "#d97706", soft: "rgba(217, 119, 6, 0.14)", wash: "#fffbf2", icon: "zap" },
+      { accent: "#7c3aed", soft: "rgba(124, 58, 237, 0.14)", wash: "#faf7ff", icon: "award" },
+      { accent: "#db2777", soft: "rgba(219, 39, 119, 0.13)", wash: "#fff6fa", icon: "trending-up" }
+    ];
+
+    function getMotivationThemeForQuote(quoteText) {
+      const idx = Math.max(0, DAILY_MOTIVATION_QUOTES.indexOf(quoteText));
+      return MOTIVATION_THEMES[idx % MOTIVATION_THEMES.length];
+    }
+
+    function applyMotivationCardTheme(quoteText) {
+      const theme = getMotivationThemeForQuote(quoteText);
+      if (dailyMotivationCard) {
+        dailyMotivationCard.style.setProperty("--card-accent", theme.accent);
+        dailyMotivationCard.style.setProperty("--card-tint-soft", theme.soft);
+        dailyMotivationCard.style.setProperty("--card-tint-wash", theme.wash);
+      }
+      if (motivationWatermarkIcon) {
+        motivationWatermarkIcon.innerHTML = `<i data-lucide="${theme.icon}" style="width:140px;height:140px;"></i>`;
+      }
+      if (motivationBadgeIcon) {
+        motivationBadgeIcon.innerHTML = `<i data-lucide="${theme.icon}" style="width:24px;height:24px;"></i>`;
+      }
+      renderLucideIcons();
+    }
+
+    function updateDailyMotivationCard(drawNewFromBag = false) {
+      const { weekday } = getTodayInfo();
+      const selectedDay = daySelect ? daySelect.value : "Push";
+      const dayTargets = getTargetMusclesForDay(selectedDay);
+
+      if (drawNewFromBag) {
+        currentMotivationQuote = drawNextQuoteFromShuffleBag();
+      } else if (!currentMotivationQuote) {
+        currentMotivationQuote = drawNextQuoteFromShuffleBag();
+      }
+
+      const remainingInCycle = motivationShuffleBag.length;
+      applyMotivationCardTheme(currentMotivationQuote);
+
+      if (dailyMotivationQuote) {
+        if (quoteFadeTimer) {
+          clearTimeout(quoteFadeTimer);
+          quoteFadeTimer = null;
+        }
+        dailyMotivationQuote.classList.add("is-fading");
+        quoteFadeTimer = setTimeout(() => {
+          dailyMotivationQuote.textContent = currentMotivationQuote;
+          dailyMotivationQuote.classList.remove("is-fading");
+        }, 110);
+      }
+      if (motivationDayBadge) {
+        motivationDayBadge.textContent = `${selectedDay} Day`;
+      }
+      if (dailyMotivationSubtext) {
+        dailyMotivationSubtext.textContent = `${weekday} • Focus: ${dayTargets.join(" & ")} • ${remainingInCycle} left in cycle`;
+      }
+      if (dailyMotivationImage) {
+        dailyMotivationImage.alt = `${currentMotivationQuote} — fitness illustration`;
       }
       if (selectedTargetNote) {
         selectedTargetNote.textContent = `Selected: ${dayTargets.join(" & ")} (${selectedDay})`;
       }
-
-      document.querySelectorAll("[data-muscle-zone]").forEach((zoneEl) => {
-        const muscleName = zoneEl.getAttribute("data-muscle-zone");
-        const setCount = setsPerMuscle[muscleName] || 0;
-        const stimPct = calculateStimulationPercent(setCount);
-
-        zoneEl.classList.remove("heat-active");
-        zoneEl.style.removeProperty("--heat-opacity");
-
-        if (setCount > 0 && stimPct > 0) {
-          const intensity = stimPct / 100;
-          const opacity = (0.58 + intensity * 0.42).toFixed(2);
-          zoneEl.classList.add("heat-active");
-          zoneEl.style.setProperty("--heat-opacity", opacity);
-        }
-      });
-
-      if (todayImpactBarsList) {
-        todayImpactBarsList.innerHTML = dayTargets
-          .map((muscleName) => {
-            const setCount = setsPerMuscle[muscleName] || 0;
-            const stimPct = calculateStimulationPercent(setCount);
-            const isTarget = dayTargets.includes(muscleName);
-            const widthPct = setCount > 0 ? stimPct : 0;
-
-            return `
-              <div class="impact-bar-item">
-                <div class="impact-bar-top">
-                  <div class="impact-muscle-label">
-                    <span>${escapeHtml(muscleName)}</span>
-                    ${isTarget ? `<span class="impact-target-tag">${escapeHtml(selectedDay)}</span>` : ""}
-                  </div>
-                  <div>
-                    <span class="impact-pct-label">${stimPct}%</span>
-                    <span class="impact-sets-sub">(${setCount} ${setCount === 1 ? "set" : "sets"} / 12)</span>
-                  </div>
-                </div>
-                <div class="impact-track">
-                  <div
-                    class="impact-fill${widthPct === 0 ? " empty-bar" : ""}"
-                    style="width: ${widthPct}%;"
-                  ></div>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
-      }
     }
 
     function updateDashboardVisuals() {
-      updateTodayMuscleHeatmap();
+      updateDailyMotivationCard(false);
 
       if (!muscleRingCircle) return;
       const { startIso, endIso } = getCurrentWeekBounds();
@@ -4040,6 +3896,7 @@
     function setActiveTab(tabName) {
       const valid = ["home", "history", "progress"].includes(tabName) ? tabName : "home";
       activeTab = valid;
+      updateDailyMotivationCard(true);
       if (homeTabSection) homeTabSection.style.display = activeTab === "home" ? "block" : "none";
       if (historyTabSection) historyTabSection.style.display = activeTab === "history" ? "block" : "none";
       if (progressTabSection) progressTabSection.style.display = activeTab === "progress" ? "block" : "none";
@@ -4618,6 +4475,9 @@
     }
 
     function initApp() {
+      motivationShuffleBag = loadShuffleBag();
+      currentMotivationQuote = drawNextQuoteFromShuffleBag();
+
       const { dateStr, weekday } = getTodayInfo();
       todayBadge.textContent = `${weekday}, ${dateStr}`;
       populateRepsOptions(10);
