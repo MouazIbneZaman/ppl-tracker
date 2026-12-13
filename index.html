@@ -1276,14 +1276,6 @@
       transition: color 0.25s ease;
     }
 
-    .motivation-footer-note {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #52525b;
-      padding-top: 10px;
-      border-top: 1px solid rgba(15, 15, 17, 0.09);
-    }
-
     .ring-card {
       background: var(--card);
       border-radius: 16px;
@@ -1709,8 +1701,6 @@
                 />
               </div>
             </div>
-
-            <div class="motivation-footer-note" id="dailyMotivationSubtext">Minimalist Gym Card</div>
           </div>
 
           <div class="ring-card muscle-ring-card" id="muscleRingCard">
@@ -2249,7 +2239,6 @@
     const dailyMotivationQuote = document.getElementById("dailyMotivationQuote");
     const motivationDayBadge = document.getElementById("motivationDayBadge");
     const dailyMotivationImage = document.getElementById("dailyMotivationImage");
-    const dailyMotivationSubtext = document.getElementById("dailyMotivationSubtext");
     const muscleRingCircle = document.getElementById("muscleRingCircle");
     const muscleRingPct = document.getElementById("muscleRingPct");
     const weeklyMuscleText = document.getElementById("weeklyMuscleText");
@@ -3136,9 +3125,6 @@
       }
       if (motivationDayBadge) {
         motivationDayBadge.textContent = `${selectedDay} Day`;
-      }
-      if (dailyMotivationSubtext) {
-        dailyMotivationSubtext.textContent = `${weekday} • Focus: ${dayTargets.join(" & ")} • ${remainingInCycle} left in cycle`;
       }
       if (dailyMotivationImage) {
         dailyMotivationImage.alt = `${activeQuote} — fitness illustration`;
