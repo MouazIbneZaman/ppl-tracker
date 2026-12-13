@@ -4,13 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PPL Workout Tracker PWA</title>
-    <link rel="manifest" href="manifest.json">
-  <script>
-    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-  </script>
-
   <meta name="theme-color" content="#ff5a1f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -838,6 +831,34 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .session-exercise-block.collapsed .session-exercise-top {
+      margin-bottom: 0;
+    }
+
+    .session-exercise-block.collapsed .set-pills-list {
+      display: none;
+    }
+
+    .session-exercise-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .exercise-chevron {
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease;
+    }
+
+    .session-exercise-block.collapsed .exercise-chevron {
+      transform: rotate(-90deg);
     }
 
     .session-exercise-name {
@@ -2175,6 +2196,7 @@
     let muscleGroupChartInstance = null;
     let overallProgressionChartInstance = null;
     const collapsedSessions = {};
+    const collapsedExercises = {};
     const sessionSummaryStore = new Map();
     let activeShareSummary = null;
     let auth = null;
@@ -3645,6 +3667,9 @@
                   ? `<span class="e1rm-pill">Est. 1RM ${escapeHtml(String(best1RMInBlock))} kg</span>`
                   : "";
 
+              const exerciseAccordionKey = `${session.date}::${exName}`;
+              const isExerciseCollapsed = Boolean(collapsedExercises[exerciseAccordionKey]);
+
               const setPillsHtml = orderedSets
                 .map((s) => {
                   const isPr = Boolean(s.id && prEntryIds.has(String(s.id)));
@@ -3673,9 +3698,18 @@
                 .join("");
 
               return `
-                <div class="session-exercise-block">
-                  <div class="session-exercise-top">
-                    <div class="session-exercise-name">${escapeHtml(exName)}</div>
+                <div class="session-exercise-block${isExerciseCollapsed ? " collapsed" : ""}">
+                  <div
+                    class="session-exercise-top"
+                    data-toggle-exercise="${escapeHtml(exerciseAccordionKey)}"
+                    role="button"
+                    tabindex="0"
+                    aria-expanded="${String(!isExerciseCollapsed)}"
+                  >
+                    <div class="session-exercise-left">
+                      <span class="exercise-chevron"><i data-lucide="chevron-down" style="width:16px;height:16px;"></i></span>
+                      <div class="session-exercise-name">${escapeHtml(exName)}</div>
+                    </div>
                     <div class="session-exercise-tags">
                       ${overloadBadgeHtml}
                       ${e1rmBadgeHtml}
@@ -4449,6 +4483,15 @@
           console.error("Error deleting workout:", err);
           deleteBtn.disabled = false;
         }
+        return;
+      }
+
+      const exerciseHeader = e.target.closest("[data-toggle-exercise]");
+      if (exerciseHeader) {
+        e.stopPropagation();
+        const exKey = exerciseHeader.getAttribute("data-toggle-exercise");
+        collapsedExercises[exKey] = !collapsedExercises[exKey];
+        renderHistory();
         return;
       }
 
