@@ -3754,15 +3754,12 @@
                 return getEntryTimestampMs(a) - getEntryTimestampMs(b);
               });
 
-              let best1RMInBlock = 0;
               let bestSetSummaryText = "";
               let bestSetScore = -1;
 
               orderedSets.forEach((s) => {
                 const wKg = parseNumericWeightKg(s.weight);
                 const rNum = parseInt(s.reps, 10) || 0;
-                const e1rm = calculateEstimated1RM(wKg, rNum);
-                if (e1rm > best1RMInBlock) best1RMInBlock = e1rm;
 
                 const score = wKg > 0 ? wKg * 100 + rNum : rNum;
                 const formattedLoad = formatLoad(s.weight, exName, s.day);
@@ -3787,10 +3784,8 @@
               const overloadBadgeHtml = overloadPillText
                 ? `<span class="overload-pill"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i><span>${escapeHtml(overloadPillText)}</span></span>`
                 : "";
-              const e1rmBadgeHtml =
-                best1RMInBlock > 0
-                  ? `<span class="e1rm-pill">Est. 1RM ${escapeHtml(String(best1RMInBlock))} kg</span>`
-                  : "";
+              const exerciseSetCount = orderedSets.length;
+              const setCountBadgeHtml = `<span class="e1rm-pill">${escapeHtml(String(exerciseSetCount))} ${exerciseSetCount === 1 ? "set" : "sets"}</span>`;
 
               const exerciseAccordionKey = `${session.date}::${exName}`;
               const isExerciseCollapsed = Boolean(collapsedExercises[exerciseAccordionKey]);
@@ -3837,7 +3832,7 @@
                     </div>
                     <div class="session-exercise-tags">
                       ${overloadBadgeHtml}
-                      ${e1rmBadgeHtml}
+                      ${setCountBadgeHtml}
                     </div>
                   </div>
                   <div class="set-pills-list">${setPillsHtml}</div>
@@ -3847,9 +3842,6 @@
             .join("");
 
           const dateTitleText = `${session.date}${session.weekday ? ` • ${session.weekday}` : ""}`;
-          const volRounded = Number.isInteger(totalVolumeKg)
-            ? `${totalVolumeKg} kg`
-            : `${totalVolumeKg.toFixed(1)} kg`;
 
           sessionSummaryStore.set(sessionKey, {
             dateLabel: dateTitleText,
@@ -3872,7 +3864,6 @@
                 <div class="session-header-right">
                   <div class="session-metrics-group">
                     <span class="session-metric-chip">${totalSets} ${totalSets === 1 ? "set" : "sets"}</span>
-                    <span class="session-metric-chip vol">${escapeHtml(volRounded)} vol</span>
                   </div>
                   <button
                     type="button"
