@@ -1649,7 +1649,7 @@
 </head>
 <body>
   <div class="container">
-    <header id="appHeader" style="display: none;">
+    <header id="appHeader">
       <div class="brand-title-wrap">
         <div class="brand-mark" aria-hidden="true">PPL</div>
         <h1>
@@ -2329,8 +2329,7 @@
 
     const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
     const GUEST_SETTINGS_KEY = "ppl_guest_exercise_settings_v1";
-    const GUEST_SESSION_KEY = "ppl_guest_session_active_v1";
-    const LOCAL_USER_SESSION_KEY = "ppl_cached_user_session_v1";
+    const LOCAL_SESSION_USER_KEY = "ppl_local_session_user_v1";
     const LOCAL_CACHE_PREFIX = "ppl_local_workouts_cache_";
     const SYNC_QUEUE_STORAGE_KEY = "ppl_sync_queue_v1";
     const OUTBOX_DB_NAME = "ppl_offline_sync_db";
@@ -2349,6 +2348,7 @@
     let activeTab = "home";
     let selectedTimeframe = "1m";
     let selectedProgressionLift = "ALL";
+    let isCheckingAuth = false;
     let currentUser = null;
     let unsubscribeWorkouts = null;
     let unsubscribeUserSettings = null;
@@ -2368,8 +2368,8 @@
     const WEEKLY_MUSCLE_CAP_G = 250;
     const MUSCLE_BAR_MAX_SETS = 12;
 
-    const syncStatus = document.getElementById("syncStatus");
     const appHeader = document.getElementById("appHeader");
+    const syncStatus = document.getElementById("syncStatus");
     const workoutBackupPill = document.getElementById("workoutBackupPill");
     const backupToast = document.getElementById("backupToast");
     const todayBadge = document.getElementById("todayBadge");
@@ -2518,73 +2518,36 @@
 
     function readLocalSessionUser() {
       try {
-        if (localStorage.getItem(GUEST_SESSION_KEY) === "1") {
-          return {
-            uid: "guest-local",
-            displayName: "Guest",
-            email: "",
-            isGuest: true
-          };
-        }
-        const rawUser = localStorage.getItem(LOCAL_USER_SESSION_KEY);
-        if (rawUser) {
-          const parsed = JSON.parse(rawUser);
-          if (parsed && parsed.uid) {
-            return parsed;
-          }
-        }
+        const raw = localStorage.getItem(LOCAL_SESSION_USER_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.uid) return null;
+        return {
+          uid: String(parsed.uid),
+          displayName: parsed.displayName ? String(parsed.displayName) : "",
+          email: parsed.email ? String(parsed.email) : "",
+          isGuest: Boolean(parsed.isGuest)
+        };
       } catch (err) {
-        // Ignore storage read issues
+        return null;
       }
-
-      // Firebase Auth also persists its session in localStorage under firebase:authUser:...
-      try {
-        for (let i = 0; i < localStorage.length; i += 1) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith("firebase:authUser:")) {
-            const rawAuth = localStorage.getItem(key);
-            const parsedAuth = rawAuth ? JSON.parse(rawAuth) : null;
-            if (parsedAuth && parsedAuth.uid) {
-              return {
-                uid: parsedAuth.uid,
-                displayName: parsedAuth.displayName || "",
-                email: parsedAuth.email || "",
-                isGuest: false
-              };
-            }
-          }
-        }
-      } catch (err) {
-        // Ignore authUser scan issues
-      }
-
-      return null;
     }
 
     function writeLocalSessionUser(user) {
       try {
-        if (!user) {
-          localStorage.removeItem(GUEST_SESSION_KEY);
-          localStorage.removeItem(LOCAL_USER_SESSION_KEY);
+        if (!user || !user.uid) {
+          localStorage.removeItem(LOCAL_SESSION_USER_KEY);
           return;
         }
-        if (isGuestUser(user)) {
-          localStorage.setItem(GUEST_SESSION_KEY, "1");
-          localStorage.removeItem(LOCAL_USER_SESSION_KEY);
-        } else {
-          localStorage.removeItem(GUEST_SESSION_KEY);
-          localStorage.setItem(
-            LOCAL_USER_SESSION_KEY,
-            JSON.stringify({
-              uid: user.uid,
-              displayName: user.displayName || "",
-              email: user.email || "",
-              isGuest: false
-            })
-          );
-        }
+        const payload = {
+          uid: String(user.uid),
+          displayName: user.displayName ? String(user.displayName) : "",
+          email: user.email ? String(user.email) : "",
+          isGuest: Boolean(user.isGuest)
+        };
+        localStorage.setItem(LOCAL_SESSION_USER_KEY, JSON.stringify(payload));
       } catch (err) {
-        // Ignore storage write issues
+        console.warn("Unable to save local user session:", err);
       }
     }
 
@@ -4207,6 +4170,7 @@
     }
 
     async function applyAuthState(user) {
+      isCheckingAuth = false;
       currentUser = user;
       if (appHeader) appHeader.style.display = "flex";
 
@@ -4393,13 +4357,15 @@
     signOutBtn.addEventListener("click", async () => {
       signOutBtn.disabled = true;
       try {
-        if (isGuestUser(currentUser)) {
-          applyAuthState(null);
-        } else if (auth) {
+        writeLocalSessionUser(null);
+        const wasGuest = isGuestUser(currentUser);
+        if (!wasGuest && auth) {
           await signOut(auth);
         }
+        applyAuthState(null);
       } catch (err) {
         console.error("Sign-out error:", err);
+        applyAuthState(null);
       } finally {
         signOutBtn.disabled = false;
       }
@@ -4633,6 +4599,7 @@
     }
 
     function initApp() {
+      isCheckingAuth = false;
       const { dateStr, weekday } = getTodayInfo();
       todayBadge.textContent = `${weekday}, ${dateStr}`;
       setActiveTab("home");
