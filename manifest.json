@@ -10,6 +10,12 @@
   "icons": [
     {
       "src": "/ppl-tracker/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ppl-tracker/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
