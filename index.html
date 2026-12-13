@@ -6,6 +6,14 @@
   <title>PPL Workout Tracker PWA</title>
   <!-- PWA Manifest & Mobile Web App Meta Tags -->
   <meta name="theme-color" content="#ff5a1f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
