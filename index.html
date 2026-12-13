@@ -239,10 +239,12 @@
     }
 
     .auth-loading-screen {
-      max-width: 440px;
-      margin: 56px auto;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background-color: var(--bg);
       text-align: center;
-      padding: 40px 24px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1676,7 +1678,7 @@
 </head>
 <body>
   <div class="container">
-    <header>
+    <header id="appHeader" style="display: none;">
       <div class="brand-title-wrap">
         <div class="brand-mark" aria-hidden="true">PPL</div>
         <h1>
@@ -2361,6 +2363,8 @@
 
     const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
     const GUEST_SETTINGS_KEY = "ppl_guest_exercise_settings_v1";
+    const GUEST_SESSION_KEY = "ppl_guest_session_active_v1";
+    const LOCAL_USER_SESSION_KEY = "ppl_cached_user_session_v1";
     const LOCAL_CACHE_PREFIX = "ppl_local_workouts_cache_";
     const SYNC_QUEUE_STORAGE_KEY = "ppl_sync_queue_v1";
     const OUTBOX_DB_NAME = "ppl_offline_sync_db";
@@ -2400,6 +2404,7 @@
     const MUSCLE_BAR_MAX_SETS = 12;
 
     const syncStatus = document.getElementById("syncStatus");
+    const appHeader = document.getElementById("appHeader");
     const workoutBackupPill = document.getElementById("workoutBackupPill");
     const backupToast = document.getElementById("backupToast");
     const todayBadge = document.getElementById("todayBadge");
@@ -2545,6 +2550,78 @@
 
     function isGuestUser(user) {
       return Boolean(user && user.isGuest);
+    }
+
+    function readLocalSessionUser() {
+      try {
+        if (localStorage.getItem(GUEST_SESSION_KEY) === "1") {
+          return {
+            uid: "guest-local",
+            displayName: "Guest",
+            email: "",
+            isGuest: true
+          };
+        }
+        const rawUser = localStorage.getItem(LOCAL_USER_SESSION_KEY);
+        if (rawUser) {
+          const parsed = JSON.parse(rawUser);
+          if (parsed && parsed.uid) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        // Ignore storage read issues
+      }
+
+      // Firebase Auth also persists its session in localStorage under firebase:authUser:...
+      try {
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith("firebase:authUser:")) {
+            const rawAuth = localStorage.getItem(key);
+            const parsedAuth = rawAuth ? JSON.parse(rawAuth) : null;
+            if (parsedAuth && parsedAuth.uid) {
+              return {
+                uid: parsedAuth.uid,
+                displayName: parsedAuth.displayName || "",
+                email: parsedAuth.email || "",
+                isGuest: false
+              };
+            }
+          }
+        }
+      } catch (err) {
+        // Ignore authUser scan issues
+      }
+
+      return null;
+    }
+
+    function writeLocalSessionUser(user) {
+      try {
+        if (!user) {
+          localStorage.removeItem(GUEST_SESSION_KEY);
+          localStorage.removeItem(LOCAL_USER_SESSION_KEY);
+          return;
+        }
+        if (isGuestUser(user)) {
+          localStorage.setItem(GUEST_SESSION_KEY, "1");
+          localStorage.removeItem(LOCAL_USER_SESSION_KEY);
+        } else {
+          localStorage.removeItem(GUEST_SESSION_KEY);
+          localStorage.setItem(
+            LOCAL_USER_SESSION_KEY,
+            JSON.stringify({
+              uid: user.uid,
+              displayName: user.displayName || "",
+              email: user.email || "",
+              isGuest: false
+            })
+          );
+        }
+      } catch (err) {
+        // Ignore storage write issues
+      }
     }
 
     function getLocalWorkoutsCacheKey(userId) {
@@ -4168,14 +4245,17 @@
     async function applyAuthState(user) {
       currentUser = user;
       if (isLoading) {
+        if (appHeader) appHeader.style.display = "none";
         authGate.style.display = "none";
         trackerApp.style.display = "none";
         if (authLoadingScreen) authLoadingScreen.style.display = "flex";
         return;
       }
       if (authLoadingScreen) authLoadingScreen.style.display = "none";
+      if (appHeader) appHeader.style.display = "flex";
 
       if (user) {
+        writeLocalSessionUser(user);
         authGate.style.display = "none";
         trackerApp.style.display = "block";
         userBadge.textContent = isGuestUser(user)
@@ -4194,6 +4274,7 @@
           flushOutboxQueue(false);
         }
       } else {
+        writeLocalSessionUser(null);
         if (unsubscribeWorkouts) {
           unsubscribeWorkouts();
           unsubscribeWorkouts = null;
@@ -4606,6 +4687,13 @@
       updateDashboardVisuals();
       updateWorkoutBackupStatus(false);
       renderLucideIcons();
+
+      const localUser = readLocalSessionUser();
+      if (localUser) {
+        currentUser = localUser;
+        isLoading = false;
+        applyAuthState(localUser);
+      }
 
       try {
         const app = initializeApp(firebaseConfig);
