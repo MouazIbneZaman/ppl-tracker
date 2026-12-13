@@ -238,6 +238,33 @@
       min-height: 20px;
     }
 
+    .auth-loading-screen {
+      max-width: 440px;
+      margin: 56px auto;
+      text-align: center;
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .auth-spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: authSpin 0.8s linear infinite;
+    }
+
+    @keyframes authSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
     .card h2 {
       font-size: 1.05rem;
       font-weight: 700;
@@ -1684,6 +1711,11 @@
       <div class="auth-error" id="authError"></div>
     </div>
 
+    <div class="card auth-loading-screen" id="authLoadingScreen">
+      <div class="auth-spinner" aria-hidden="true"></div>
+      <div style="font-size:0.9rem;font-weight:600;color:var(--muted);">Checking login...</div>
+    </div>
+
     <div id="trackerApp" style="display: none;">
       <section id="homeTabSection">
         <div class="dashboard-rings-grid" aria-label="Workout muscle impact and progress">
@@ -2347,6 +2379,7 @@
     let activeTab = "home";
     let selectedTimeframe = "1m";
     let selectedProgressionLift = "ALL";
+    let isLoading = true;
     let currentUser = null;
     let unsubscribeWorkouts = null;
     let unsubscribeUserSettings = null;
@@ -2373,6 +2406,7 @@
     const userBadge = document.getElementById("userBadge");
     const signOutBtn = document.getElementById("signOutBtn");
     const authGate = document.getElementById("authGate");
+    const authLoadingScreen = document.getElementById("authLoadingScreen");
     const googleSignInBtn = document.getElementById("googleSignInBtn");
     const guestSignInBtn = document.getElementById("guestSignInBtn");
     const authError = document.getElementById("authError");
@@ -4133,6 +4167,14 @@
 
     async function applyAuthState(user) {
       currentUser = user;
+      if (isLoading) {
+        authGate.style.display = "none";
+        trackerApp.style.display = "none";
+        if (authLoadingScreen) authLoadingScreen.style.display = "flex";
+        return;
+      }
+      if (authLoadingScreen) authLoadingScreen.style.display = "none";
+
       if (user) {
         authGate.style.display = "none";
         trackerApp.style.display = "block";
@@ -4337,7 +4379,6 @@
       const selectedExercise = exerciseSelect.value;
       if (!selectedExercise) return;
 
-      // Never disable addEntryBtn so the user can tap and log 10+ sets back-to-back with zero lag
       addEntryBtn.disabled = false;
 
       try {
@@ -4373,7 +4414,6 @@
           return;
         }
 
-        // 1. Synchronous Local-First write (instant UI & localStorage persistence, zero awaits)
         const outboxEntry = { ...baseEntry, id: clientId, timestamp: nowMs };
         const currentQueue = readSyncQueueFromLocalStorage().filter(
           (existing) => existing.clientId !== clientId
@@ -4387,7 +4427,6 @@
         setInput.value = String(setNum + 1);
         updateWorkoutBackupStatus(true);
 
-        // 2. Mirror to IndexedDB & trigger Firebase sync strictly in the background (fire-and-forget)
         writeOutboxItemToDb(outboxEntry).catch(() => {});
 
         if (navigator.onLine && cloudAvailable && workoutsCol) {
@@ -4577,15 +4616,20 @@
         cloudAvailable = true;
 
         onAuthStateChanged(auth, (user) => {
+          isLoading = false;
           if (user) {
             applyAuthState(user);
           } else if (!isGuestUser(currentUser)) {
             applyAuthState(null);
+          } else {
+            applyAuthState(currentUser);
           }
         });
       } catch (err) {
         console.error("Firebase init error:", err);
         cloudAvailable = false;
+        isLoading = false;
+        applyAuthState(currentUser);
         setSyncStatus("● Offline mode", "#f59e0b");
       }
     }
