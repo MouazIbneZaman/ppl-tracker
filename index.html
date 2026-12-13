@@ -2148,6 +2148,8 @@
     let isFlushingOutbox = false;
     let backupToastTimer = null;
     let quoteFadeTimer = null;
+    let motivationIntervalId = null;
+    const MOTIVATION_ROTATION_MS = 180000;
     let motivationShuffleBag = [];
     let currentMotivationQuote = DAILY_MOTIVATION_QUOTES[0];
     let userExerciseSettings = {
@@ -3897,6 +3899,7 @@
       const valid = ["home", "history", "progress"].includes(tabName) ? tabName : "home";
       activeTab = valid;
       updateDailyMotivationCard(true);
+      resetMotivationRotationTimer();
       if (homeTabSection) homeTabSection.style.display = activeTab === "home" ? "block" : "none";
       if (historyTabSection) historyTabSection.style.display = activeTab === "history" ? "block" : "none";
       if (progressTabSection) progressTabSection.style.display = activeTab === "progress" ? "block" : "none";
@@ -4461,22 +4464,26 @@
       }
     });
 
-    window.addEventListener("offline", () => {
-      setSyncStatus("● Offline", "#f59e0b");
-      updateWorkoutBackupStatus(false);
-    });
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.addEventListener("message", (event) => {
-        if (event.data && event.data.type === "TRIGGER_OUTBOX_SYNC") {
-          flushOutboxQueue(true);
-        }
-      });
+    function clearMotivationRotationTimer() {
+      if (motivationIntervalId !== null) {
+        clearInterval(motivationIntervalId);
+        motivationIntervalId = null;
+      }
     }
+
+    function resetMotivationRotationTimer() {
+      clearMotivationRotationTimer();
+      motivationIntervalId = setInterval(() => {
+        updateDailyMotivationCard(true);
+      }, MOTIVATION_ROTATION_MS);
+    }
+
+    window.addEventListener("beforeunload", clearMotivationRotationTimer);
 
     function initApp() {
       motivationShuffleBag = loadShuffleBag();
       currentMotivationQuote = drawNextQuoteFromShuffleBag();
+      resetMotivationRotationTimer();
 
       const { dateStr, weekday } = getTodayInfo();
       todayBadge.textContent = `${weekday}, ${dateStr}`;
