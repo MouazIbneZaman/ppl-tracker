@@ -15,31 +15,32 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
   <style>
     :root {
-      --bg: #0b0b0d;
-      --card: #16161a;
-      --card-elevated: #1c1c22;
-      --session-card: #131317;
-      --recessed: #101014;
-      --border: #27272d;
-      --border-highlight: rgba(255, 255, 255, 0.08);
-      --bento-shadow: inset 0 1px 0 var(--border-highlight), 0 12px 28px rgba(0, 0, 0, 0.65);
-      --text: #f5f5f7;
+      --bg: #0f0f11;
+      --card: #1a1a1d;
+      --card-elevated: #212126;
+      --session-card: #17171a;
+      --recessed: #141417;
+      --border: #26262b;
+      --text: #ffffff;
       --text-dim: #d4d4d8;
       --muted: #9ca3af;
       --accent: #ff5a1f;
+      --accent-hover: #e84e17;
       --accent-ink: #ffffff;
-      --accent-soft: rgba(255, 90, 31, 0.16);
+      --accent-soft: rgba(255, 90, 31, 0.14);
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.14);
       --success: #10b981;
-      --badge-push: #ea4910;
-      --badge-pull: #059669;
-      --badge-legs: #d97706;
+      --badge-push: #ff5a1f;
+      --badge-pull: #10b981;
+      --badge-legs: #f59e0b;
     }
 
     * {
@@ -53,9 +54,15 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 20px 14px 96px;
+      padding: 20px 16px 104px;
       min-height: 100vh;
       overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .brand-mark, .ring-primary-val, .streak-badge-text, .share-hero-date, .share-stat-val {
+      font-family: "Manrope", "Inter", sans-serif;
     }
 
     .container {
@@ -63,40 +70,42 @@
       margin: 0 auto;
     }
 
+    /* Top Header */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .brand-title-wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(145deg, #ff7847 0%, #ff5a1f 60%, #b82900 100%);
-      color: #ffffff;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       letter-spacing: 0.04em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 16px rgba(255, 90, 31, 0.35);
+      flex-shrink: 0;
     }
 
     header h1 {
-      font-size: 1.45rem;
+      font-size: 1.35rem;
       font-weight: 800;
       letter-spacing: -0.025em;
+      color: var(--text);
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -111,32 +120,39 @@
     }
 
     .sync-status {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       color: #34d399;
       background: var(--card);
-      border: 1px solid var(--border);
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      box-shadow: inset 0 1px 0 var(--border-highlight);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
     }
 
     .current-date-badge {
       font-size: 0.82rem;
+      font-weight: 500;
       color: var(--muted);
       background: var(--card);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
-      box-shadow: inset 0 1px 0 var(--border-highlight), 0 6px 14px rgba(0, 0, 0, 0.45);
     }
 
     .user-badge {
       font-size: 0.8rem;
-      color: #ff9c75;
-      background: var(--accent-soft);
-      border: 1px solid rgba(255, 90, 31, 0.4);
-      padding: 6px 12px;
+      color: var(--text);
+      background: var(--card);
+      padding: 8px 14px;
       border-radius: 999px;
       max-width: 240px;
       overflow: hidden;
@@ -148,52 +164,54 @@
     .btn-signout {
       background: var(--card);
       color: var(--muted);
-      border: 1px solid var(--border);
+      border: none;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 8px 14px;
+      min-height: 36px;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 var(--border-highlight), 0 4px 12px rgba(0, 0, 0, 0.5);
-      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-signout:hover {
-      border-color: var(--accent);
-      color: var(--text);
       background: var(--card-elevated);
+      color: var(--text);
     }
 
+    /* Flat Cards */
     .card {
-      background: linear-gradient(165deg, #1b1b21 0%, var(--card) 55%, #111115 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      background: var(--card);
+      border-radius: 16px;
       padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: var(--bento-shadow);
+      margin-bottom: 18px;
     }
 
     .section-heading-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       gap: 10px;
     }
 
     .section-kicker {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #ff9c75;
+      color: var(--muted);
       font-weight: 700;
     }
 
+    /* Auth Gate */
     .auth-gate {
       max-width: 440px;
-      margin: 48px auto;
+      margin: 44px auto;
       text-align: center;
-      padding: 32px 22px;
+      padding: 28px 22px;
     }
 
     .auth-gate h2 {
@@ -201,18 +219,18 @@
       font-weight: 800;
       margin-bottom: 8px;
       letter-spacing: -0.02em;
+      color: var(--text);
     }
 
     .auth-gate p {
       color: var(--muted);
       font-size: 0.92rem;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .auth-actions {
       display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 10px;
     }
 
@@ -227,45 +245,45 @@
       font-size: 1.05rem;
       font-weight: 700;
       letter-spacing: -0.015em;
+      color: var(--text);
     }
 
+    /* Form Controls */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
+      gap: 16px;
     }
 
     .inputs-row {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(150px, 1.2fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(160px, 1.25fr);
       gap: 12px;
       align-items: stretch;
     }
 
     .last-session-box {
       background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
+      border-radius: 16px;
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-height: 42px;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72);
+      min-height: 48px;
     }
 
     .last-session-box .title {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--muted);
       margin-bottom: 2px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .last-session-box strong {
-      font-size: 0.84rem;
-      color: #ff9c75;
+      font-size: 0.86rem;
+      color: var(--accent);
       font-weight: 700;
       line-height: 1.25;
     }
@@ -288,59 +306,66 @@
 
     .btn-manage-pill {
       background: var(--recessed);
-      color: #ff9c75;
-      border: 1px solid rgba(255, 90, 31, 0.45);
+      color: var(--text);
+      border: none;
       border-radius: 999px;
-      padding: 2px 10px;
-      font-size: 0.72rem;
+      padding: 5px 12px;
+      min-height: 32px;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
-      line-height: 1.4;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .btn-manage-pill:hover,
+    .btn-manage-pill:hover {
+      background: var(--card-elevated);
+    }
+
     .btn-manage-pill.active {
       background: var(--accent);
       color: var(--accent-ink);
-      border-color: var(--accent);
     }
 
+    /* Exercise Manager Panel */
     .exercise-manager-panel {
       background: var(--recessed);
-      border: 1px solid rgba(255, 90, 31, 0.35);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+      border-radius: 16px;
+      padding: 18px;
     }
 
     .manager-panel-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .manager-panel-title {
-      font-size: 0.84rem;
+      font-size: 0.88rem;
       font-weight: 700;
-      color: #ff9c75;
+      color: var(--text);
     }
 
     .btn-close-panel {
-      background: transparent;
+      background: var(--card);
       border: none;
       color: var(--muted);
-      font-size: 1.15rem;
-      line-height: 1;
+      width: 36px;
+      height: 36px;
       cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 6px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-close-panel:hover {
       color: var(--text);
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--card-elevated);
     }
 
     .manager-add-grid {
@@ -355,24 +380,30 @@
       background: var(--accent);
       color: var(--accent-ink);
       border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.84rem;
+      border-radius: 16px;
+      padding: 12px 16px;
+      min-height: 46px;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 0 12px rgba(255, 90, 31, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease;
     }
 
     .btn-save-custom:hover {
-      background: #e64c15;
+      background: var(--accent-hover);
     }
 
     .manager-feedback {
-      font-size: 0.78rem;
-      color: #6ee7b7;
+      font-size: 0.8rem;
+      color: #34d399;
       min-height: 18px;
       margin-bottom: 10px;
+      font-weight: 500;
     }
 
     .manager-feedback.error {
@@ -381,72 +412,79 @@
 
     .manager-list-section {
       border-top: 1px solid var(--border);
-      padding-top: 10px;
+      padding-top: 12px;
     }
 
     .manager-list-heading {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       font-weight: 600;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn-restore-defaults {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: #ff9c75;
-      border-radius: 8px;
-      padding: 3px 8px;
-      font-size: 0.72rem;
+      background: var(--card);
+      border: none;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 6px 12px;
+      min-height: 34px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
 
     .btn-restore-defaults:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      background: var(--card-elevated);
     }
 
     .manager-chip-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 8px;
     }
 
     .exercise-manage-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       background: var(--card);
-      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
+      padding: 6px 12px;
+      min-height: 36px;
+      font-size: 0.8rem;
+      font-weight: 600;
       color: var(--text);
     }
 
     .exercise-manage-chip.is-custom {
-      border-color: rgba(255, 90, 31, 0.45);
-      background: rgba(255, 90, 31, 0.08);
+      background: var(--accent-soft);
     }
 
     .chip-meta-tag {
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       color: var(--muted);
+      font-weight: 500;
     }
 
     .btn-chip-remove {
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1;
+      width: 24px;
+      height: 24px;
       cursor: pointer;
-      padding: 0 2px;
       border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-chip-remove:hover {
@@ -468,88 +506,92 @@
       background: var(--recessed);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
+      border-radius: 16px;
+      padding: 12px 14px;
+      min-height: 46px;
+      font-size: 0.94rem;
+      font-weight: 500;
       outline: none;
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
-      transition: border-color 0.15s, box-shadow 0.15s;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     input:focus,
     select:focus {
       border-color: var(--accent);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(255, 90, 31, 0.18);
+      background: #17171b;
     }
 
     .btn-primary {
-      background: linear-gradient(180deg, #ff6a33 0%, var(--accent) 100%);
+      background: var(--accent);
       color: var(--accent-ink);
       border: none;
-      border-radius: 12px;
-      padding: 11px 18px;
+      border-radius: 16px;
+      padding: 13px 20px;
+      min-height: 48px;
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       width: 100%;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 20px rgba(255, 90, 31, 0.3);
-      transition: transform 0.12s, box-shadow 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, opacity 0.15s ease;
     }
 
     .btn-primary:hover {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px rgba(255, 90, 31, 0.42);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.99);
+      background: var(--accent-hover);
     }
 
     .btn-primary:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
     .btn-secondary {
-      background: var(--card);
+      background: var(--recessed);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 18px;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 20px;
+      min-height: 48px;
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 var(--border-highlight), 0 6px 14px rgba(0, 0, 0, 0.45);
-      transition: background 0.15s, border-color 0.15s;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease;
     }
 
     .btn-secondary:hover {
-      background: #202026;
-      border-color: #3a3a44;
+      background: var(--card-elevated);
     }
 
     /* History Tab: Streak & 7-Day Activity Strip */
     .streak-strip-card {
-      background: linear-gradient(160deg, #1d1816 0%, var(--card) 58%, #101014 100%);
-      border: 1px solid rgba(255, 90, 31, 0.28);
-      border-radius: 18px;
-      padding: 16px 18px;
-      margin-bottom: 16px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 14px;
-      box-shadow: var(--bento-shadow);
+      gap: 16px;
     }
 
     .streak-summary {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .streak-kicker {
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
@@ -566,12 +608,19 @@
     .streak-badge-text {
       font-size: 1.25rem;
       font-weight: 800;
-      color: #ff9c75;
+      color: var(--text);
       letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .streak-flame-icon {
+      color: var(--accent);
     }
 
     .streak-sub-text {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
       font-weight: 600;
     }
@@ -586,23 +635,23 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 6px;
-      min-width: 42px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 9px 6px;
+      min-width: 44px;
+      min-height: 62px;
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .week-day-pill:hover {
-      border-color: rgba(255, 90, 31, 0.5);
-      transform: translateY(-1px);
+      background: var(--card-elevated);
     }
 
     .week-day-pill.is-today {
-      border-color: rgba(255, 156, 117, 0.55);
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
     .week-day-code {
@@ -613,28 +662,25 @@
     }
 
     .week-day-circle {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 0.78rem;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.04);
+      font-weight: 700;
+      background: var(--card);
       color: var(--muted);
-      border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .week-day-pill.is-active-day .week-day-circle {
       background: var(--accent);
-      color: #ffffff;
-      border-color: #ff8559;
-      box-shadow: 0 0 12px rgba(255, 90, 31, 0.55);
+      color: var(--accent-ink);
     }
 
     .week-day-pill.is-active-day .week-day-code {
-      color: #ff9c75;
+      color: var(--text);
     }
 
     .history-header {
@@ -650,6 +696,7 @@
       font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+      color: var(--text);
     }
 
     .history-controls {
@@ -660,19 +707,18 @@
 
     .history-controls select {
       width: auto;
-      min-width: 145px;
-      padding: 8px 12px;
+      min-width: 148px;
+      padding: 10px 14px;
+      min-height: 44px;
       font-size: 0.86rem;
     }
 
     /* Collapsible Session Cards */
     .session-card {
-      background: linear-gradient(165deg, #1b1b21 0%, var(--card) 55%, #111115 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      background: var(--card);
+      border-radius: 16px;
       margin-bottom: 14px;
       overflow: hidden;
-      box-shadow: var(--bento-shadow);
     }
 
     .session-card-header {
@@ -681,15 +727,20 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 14px 18px;
-      background: rgba(255, 255, 255, 0.02);
-      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      min-height: 56px;
+      background: var(--card);
       cursor: pointer;
       user-select: none;
+      transition: background 0.15s ease;
     }
 
-    .session-card.collapsed .session-card-header {
-      border-bottom: none;
+    .session-card-header:hover {
+      background: var(--card-elevated);
+    }
+
+    .session-card:not(.collapsed) .session-card-header {
+      border-bottom: 1px solid var(--border);
     }
 
     .session-header-left {
@@ -700,10 +751,11 @@
     }
 
     .session-chevron {
-      color: #ff9c75;
-      font-size: 0.85rem;
-      display: inline-block;
-      transition: transform 0.2s ease;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease;
     }
 
     .session-card.collapsed .session-chevron {
@@ -711,9 +763,10 @@
     }
 
     .session-date-title {
-      font-weight: 800;
+      font-weight: 700;
       font-size: 0.98rem;
       letter-spacing: -0.015em;
+      color: var(--text);
     }
 
     .session-header-right {
@@ -730,35 +783,32 @@
     }
 
     .session-metric-chip {
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      color: var(--text-dim);
+      color: var(--muted);
       background: var(--recessed);
-      border: 1px solid var(--border);
-      padding: 3px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
     }
 
     .session-metric-chip.vol {
-      color: #ffb090;
-      border-color: rgba(255, 90, 31, 0.35);
-      background: rgba(255, 90, 31, 0.09);
+      color: var(--text);
     }
 
     .btn-share-flex {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
+      gap: 6px;
+      padding: 8px 14px;
+      min-height: 36px;
       border-radius: 999px;
       background: var(--accent-soft);
-      border: 1px solid rgba(255, 90, 31, 0.5);
-      color: #ff9c75;
-      font-size: 0.75rem;
-      font-weight: 800;
+      border: none;
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 0 12px rgba(255, 90, 31, 0.18);
-      transition: background 0.15s, color 0.15s, transform 0.12s;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-share-flex:hover {
@@ -766,12 +816,8 @@
       color: var(--accent-ink);
     }
 
-    .btn-share-flex:active {
-      transform: scale(0.96);
-    }
-
     .session-card-body {
-      padding: 14px;
+      padding: 16px 20px 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -783,24 +829,22 @@
 
     .session-exercise-block {
       background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      padding: 14px 16px;
     }
 
     .session-exercise-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 10px;
     }
 
     .session-exercise-name {
-      font-size: 0.96rem;
-      font-weight: 800;
+      font-size: 0.95rem;
+      font-weight: 700;
       color: var(--text);
       letter-spacing: -0.01em;
     }
@@ -815,32 +859,30 @@
     .overload-pill {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 2px 8px;
+      gap: 4px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.71rem;
-      font-weight: 800;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
     }
 
     .e1rm-pill {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.71rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
+      font-weight: 600;
+      background: var(--card);
       color: var(--muted);
     }
 
     .set-pills-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
 
     .set-pill-row {
@@ -848,16 +890,14 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 8px 12px;
-      border-radius: 999px;
+      padding: 9px 14px;
+      min-height: 44px;
+      border-radius: 14px;
       background: var(--session-card);
-      border: 1px solid #24242b;
-      transition: border-color 0.15s;
     }
 
     .set-pill-row.is-pr {
-      border-color: rgba(251, 191, 36, 0.48);
-      background: linear-gradient(90deg, rgba(251, 191, 36, 0.08) 0%, var(--session-card) 65%);
+      background: rgba(245, 158, 11, 0.12);
     }
 
     .set-pill-left {
@@ -869,71 +909,64 @@
 
     .set-num-badge {
       font-size: 0.72rem;
-      font-weight: 800;
-      color: #ff9c75;
+      font-weight: 700;
+      color: var(--accent);
       background: var(--accent-soft);
-      border: 1px solid rgba(255, 90, 31, 0.35);
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
     }
 
     .set-load-text {
-      font-size: 0.88rem;
-      font-weight: 800;
+      font-size: 0.9rem;
+      font-weight: 700;
       color: var(--text);
     }
 
     .set-reps-text {
       font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-dim);
+      font-weight: 500;
+      color: var(--muted);
     }
 
     .pr-gold-badge {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 2px 8px;
+      gap: 4px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.7rem;
-      font-weight: 800;
-      color: #fde68a;
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.5);
+      font-weight: 700;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
     }
 
     .btn-pill-delete {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 1px solid rgba(239, 68, 68, 0.38);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
       background: transparent;
-      color: #fca5a5;
-      font-size: 0.9rem;
-      line-height: 1;
-      font-weight: 700;
+      color: var(--muted);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-pill-delete:hover {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #fff;
+      background: var(--danger-soft);
+      color: #f87171;
     }
 
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 700;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
     }
 
     .badge-Push { background: var(--badge-push); }
@@ -943,19 +976,17 @@
     .empty-state {
       text-align: center;
       color: var(--muted);
-      padding: 32px 16px;
+      padding: 36px 20px;
       background: var(--card);
-      border: 1px solid var(--border);
       border-radius: 16px;
-      box-shadow: var(--bento-shadow);
+      font-size: 0.92rem;
     }
 
     /* Share Workout Card Modal */
     .share-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      backdrop-filter: blur(10px);
+      background: rgba(0, 0, 0, 0.75);
       display: none;
       align-items: center;
       justify-content: center;
@@ -969,17 +1000,13 @@
 
     .share-story-card {
       width: 100%;
-      max-width: 390px;
-      background: linear-gradient(165deg, #211714 0%, #16161a 48%, #0d0d10 100%);
-      border: 1px solid rgba(255, 90, 31, 0.5);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.9),
-        0 0 32px rgba(255, 90, 31, 0.25);
+      max-width: 400px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
     .share-story-top {
@@ -989,31 +1016,33 @@
     }
 
     .share-brand-tag {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: #ff9c75;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .btn-close-modal {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: var(--recessed);
-      border: 1px solid var(--border);
+      border: none;
       color: var(--muted);
-      font-size: 1rem;
-      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-close-modal:hover {
       color: var(--text);
-      border-color: var(--accent);
+      background: var(--card-elevated);
     }
 
     .share-session-hero {
@@ -1021,12 +1050,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding-bottom: 12px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
 
     .share-hero-date {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
@@ -1040,9 +1069,8 @@
 
     .share-stat-box {
       background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
+      border-radius: 16px;
+      padding: 12px 14px;
     }
 
     .share-stat-label {
@@ -1054,25 +1082,25 @@
     }
 
     .share-stat-val {
-      font-size: 1.12rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      color: #ffb090;
+      color: var(--text);
       margin-top: 2px;
     }
 
     .share-section-label {
       font-size: 0.72rem;
-      font-weight: 800;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.07em;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .share-lifts-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .share-lift-row {
@@ -1081,114 +1109,101 @@
       align-items: center;
       gap: 8px;
       background: var(--recessed);
-      border: 1px solid #24242c;
-      border-radius: 11px;
-      padding: 8px 11px;
-      font-size: 0.84rem;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
     }
 
     .share-lift-name {
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text);
     }
 
     .share-lift-best {
-      font-weight: 800;
-      color: #ff9c75;
+      font-weight: 700;
+      color: var(--accent);
       white-space: nowrap;
     }
 
     .share-prs-box {
-      background: rgba(251, 191, 36, 0.09);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 0.8rem;
+      background: rgba(245, 158, 11, 0.1);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.82rem;
       color: #fde68a;
+      font-weight: 500;
     }
 
     .share-modal-actions {
       display: flex;
       gap: 8px;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
-    /* Home Bento Grid: Connected Muscle Body Figure + Weekly Muscle Built Ring */
+    /* Home Bento Grid: Muscle Body Figure + Weekly Muscle Built Ring */
     .dashboard-rings-grid {
       display: grid;
       grid-template-columns: 1.45fr 1fr;
-      gap: 14px;
+      gap: 16px;
       margin-bottom: 18px;
     }
 
     .heatmap-card {
-      background: linear-gradient(160deg, #1d1817 0%, var(--card) 58%, #101013 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: var(--bento-shadow);
-      transition: border-color 0.25s, box-shadow 0.25s;
-    }
-
-    .heatmap-card.flex-burst {
-      border-color: var(--accent);
-      box-shadow: var(--bento-shadow), 0 0 26px rgba(255, 90, 31, 0.36);
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
     }
 
     .heatmap-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
 
     .heatmap-title-wrap {
       display: flex;
       flex-direction: column;
+      gap: 2px;
     }
 
     .heatmap-kicker {
       font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       color: var(--muted);
       font-weight: 700;
     }
 
     .heatmap-subtitle {
-      font-size: 0.86rem;
-      color: #ffb090;
+      font-size: 0.9rem;
+      color: var(--text);
       font-weight: 700;
     }
 
     .heatmap-day-pill {
-      font-size: 0.73rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: var(--accent-soft);
-      border: 1px solid rgba(255, 90, 31, 0.45);
-      color: #ffb090;
+      color: var(--accent);
       white-space: nowrap;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 14px rgba(255, 90, 31, 0.22);
     }
 
     .heatmap-body {
       display: grid;
       grid-template-columns: auto 1fr;
-      gap: 14px;
+      gap: 16px;
       align-items: center;
     }
 
     .anatomy-3d-stage {
       background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 10px 6px;
-      box-shadow: inset 0 2px 9px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 10px 12px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1198,7 +1213,6 @@
       width: 196px;
       height: 164px;
       display: block;
-      overflow: visible;
     }
 
     .figure-view-label {
@@ -1209,82 +1223,50 @@
       text-transform: uppercase;
     }
 
-    /* Connected dark grey (#222228) body silhouette with zero red glow when inactive */
+    /* Flat minimalist line-art muscle figure (no glow or pulse animations) */
     .body-3d-shell {
-      fill: #222228;
-      stroke: #34343e;
+      fill: #1c1c21;
+      stroke: #3a3a42;
       stroke-width: 1.1;
     }
 
     .muscle-3d-zone {
-      fill: #222228;
-      stroke: #2e2e37;
-      stroke-width: 0.75;
-      transform-box: fill-box;
-      transform-origin: center;
-      transition: fill 0.3s ease, stroke 0.3s ease, opacity 0.3s ease;
+      fill: #1c1c21;
+      stroke: #3a3a42;
+      stroke-width: 0.85;
+      transition: fill 0.2s ease, stroke 0.2s ease, opacity 0.2s ease;
     }
 
     .muscle-3d-zone.heat-active {
       fill: #ff5a1f;
-      stroke: #ff9c75;
-      stroke-width: 1;
-      opacity: var(--heat-opacity, 0.92);
-      animation: muscleOrangePulse var(--heat-speed, 2s) ease-in-out infinite;
-    }
-
-    .heatmap-card.flex-burst .muscle-3d-zone.heat-active {
-      animation: muscleHeatBurst 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes muscleOrangePulse {
-      0%, 100% {
-        transform: scale(1);
-        filter: drop-shadow(0 0 3px rgba(255, 90, 31, 0.55));
-      }
-      50% {
-        transform: scale(var(--heat-scale, 1.04));
-        filter: drop-shadow(0 0 8px rgba(255, 90, 31, 0.9));
-      }
-    }
-
-    @keyframes muscleHeatBurst {
-      0% { transform: scale(1); }
-      30% { transform: scale(1.12); }
-      60% { transform: scale(0.97); }
-      100% { transform: scale(1); }
+      stroke: #ff5a1f;
+      stroke-width: 0.9;
+      opacity: var(--heat-opacity, 0.9);
     }
 
     .impact-bars-list {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
       min-width: 0;
     }
 
     .impact-bar-item {
       background: var(--recessed);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 11px;
-      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7);
-    }
-
-    .impact-bar-item.is-target {
-      border-color: rgba(255, 90, 31, 0.48);
-      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7), 0 0 12px rgba(255, 90, 31, 0.14);
+      border-radius: 14px;
+      padding: 10px 14px;
     }
 
     .impact-bar-top {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 6px;
-      margin-bottom: 5px;
+      gap: 8px;
+      margin-bottom: 7px;
     }
 
     .impact-muscle-label {
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--text);
       display: flex;
@@ -1293,33 +1275,32 @@
     }
 
     .impact-target-tag {
-      font-size: 0.65rem;
+      font-size: 0.66rem;
       font-weight: 700;
       text-transform: uppercase;
-      color: #ff9c75;
+      color: var(--accent);
       background: var(--accent-soft);
-      border: 1px solid rgba(255, 90, 31, 0.42);
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
     }
 
     .impact-pct-label {
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 800;
-      color: #ff9c75;
+      color: var(--text);
       white-space: nowrap;
     }
 
     .impact-sets-sub {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--muted);
       font-weight: 500;
     }
 
     .impact-track {
       width: 100%;
-      height: 7px;
-      background: rgba(156, 163, 175, 0.14);
+      height: 8px;
+      background: var(--card);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -1327,27 +1308,22 @@
     .impact-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #ea4910 0%, #ff5a1f 65%, #ff8c61 100%);
-      box-shadow: 0 0 8px rgba(255, 90, 31, 0.55);
-      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--accent);
+      transition: width 0.35s ease;
     }
 
     .impact-fill.empty-bar {
       background: transparent;
-      box-shadow: none;
     }
 
+    /* Ring Card */
     .ring-card {
-      background: linear-gradient(165deg, #1b1920 0%, var(--card) 56%, #101013 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
       display: flex;
       align-items: center;
-      gap: 16px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: var(--bento-shadow);
+      gap: 18px;
     }
 
     .ring-visual {
@@ -1360,7 +1336,6 @@
       justify-content: center;
       border-radius: 50%;
       background: var(--recessed);
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.78), 0 0 18px rgba(255, 90, 31, 0.22);
     }
 
     .ring-svg {
@@ -1371,7 +1346,7 @@
 
     .ring-track {
       fill: none;
-      stroke: rgba(156, 163, 175, 0.16);
+      stroke: #26262b;
       stroke-width: 8;
     }
 
@@ -1379,12 +1354,11 @@
       fill: none;
       stroke-width: 8;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: stroke-dashoffset 0.4s ease;
     }
 
     .ring-progress-muscle {
-      stroke: url(#muscleRingGrad);
-      filter: drop-shadow(0 0 5px rgba(255, 90, 31, 0.45));
+      stroke: var(--accent);
     }
 
     .ring-center-label {
@@ -1398,53 +1372,19 @@
       pointer-events: none;
     }
 
-    .ring-emoji {
-      font-size: 1.35rem;
-      line-height: 1.1;
-      display: inline-block;
-    }
-
-    .ring-card.muscle-ring-card .ring-emoji {
-      animation: muscleSubtlePump var(--pump-duration, 3.2s) ease-in-out infinite;
+    .ring-icon-wrap {
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
     }
 
     .ring-pct {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #ffb090;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text);
       margin-top: 2px;
-    }
-
-    .ring-card.muscle-ring-card {
-      animation: muscleCardGlow var(--pump-duration, 3.2s) ease-in-out infinite;
-    }
-
-    .ring-card.flex-burst .ring-emoji,
-    .ring-card.flex-burst .ring-visual {
-      animation: muscleFlexBurst 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .ring-card.flex-burst {
-      border-color: var(--accent);
-      box-shadow: var(--bento-shadow), 0 0 26px rgba(255, 90, 31, 0.36);
-    }
-
-    @keyframes muscleSubtlePump {
-      0%, 100% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(var(--pump-scale, 1.08)) rotate(-4deg); }
-    }
-
-    @keyframes muscleCardGlow {
-      0%, 100% { border-color: var(--border); }
-      50% { border-color: rgba(255, 90, 31, 0.52); }
-    }
-
-    @keyframes muscleFlexBurst {
-      0% { transform: scale(1) rotate(0deg); }
-      28% { transform: scale(1.26) rotate(-10deg); }
-      55% { transform: scale(0.95) rotate(6deg); }
-      78% { transform: scale(1.14) rotate(-4deg); }
-      100% { transform: scale(1) rotate(0deg); }
     }
 
     .ring-info {
@@ -1455,14 +1395,14 @@
     .ring-kicker {
       font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       color: var(--muted);
       font-weight: 700;
       margin-bottom: 4px;
     }
 
     .ring-primary-val {
-      font-size: 1.42rem;
+      font-size: 1.45rem;
       font-weight: 800;
       letter-spacing: -0.025em;
       color: var(--text);
@@ -1472,15 +1412,16 @@
     .ring-sub-val {
       font-size: 0.84rem;
       font-weight: 600;
-      color: #ffb090;
+      color: var(--muted);
       margin-top: 4px;
     }
 
     .ring-detail-note {
-      font-size: 0.77rem;
-      color: #6ee7b7;
-      margin-top: 8px;
-      padding-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #34d399;
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
     }
 
@@ -1498,43 +1439,40 @@
       font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+      color: var(--text);
     }
 
     .timeframe-pills {
       display: inline-flex;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 4px;
       gap: 4px;
-      box-shadow: inset 0 1px 0 var(--border-highlight), 0 6px 14px rgba(0, 0, 0, 0.5);
     }
 
     .timeframe-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 8px;
+      padding: 8px 14px;
+      min-height: 38px;
+      border-radius: 12px;
       font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .timeframe-btn.active {
       background: var(--accent);
       color: var(--accent-ink);
-      box-shadow: 0 0 12px rgba(255, 90, 31, 0.35);
     }
 
     .chart-card {
-      background: linear-gradient(165deg, #1a181d 0%, var(--card) 56%, #101013 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
       margin-bottom: 18px;
-      box-shadow: var(--bento-shadow);
     }
 
     .chart-card-header {
@@ -1543,25 +1481,28 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .chart-card-title {
       font-size: 1rem;
       font-weight: 700;
       letter-spacing: -0.015em;
+      color: var(--text);
     }
 
     .chart-card-subtitle {
       font-size: 0.8rem;
       color: var(--muted);
+      margin-top: 2px;
     }
 
     .chart-metric-select {
       width: auto;
-      min-width: 185px;
-      padding: 7px 11px;
-      font-size: 0.85rem;
+      min-width: 190px;
+      padding: 10px 14px;
+      min-height: 44px;
+      font-size: 0.86rem;
     }
 
     .chart-canvas-wrap {
@@ -1570,16 +1511,15 @@
       width: 100%;
     }
 
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(11, 11, 13, 0.95);
-      backdrop-filter: blur(14px);
+      background: var(--card);
       border-top: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 var(--border-highlight), 0 -10px 26px rgba(0, 0, 0, 0.7);
-      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+      padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
       z-index: 50;
     }
 
@@ -1595,23 +1535,27 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 8px;
-      border-radius: 12px;
-      border: 1px solid transparent;
+      gap: 7px;
+      padding: 11px 10px;
+      min-height: 46px;
+      border-radius: 14px;
+      border: none;
       background: transparent;
       color: var(--muted);
       font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab-btn:hover {
+      color: var(--text);
+      background: var(--recessed);
     }
 
     .nav-tab-btn.active {
       background: var(--accent-soft);
-      border-color: rgba(255, 90, 31, 0.52);
-      color: #ff9c75;
-      box-shadow: inset 0 1px 0 rgba(255, 180, 150, 0.16), 0 0 14px rgba(255, 90, 31, 0.24);
+      color: var(--accent);
     }
 
     @media (max-width: 740px) {
@@ -1627,7 +1571,7 @@
       }
       .streak-strip-card {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
       }
       .week-days-strip {
         width: 100%;
@@ -1655,7 +1599,7 @@
       }
       .nav-tab-btn {
         font-size: 0.82rem;
-        padding: 9px 6px;
+        padding: 10px 6px;
       }
     }
   </style>
@@ -1665,22 +1609,34 @@
     <header>
       <div class="brand-title-wrap">
         <div class="brand-mark" aria-hidden="true">PPL</div>
-        <h1>PPL Workout Tracker <span id="syncStatus" class="sync-status">● Connecting...</span></h1>
+        <h1>
+          <span>PPL Workout Tracker</span>
+          <span id="syncStatus" class="sync-status"><span class="status-dot"></span><span>Connecting...</span></span>
+        </h1>
       </div>
       <div class="header-right">
         <div class="current-date-badge" id="todayBadge"></div>
         <div class="user-badge" id="userBadge" style="display: none;"></div>
-        <button type="button" class="btn-signout" id="signOutBtn" style="display: none;">Sign Out</button>
+        <button type="button" class="btn-signout" id="signOutBtn" style="display: none;">
+          <i data-lucide="log-out" style="width:14px;height:14px;"></i>
+          <span>Sign Out</span>
+        </button>
       </div>
     </header>
 
     <div class="card auth-gate" id="authGate">
-      <div class="section-kicker" style="margin-bottom: 6px;">Push • Pull • Legs</div>
+      <div class="section-kicker" style="margin-bottom: 6px;">Push &bull; Pull &bull; Legs</div>
       <h2>Sign in to Your Workout Log</h2>
       <p>Sign in with your Google account to sync your personal Push / Pull / Legs sessions securely in the cloud, or log right away as a guest.</p>
       <div class="auth-actions">
-        <button type="button" class="btn-primary" id="googleSignInBtn">Sign in with Google</button>
-        <button type="button" class="btn-secondary" id="guestSignInBtn">Log as Guest</button>
+        <button type="button" class="btn-primary" id="googleSignInBtn">
+          <i data-lucide="log-in" style="width:18px;height:18px;"></i>
+          <span>Sign in with Google</span>
+        </button>
+        <button type="button" class="btn-secondary" id="guestSignInBtn">
+          <i data-lucide="user" style="width:18px;height:18px;"></i>
+          <span>Log as Guest</span>
+        </button>
       </div>
       <div class="auth-error" id="authError"></div>
     </div>
@@ -1691,7 +1647,7 @@
           <div class="heatmap-card" id="heatmapCard">
             <div class="heatmap-header">
               <div class="heatmap-title-wrap">
-                <div class="heatmap-kicker">Today's 3D Muscle Impact</div>
+                <div class="heatmap-kicker">Today's Muscle Impact</div>
                 <div class="heatmap-subtitle" id="todayImpactSummary">0 sets logged today</div>
               </div>
               <div class="heatmap-day-pill" id="heatmapDayTargetBadge">Push: Chest &amp; Triceps</div>
@@ -1699,16 +1655,7 @@
 
             <div class="heatmap-body">
               <div class="anatomy-3d-stage">
-                <!-- Connected Front & Back Body Silhouette: inactive muscles stay #222228 with zero red glow -->
-                <svg class="anatomy-3d-svg" viewBox="0 0 220 176" aria-label="Connected Front and Back Muscle Anatomy Figure">
-                  <defs>
-                    <linearGradient id="muscleRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#10b981"></stop>
-                      <stop offset="100%" stop-color="#ff5a1f"></stop>
-                    </linearGradient>
-                  </defs>
-
-                  <!-- FRONT VIEW: Connected Silhouette -->
+                <svg class="anatomy-3d-svg" viewBox="0 0 220 176" aria-label="Front and Back Muscle Anatomy Diagram">
                   <g transform="translate(8, 2)">
                     <text x="47" y="10" text-anchor="middle" class="figure-view-label">FRONT</text>
 
@@ -1762,7 +1709,7 @@
                       C62.5 48 62.2 44 61 41.5 Z
                     "></path>
 
-                    <!-- Front Shoulders (Delts) -->
+                    <!-- Front Shoulders -->
                     <path data-muscle-zone="Shoulders" class="muscle-3d-zone" d="
                       M23.5 44.5
                       C27 41.5 31 41.5 32.5 44
@@ -1790,7 +1737,7 @@
                       C67.5 69.2 69.5 68.2 70 65.5 Z
                     "></path>
 
-                    <!-- Front Legs (Quads) -->
+                    <!-- Front Legs -->
                     <path data-muscle-zone="Legs" class="muscle-3d-zone" d="
                       M36.5 98
                       L45.5 98
@@ -1805,9 +1752,8 @@
                     "></path>
                   </g>
 
-                  <line x1="110" y1="16" x2="110" y2="156" stroke="#27272d" stroke-width="1" stroke-dasharray="3 3"></line>
+                  <line x1="110" y1="16" x2="110" y2="156" stroke="#26262b" stroke-width="1" stroke-dasharray="3 3"></line>
 
-                  <!-- BACK VIEW: Connected Silhouette -->
                   <g transform="translate(118, 2)">
                     <text x="47" y="10" text-anchor="middle" class="figure-view-label">BACK</text>
 
@@ -1845,7 +1791,7 @@
                       C39.5 17.5 42.5 14 47 14 Z
                     "></path>
 
-                    <!-- Back Shoulders (Rear Delts) -->
+                    <!-- Back Shoulders -->
                     <path data-muscle-zone="Shoulders" class="muscle-3d-zone" d="
                       M23.5 44.5
                       C27 41.5 31 41.5 32.5 44
@@ -1859,7 +1805,7 @@
                       C71.5 49.5 72 47 70.5 44.5 Z
                     "></path>
 
-                    <!-- Back (Traps & Lats) -->
+                    <!-- Back -->
                     <path data-muscle-zone="Back" class="muscle-3d-zone" d="
                       M38 38.5
                       L56 38.5
@@ -1894,7 +1840,7 @@
                       C68.2 69.8 70.2 68.8 70.8 66 Z
                     "></path>
 
-                    <!-- Back Legs (Hamstrings & Calves) -->
+                    <!-- Back Legs -->
                     <path data-muscle-zone="Legs" class="muscle-3d-zone" d="
                       M36.5 96
                       L45.5 96
@@ -1930,12 +1876,6 @@
           <div class="ring-card muscle-ring-card" id="muscleRingCard">
             <div class="ring-visual" id="muscleRingVisual">
               <svg class="ring-svg" viewBox="0 0 100 100" aria-hidden="true">
-                <defs>
-                  <linearGradient id="muscleRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#10b981"></stop>
-                    <stop offset="100%" stop-color="#ff5a1f"></stop>
-                  </linearGradient>
-                </defs>
                 <circle class="ring-track" cx="50" cy="50" r="40"></circle>
                 <circle
                   class="ring-progress ring-progress-muscle"
@@ -1946,7 +1886,9 @@
                 ></circle>
               </svg>
               <div class="ring-center-label">
-                <span class="ring-emoji" id="musclePumpIcon" aria-hidden="true">💪</span>
+                <span class="ring-icon-wrap" id="musclePumpIcon" aria-hidden="true">
+                  <i data-lucide="dumbbell" style="width:20px;height:20px;"></i>
+                </span>
                 <span class="ring-pct" id="muscleRingPct">0%</span>
               </div>
             </div>
@@ -1978,7 +1920,10 @@
               <div>
                 <div class="label-with-action">
                   <label for="exerciseSelect">Exercise</label>
-                  <button type="button" class="btn-manage-pill" id="toggleExerciseManagerBtn" aria-expanded="false" aria-controls="exerciseManagerPanel">+ / - Exercise</button>
+                  <button type="button" class="btn-manage-pill" id="toggleExerciseManagerBtn" aria-expanded="false" aria-controls="exerciseManagerPanel">
+                    <i data-lucide="sliders-horizontal" style="width:13px;height:13px;"></i>
+                    <span>Manage</span>
+                  </button>
                 </div>
                 <select id="exerciseSelect">
                   <option value="Bench Press">Bench Press</option>
@@ -1993,7 +1938,9 @@
               <div class="exercise-manager-panel full-width" id="exerciseManagerPanel" style="display: none;">
                 <div class="manager-panel-header">
                   <span class="manager-panel-title">Manage Exercises (Add / Remove)</span>
-                  <button type="button" class="btn-close-panel" id="closeExerciseManagerBtn" aria-label="Close exercise manager">&times;</button>
+                  <button type="button" class="btn-close-panel" id="closeExerciseManagerBtn" aria-label="Close exercise manager">
+                    <i data-lucide="x" style="width:16px;height:16px;"></i>
+                  </button>
                 </div>
 
                 <div class="manager-add-grid">
@@ -2027,7 +1974,10 @@
                       <option value="plates">Uses Plates (1-15)</option>
                     </select>
                   </div>
-                  <button type="button" class="btn-save-custom" id="saveCustomExerciseBtn">+ Add</button>
+                  <button type="button" class="btn-save-custom" id="saveCustomExerciseBtn">
+                    <i data-lucide="plus" style="width:16px;height:16px;"></i>
+                    <span>Add</span>
+                  </button>
                 </div>
 
                 <div class="manager-feedback" id="managerFeedback" aria-live="polite"></div>
@@ -2064,7 +2014,10 @@
               </div>
 
               <div class="full-width">
-                <button type="submit" class="btn-primary" id="addEntryBtn">Add Entry</button>
+                <button type="submit" class="btn-primary" id="addEntryBtn">
+                  <i data-lucide="plus-circle" style="width:18px;height:18px;"></i>
+                  <span>Add Entry</span>
+                </button>
               </div>
             </div>
           </form>
@@ -2076,7 +2029,10 @@
           <div class="streak-summary">
             <div class="streak-kicker">Consistency &amp; Momentum</div>
             <div class="streak-value-row">
-              <span class="streak-badge-text" id="streakBadgeText">🔥 0-Day Streak</span>
+              <span class="streak-badge-text" id="streakBadgeText">
+                <i data-lucide="flame" class="streak-flame-icon" style="width:20px;height:20px;"></i>
+                <span>0-Day Streak</span>
+              </span>
               <span class="streak-sub-text" id="streakWeekSummaryText">0 / 7 days active this week</span>
             </div>
           </div>
@@ -2145,15 +2101,15 @@
       <nav class="bottom-nav" aria-label="Primary navigation">
         <div class="bottom-nav-inner">
           <button type="button" class="nav-tab-btn active" id="navHomeBtn">
-            <span>🏠</span>
+            <i data-lucide="home" style="width:18px;height:18px;"></i>
             <span>Home</span>
           </button>
           <button type="button" class="nav-tab-btn" id="navHistoryBtn">
-            <span>📋</span>
+            <i data-lucide="history" style="width:18px;height:18px;"></i>
             <span>History</span>
           </button>
           <button type="button" class="nav-tab-btn" id="navProgressBtn">
-            <span>📈</span>
+            <i data-lucide="trending-up" style="width:18px;height:18px;"></i>
             <span>Progress</span>
           </button>
         </div>
@@ -2164,8 +2120,13 @@
   <div class="share-modal-backdrop" id="shareModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="shareHeroDate">
     <div class="share-story-card" id="shareStoryCard">
       <div class="share-story-top">
-        <span class="share-brand-tag">🔥 PPL SESSION FLEX</span>
-        <button type="button" class="btn-close-modal" id="closeShareModalBtn" aria-label="Close share card">&times;</button>
+        <span class="share-brand-tag">
+          <i data-lucide="zap" style="width:15px;height:15px;"></i>
+          <span>PPL SESSION SUMMARY</span>
+        </span>
+        <button type="button" class="btn-close-modal" id="closeShareModalBtn" aria-label="Close share card">
+          <i data-lucide="x" style="width:17px;height:17px;"></i>
+        </button>
       </div>
 
       <div class="share-session-hero">
@@ -2198,17 +2159,23 @@
       </div>
 
       <div class="share-modal-actions">
-        <button type="button" class="btn-primary" id="copyShareSummaryBtn">Copy Flex Summary</button>
+        <button type="button" class="btn-primary" id="copyShareSummaryBtn">
+          <i data-lucide="copy" style="width:17px;height:17px;"></i>
+          <span>Copy Summary</span>
+        </button>
       </div>
     </div>
   </div>
 
   <!-- Service Worker Registration for PWA Installability -->
   <script>
-    if ("serviceWorker" in navigator) {
+    if (
+      "serviceWorker" in navigator &&
+      (window.location.protocol === "https:" || window.location.protocol === "http:")
+    ) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.error("Service Worker registration failed:", err);
+          console.warn("Service Worker registration skipped:", err);
         });
       });
     }
@@ -2325,7 +2292,6 @@
     let currentUser = null;
     let unsubscribeWorkouts = null;
     let unsubscribeUserSettings = null;
-    let muscleBurstTimer = null;
     let muscleGroupChartInstance = null;
     let overallProgressionChartInstance = null;
     const collapsedSessions = {};
@@ -2407,6 +2373,22 @@
     const sharePrsSection = document.getElementById("sharePrsSection");
     const sharePrsList = document.getElementById("sharePrsList");
     const copyShareSummaryBtn = document.getElementById("copyShareSummaryBtn");
+
+    function renderLucideIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      } catch (err) {
+        // Ignore icon rendering issues
+      }
+    }
+
+    function setSyncStatus(label, colorHex) {
+      if (!syncStatus) return;
+      syncStatus.innerHTML = `<span class="status-dot"></span><span>${escapeHtml(label)}</span>`;
+      syncStatus.style.color = colorHex;
+    }
 
     function isGuestUser(user) {
       return Boolean(user && user.isGuest);
@@ -2648,20 +2630,14 @@
         const setCount = setsPerMuscle[muscleName] || 0;
         const stimPct = calculateStimulationPercent(setCount);
 
-        zoneEl.classList.remove("heat-active", "day-preview");
+        zoneEl.classList.remove("heat-active");
         zoneEl.style.removeProperty("--heat-opacity");
-        zoneEl.style.removeProperty("--heat-scale");
-        zoneEl.style.removeProperty("--heat-speed");
 
         if (setCount > 0 && stimPct > 0) {
           const intensity = stimPct / 100;
-          const opacity = (0.58 + intensity * 0.42).toFixed(2);
-          const scale = (1.02 + intensity * 0.06).toFixed(2);
-          const speed = (2.2 - intensity * 0.9).toFixed(2);
+          const opacity = (0.55 + intensity * 0.45).toFixed(2);
           zoneEl.classList.add("heat-active");
           zoneEl.style.setProperty("--heat-opacity", opacity);
-          zoneEl.style.setProperty("--heat-scale", scale);
-          zoneEl.style.setProperty("--heat-speed", `${speed}s`);
         }
       });
 
@@ -2674,7 +2650,7 @@
             const widthPct = setCount > 0 ? stimPct : 0;
 
             return `
-              <div class="impact-bar-item${isTarget ? " is-target" : ""}">
+              <div class="impact-bar-item">
                 <div class="impact-bar-top">
                   <div class="impact-muscle-label">
                     <span>${escapeHtml(muscleName)}</span>
@@ -2857,26 +2833,6 @@
       return "Last 1 Month";
     }
 
-    function triggerMuscleFlexBurst() {
-      if (muscleRingCard) {
-        muscleRingCard.classList.remove("flex-burst");
-        void muscleRingCard.offsetWidth;
-        muscleRingCard.classList.add("flex-burst");
-      }
-      if (heatmapCard) {
-        heatmapCard.classList.remove("flex-burst");
-        void heatmapCard.offsetWidth;
-        heatmapCard.classList.add("flex-burst");
-      }
-      if (muscleBurstTimer) {
-        clearTimeout(muscleBurstTimer);
-      }
-      muscleBurstTimer = setTimeout(() => {
-        if (muscleRingCard) muscleRingCard.classList.remove("flex-burst");
-        if (heatmapCard) heatmapCard.classList.remove("flex-burst");
-      }, 780);
-    }
-
     function updateDashboardVisuals() {
       updateTodayMuscleHeatmap();
 
@@ -2904,13 +2860,6 @@
       muscleRingPct.textContent = `${musclePct}%`;
       weeklyMuscleText.textContent = `${formattedMuscle} / ${WEEKLY_MUSCLE_CAP_G}g`;
       weeklySetsText.textContent = `${weeklySets} ${weeklySets === 1 ? "set" : "sets"} (Mon–Sun)`;
-
-      if (muscleRingCard) {
-        const durationSec = (3.4 - muscleRatio * 1.6).toFixed(2);
-        const pumpScale = (1.06 + muscleRatio * 0.1).toFixed(2);
-        muscleRingCard.style.setProperty("--pump-duration", `${durationSec}s`);
-        muscleRingCard.style.setProperty("--pump-scale", pumpScale);
-      }
     }
 
     function escapeHtml(str) {
@@ -2999,11 +2948,11 @@
         (exName) => Boolean(userExerciseSettings.hiddenExercises[`${activeDay}::${exName}`])
       );
       if (restoreDefaultExercisesBtn) {
-        restoreDefaultExercisesBtn.style.display = hasHiddenInDay ? "inline-block" : "none";
+        restoreDefaultExercisesBtn.style.display = hasHiddenInDay ? "inline-flex" : "none";
       }
 
       if (activeExercises.length === 0) {
-        managerExerciseChipList.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);">No exercises left for ${escapeHtml(activeDay)}. Add one above or restore defaults.</span>`;
+        managerExerciseChipList.innerHTML = `<span style="font-size:0.82rem;color:var(--muted);">No exercises left for ${escapeHtml(activeDay)}. Add one above or restore defaults.</span>`;
         return;
       }
 
@@ -3023,11 +2972,13 @@
                 data-remove-day="${escapeHtml(activeDay)}"
                 title="Remove ${escapeHtml(exName)}"
                 aria-label="Remove ${escapeHtml(exName)}"
-              >&times;</button>
+              ><i data-lucide="x" style="width:13px;height:13px;"></i></button>
             </span>
           `;
         })
         .join("");
+
+      renderLucideIcons();
     }
 
     function setExerciseManagerOpen(isOpen) {
@@ -3120,7 +3071,10 @@
       const streakCount = calculateWorkoutStreak(activeDates, todayIso);
       const activeWeekCount = weekDays.filter((d) => activeDates.has(d.iso)).length;
 
-      streakBadgeText.textContent = `🔥 ${streakCount}-${streakCount === 1 ? "Day" : "Days"} Streak`;
+      streakBadgeText.innerHTML = `
+        <i data-lucide="flame" class="streak-flame-icon" style="width:20px;height:20px;"></i>
+        <span>${streakCount}-${streakCount === 1 ? "Day" : "Days"} Streak</span>
+      `;
       streakWeekSummaryText.textContent = `${activeWeekCount} / 7 days active this week`;
 
       weekDaysStrip.innerHTML = weekDays
@@ -3131,6 +3085,10 @@
           if (isActiveDay) classes.push("is-active-day");
           if (isToday) classes.push("is-today");
 
+          const statusContent = isActiveDay
+            ? `<i data-lucide="check" style="width:14px;height:14px;"></i>`
+            : `<i data-lucide="minus" style="width:12px;height:12px;"></i>`;
+
           return `
             <button
               type="button"
@@ -3140,11 +3098,13 @@
               aria-label="${escapeHtml(`${dayObj.label} ${isActiveDay ? "completed" : "no workout"}`)}"
             >
               <span class="week-day-code">${escapeHtml(dayObj.label)}</span>
-              <span class="week-day-circle">${isActiveDay ? "✓" : "·"}</span>
+              <span class="week-day-circle">${statusContent}</span>
             </button>
           `;
         })
         .join("");
+
+      renderLucideIcons();
     }
 
     function openShareModal(sessionKey) {
@@ -3180,14 +3140,20 @@
 
       if (summary.prs.length > 0) {
         sharePrsSection.style.display = "block";
-        sharePrsList.innerHTML = summary.prs.map((p) => `🏆 ${escapeHtml(p)}`).join("<br>");
+        sharePrsList.innerHTML = summary.prs
+          .map((p) => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><i data-lucide="trophy" style="width:14px;height:14px;color:#fbbf24;flex-shrink:0;"></i><span>${escapeHtml(p)}</span></div>`)
+          .join("");
       } else {
         sharePrsSection.style.display = "none";
         sharePrsList.innerHTML = "";
       }
 
-      copyShareSummaryBtn.textContent = "Copy Flex Summary";
+      copyShareSummaryBtn.innerHTML = `
+        <i data-lucide="copy" style="width:17px;height:17px;"></i>
+        <span>Copy Summary</span>
+      `;
       shareModalBackdrop.classList.add("open");
+      renderLucideIcons();
     }
 
     function closeShareModal() {
@@ -3203,16 +3169,16 @@
         ? `${summary.totalVolumeKg} kg`
         : `${summary.totalVolumeKg.toFixed(1)} kg`;
       const lines = [
-        `🔥 PPL Workout Flex — ${summary.dateLabel} (${summary.primaryDay} Day)`,
+        `PPL Workout Summary — ${summary.dateLabel} (${summary.primaryDay} Day)`,
         `Volume: ${volStr} | Sets: ${summary.totalSets}`
       ];
       if (summary.topLifts.length > 0) {
         lines.push("Top Lifts:");
-        summary.topLifts.forEach((l) => lines.push(`• ${l.exercise}: ${l.bestLabel}`));
+        summary.topLifts.forEach((l) => lines.push(`- ${l.exercise}: ${l.bestLabel}`));
       }
       if (summary.prs.length > 0) {
         lines.push("PRs:");
-        summary.prs.forEach((p) => lines.push(`🏆 ${p}`));
+        summary.prs.forEach((p) => lines.push(`* ${p}`));
       }
       return lines.join("\n");
     }
@@ -3290,12 +3256,12 @@
 
           if (currTop.weightKg > 0 && prevTop.weightKg > 0 && currTop.weightKg > prevTop.weightKg) {
             const diffKg = Number((currTop.weightKg - prevTop.weightKg).toFixed(1));
-            sessionOverloadBadgeByKey.set(`${currDate}::${exName}`, `+${diffKg} kg ↑`);
+            sessionOverloadBadgeByKey.set(`${currDate}::${exName}`, `+${diffKg} kg`);
           } else if (currTop.reps > prevTop.reps && currTop.weightKg >= prevTop.weightKg) {
             const diffReps = currTop.reps - prevTop.reps;
             sessionOverloadBadgeByKey.set(
               `${currDate}::${exName}`,
-              `+${diffReps} ${diffReps === 1 ? "Rep" : "Reps"} ↑`
+              `+${diffReps} ${diffReps === 1 ? "Rep" : "Reps"}`
             );
           }
         }
@@ -3404,7 +3370,7 @@
 
               const overloadPillText = sessionOverloadBadgeByKey.get(`${session.date}::${exName}`);
               const overloadBadgeHtml = overloadPillText
-                ? `<span class="overload-pill">${escapeHtml(overloadPillText)}</span>`
+                ? `<span class="overload-pill"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i><span>${escapeHtml(overloadPillText)}</span></span>`
                 : "";
               const e1rmBadgeHtml =
                 best1RMInBlock > 0
@@ -3422,7 +3388,7 @@
                         <span class="set-num-badge">#${escapeHtml(s.set || 1)}</span>
                         <span class="set-load-text">${escapeHtml(formattedLoad)}</span>
                         <span class="set-reps-text">&times; ${escapeHtml(String(repsNum))} reps</span>
-                        ${isPr ? `<span class="pr-gold-badge">🏆 PR</span>` : ""}
+                        ${isPr ? `<span class="pr-gold-badge"><i data-lucide="trophy" style="width:12px;height:12px;"></i><span>PR</span></span>` : ""}
                       </div>
                       <button
                         type="button"
@@ -3430,7 +3396,7 @@
                         data-delete-id="${escapeHtml(s.id)}"
                         title="Delete set"
                         aria-label="Delete set ${escapeHtml(s.set || 1)} of ${escapeHtml(exName)}"
-                      >&times;</button>
+                      ><i data-lucide="trash-2" style="width:15px;height:15px;"></i></button>
                     </div>
                   `;
                 })
@@ -3470,7 +3436,7 @@
             <div class="session-card${isCollapsed ? " collapsed" : ""}" data-session-date="${escapeHtml(session.date)}">
               <div class="session-card-header" data-toggle-session="${escapeHtml(sessionKey)}">
                 <div class="session-header-left">
-                  <span class="session-chevron">&#9662;</span>
+                  <span class="session-chevron"><i data-lucide="chevron-down" style="width:18px;height:18px;"></i></span>
                   <span class="session-date-title">${escapeHtml(dateTitleText)}</span>
                   <span class="badge badge-${escapeHtml(primaryDay)}">${escapeHtml(primaryDay)}</span>
                 </div>
@@ -3485,8 +3451,8 @@
                     data-share-session="${escapeHtml(sessionKey)}"
                     title="Share workout summary card"
                   >
-                    <span>⚡</span>
-                    <span>Share Flex</span>
+                    <i data-lucide="share" style="width:14px;height:14px;"></i>
+                    <span>Share</span>
                   </button>
                 </div>
               </div>
@@ -3495,6 +3461,8 @@
           `;
         })
         .join("");
+
+      renderLucideIcons();
     }
 
     function refreshAllDataViews(preferredExercise) {
@@ -3505,6 +3473,7 @@
       if (activeTab === "progress") {
         renderProgressCharts();
       }
+      renderLucideIcons();
     }
 
     function populateProgressionLiftSelect() {
@@ -3580,8 +3549,8 @@
                   data: barValues,
                   backgroundColor: barColors,
                   borderColor: barColors,
-                  borderWidth: 1,
-                  borderRadius: 6
+                  borderWidth: 0,
+                  borderRadius: 8
                 }
               ]
             },
@@ -3591,10 +3560,10 @@
               plugins: {
                 legend: { display: false },
                 tooltip: {
-                  backgroundColor: "#151519",
-                  titleColor: "#f5f5f7",
-                  bodyColor: "#e5e7eb",
-                  borderColor: "#27272d",
+                  backgroundColor: "#141417",
+                  titleColor: "#ffffff",
+                  bodyColor: "#d4d4d8",
+                  borderColor: "#26262b",
                   borderWidth: 1
                 }
               },
@@ -3606,7 +3575,7 @@
                 y: {
                   beginAtZero: true,
                   ticks: { color: "#9ca3af", precision: 0 },
-                  grid: { color: "rgba(156, 163, 175, 0.14)" }
+                  grid: { color: "rgba(156, 163, 175, 0.1)" }
                 }
               }
             }
@@ -3684,10 +3653,10 @@
                   borderColor: lineColor,
                   backgroundColor: "transparent",
                   pointBackgroundColor: lineColor,
-                  pointBorderColor: "#151519",
+                  pointBorderColor: "#1a1a1d",
                   pointBorderWidth: 2,
                   pointRadius: 5,
-                  pointHoverRadius: 7,
+                  pointHoverRadius: 6,
                   borderWidth: 3,
                   tension: 0,
                   fill: false
@@ -3700,13 +3669,13 @@
               plugins: {
                 legend: {
                   display: true,
-                  labels: { color: "#d4d4d8", font: { size: 12 } }
+                  labels: { color: "#d4d4d8", font: { size: 12, weight: "600" } }
                 },
                 tooltip: {
-                  backgroundColor: "#151519",
-                  titleColor: "#f5f5f7",
-                  bodyColor: "#e5e7eb",
-                  borderColor: "#27272d",
+                  backgroundColor: "#141417",
+                  titleColor: "#ffffff",
+                  bodyColor: "#d4d4d8",
+                  borderColor: "#26262b",
                   borderWidth: 1
                 }
               },
@@ -3718,7 +3687,7 @@
                 y: {
                   beginAtZero: true,
                   ticks: { color: "#9ca3af" },
-                  grid: { color: "rgba(156, 163, 175, 0.14)" }
+                  grid: { color: "rgba(156, 163, 175, 0.1)" }
                 }
               }
             }
@@ -3744,6 +3713,7 @@
         populateProgressionLiftSelect();
         renderProgressCharts();
       }
+      renderLucideIcons();
     }
 
     function subscribeToUserExerciseSettings(user) {
@@ -3802,8 +3772,7 @@
       if (isGuestUser(user)) {
         const stored = loadGuestLogs();
         allLogs = stored.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
-        syncStatus.textContent = "● Guest local";
-        syncStatus.style.color = "#ff9c75";
+        setSyncStatus("Guest local", "#ff9c75");
         refreshAllDataViews();
         return;
       }
@@ -3823,14 +3792,12 @@
             ...d.data()
           }));
           allLogs = docs.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
-          syncStatus.textContent = "● Cloud synced";
-          syncStatus.style.color = "#34d399";
+          setSyncStatus("Cloud synced", "#34d399");
           refreshAllDataViews();
         },
         (err) => {
           console.error("Firestore snapshot error:", err);
-          syncStatus.textContent = "● Sync error";
-          syncStatus.style.color = "#f59e0b";
+          setSyncStatus("Sync error", "#f59e0b");
           historyContainer.innerHTML = `<div class="empty-state">Unable to load your cloud workouts. Check your connection and Firestore security rules.</div>`;
         }
       );
@@ -3845,7 +3812,7 @@
           ? "Guest Mode"
           : (user.displayName ? `${user.displayName} (${user.email || ""})` : (user.email || user.uid));
         userBadge.style.display = "inline-block";
-        signOutBtn.style.display = "inline-block";
+        signOutBtn.style.display = "inline-flex";
         authError.textContent = "";
         setActiveTab(activeTab);
         setInput.value = "1";
@@ -3872,9 +3839,9 @@
         userBadge.textContent = "";
         userBadge.style.display = "none";
         signOutBtn.style.display = "none";
-        syncStatus.textContent = "● Signed out";
-        syncStatus.style.color = "#9ca3af";
+        setSyncStatus("Signed out", "#9ca3af");
       }
+      renderLucideIcons();
     }
 
     toggleExerciseManagerBtn.addEventListener("click", () => {
@@ -3981,7 +3948,7 @@
           authError.innerHTML =
             `Domain <strong>${escapeHtml(originHost)}</strong> is not authorized for Firebase Google Sign-In yet. ` +
             `Add <code>${escapeHtml(originHost)}</code> in <strong>Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains</strong>, or ` +
-            `<button type="button" id="previewGuestBtn" style="background:none;border:none;color:#ff9c75;text-decoration:underline;cursor:pointer;font:inherit;padding:0;">continue in guest mode</button>.`;
+            `<button type="button" id="previewGuestBtn" style="background:none;border:none;color:#ff5a1f;text-decoration:underline;cursor:pointer;font:inherit;padding:0;font-weight:600;">continue in guest mode</button>.`;
           const previewGuestBtn = document.getElementById("previewGuestBtn");
           if (previewGuestBtn) {
             previewGuestBtn.addEventListener("click", () => {
@@ -4071,11 +4038,9 @@
         }
 
         setInput.value = String(setNum + 1);
-        triggerMuscleFlexBurst();
       } catch (err) {
         console.error("Error saving workout:", err);
-        syncStatus.textContent = "● Offline / Save error";
-        syncStatus.style.color = "#f59e0b";
+        setSyncStatus("Offline / Save error", "#f59e0b");
       } finally {
         addEntryBtn.disabled = false;
       }
@@ -4145,26 +4110,32 @@
     copyShareSummaryBtn.addEventListener("click", async () => {
       if (!activeShareSummary) return;
       const text = buildSharePlainText(activeShareSummary);
+      let copied = false;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);
-          copyShareSummaryBtn.textContent = "Copied to Clipboard ✓";
-          return;
+          copied = true;
         }
       } catch (err) {
-        // Fallback below
+        copied = false;
       }
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        copyShareSummaryBtn.textContent = "Copied to Clipboard ✓";
-      } catch (err) {
-        copyShareSummaryBtn.textContent = "Ready to Screenshot";
+      if (!copied) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          copied = true;
+        } catch (err) {
+          copied = false;
+        }
       }
+      copyShareSummaryBtn.innerHTML = copied
+        ? `<i data-lucide="check" style="width:17px;height:17px;"></i><span>Copied to Clipboard</span>`
+        : `<i data-lucide="check" style="width:17px;height:17px;"></i><span>Ready to Share</span>`;
+      renderLucideIcons();
     });
 
     navHomeBtn.addEventListener("click", () => setActiveTab("home"));
@@ -4220,6 +4191,7 @@
       populateExerciseFilter(true);
       populateProgressionLiftSelect();
       updateDashboardVisuals();
+      renderLucideIcons();
 
       try {
         const app = initializeApp(firebaseConfig);
@@ -4239,8 +4211,7 @@
       } catch (err) {
         console.error("Firebase init error:", err);
         cloudAvailable = false;
-        syncStatus.textContent = "● Offline mode";
-        syncStatus.style.color = "#f59e0b";
+        setSyncStatus("Offline mode", "#f59e0b");
       }
     }
 
