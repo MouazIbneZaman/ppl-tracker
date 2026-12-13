@@ -1,18 +1,37 @@
-{
-  "name": "PPL Workout Tracker",
-  "short_name": "PPL Tracker",
-  "id": "/ppl-tracker/",
-  "start_url": "/ppl-tracker/",
-  "scope": "/ppl-tracker/",
-  "display": "standalone",
-  "background_color": "#0b0b0d",
-  "theme_color": "#ff5a1f",
-  "icons": [
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0b0d'/%3E%3Cpath d='M120 216h48v80h-48zm224 0h48v80h-48zM80 236h32v40H80zm320 0h32v40h-32zM176 244h160v24H176z' fill='%23ff5a1f'/%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
-}
+const CACHE_NAME = "ppl-tracker-v4";
+const STATIC_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon.png"
+];
+
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && new URL(event.request.url).origin === self.location.origin) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
+  );
+});
