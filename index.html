@@ -9,8 +9,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PPL Tracker" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1649,7 +1647,7 @@
 </head>
 <body>
   <div class="container">
-    <header id="appHeader">
+    <header id="appHeader" style="display: none;">
       <div class="brand-title-wrap">
         <div class="brand-mark" aria-hidden="true">PPL</div>
         <h1>
@@ -1667,7 +1665,7 @@
       </div>
     </header>
 
-    <div class="card auth-gate" id="authGate">
+    <div class="card auth-gate" id="authGate" style="display: none;">
       <div class="section-kicker" style="margin-bottom: 6px;">Push &bull; Pull &bull; Legs</div>
       <h2>Sign in to Your Workout Log</h2>
       <p>Sign in with your Google account to sync your personal Push / Pull / Legs sessions securely in the cloud, or log right away as a guest.</p>
@@ -2093,7 +2091,7 @@
         </div>
 
         <div id="historyContainer">
-          <div class="empty-state">Loading cloud workouts...</div>
+          <div class="empty-state">No workout entries found.</div>
         </div>
       </section>
 
@@ -2207,17 +2205,6 @@
   </div>
 
   <script>
-    if (
-      "serviceWorker" in navigator &&
-      (window.location.protocol === "https:" || window.location.protocol === "http:")
-    ) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.warn("Service Worker registration skipped:", err);
-        });
-      });
-    }
-
     async function requestBackgroundWorkoutSync() {
       try {
         if (!("serviceWorker" in navigator)) return;
@@ -2226,7 +2213,7 @@
           await reg.sync.register("ppl-sync-workouts");
         }
       } catch (err) {
-        // Background Sync API fallback handled via online event
+        // Fallback handled via online event
       }
     }
   </script>
@@ -2327,9 +2314,9 @@
       "85 kg", "90 kg", "95 kg", "100 kg"
     ];
 
+    const LOCAL_USER_SESSION_KEY = "ppl_local_user_session_v1";
     const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
     const GUEST_SETTINGS_KEY = "ppl_guest_exercise_settings_v1";
-    const LOCAL_SESSION_USER_KEY = "ppl_local_session_user_v1";
     const LOCAL_CACHE_PREFIX = "ppl_local_workouts_cache_";
     const SYNC_QUEUE_STORAGE_KEY = "ppl_sync_queue_v1";
     const OUTBOX_DB_NAME = "ppl_offline_sync_db";
@@ -2348,7 +2335,6 @@
     let activeTab = "home";
     let selectedTimeframe = "1m";
     let selectedProgressionLift = "ALL";
-    let isCheckingAuth = false;
     let currentUser = null;
     let unsubscribeWorkouts = null;
     let unsubscribeUserSettings = null;
@@ -2449,6 +2435,62 @@
       }
     }
 
+    function readLocalUserSession() {
+      try {
+        const raw = localStorage.getItem(LOCAL_USER_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.uid) {
+          return parsed;
+        }
+        return null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function writeLocalUserSession(user) {
+      try {
+        if (!user) {
+          localStorage.removeItem(LOCAL_USER_SESSION_KEY);
+          return;
+        }
+        localStorage.setItem(
+          LOCAL_USER_SESSION_KEY,
+          JSON.stringify({
+            uid: user.uid,
+            displayName: user.displayName || "",
+            email: user.email || "",
+            isGuest: Boolean(user.isGuest)
+          })
+        );
+      } catch (err) {
+        // Ignore storage write errors
+      }
+    }
+
+    function renderMainApp() {
+      if (appHeader) appHeader.style.display = "flex";
+      if (authGate) authGate.style.display = "none";
+      if (trackerApp) trackerApp.style.display = "block";
+    }
+
+    function renderLoginScreen() {
+      if (appHeader) appHeader.style.display = "none";
+      if (trackerApp) trackerApp.style.display = "none";
+      if (authGate) authGate.style.display = "block";
+    }
+
+    function runAuthGateInitialCheck() {
+      const localUser = readLocalUserSession();
+      if (localUser) {
+        renderMainApp();
+        return localUser;
+      }
+      renderLoginScreen();
+      return null;
+    }
+
     function setSyncStatus(labelText, colorHex) {
       if (!syncStatus) return;
       const cleanLabel = String(labelText || "").replace(/^●\s*/, "");
@@ -2514,41 +2556,6 @@
 
     function isGuestUser(user) {
       return Boolean(user && user.isGuest);
-    }
-
-    function readLocalSessionUser() {
-      try {
-        const raw = localStorage.getItem(LOCAL_SESSION_USER_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.uid) return null;
-        return {
-          uid: String(parsed.uid),
-          displayName: parsed.displayName ? String(parsed.displayName) : "",
-          email: parsed.email ? String(parsed.email) : "",
-          isGuest: Boolean(parsed.isGuest)
-        };
-      } catch (err) {
-        return null;
-      }
-    }
-
-    function writeLocalSessionUser(user) {
-      try {
-        if (!user || !user.uid) {
-          localStorage.removeItem(LOCAL_SESSION_USER_KEY);
-          return;
-        }
-        const payload = {
-          uid: String(user.uid),
-          displayName: user.displayName ? String(user.displayName) : "",
-          email: user.email ? String(user.email) : "",
-          isGuest: Boolean(user.isGuest)
-        };
-        localStorage.setItem(LOCAL_SESSION_USER_KEY, JSON.stringify(payload));
-      } catch (err) {
-        console.warn("Unable to save local user session:", err);
-      }
     }
 
     function getLocalWorkoutsCacheKey(userId) {
@@ -4033,9 +4040,9 @@
     function setActiveTab(tabName) {
       const valid = ["home", "history", "progress"].includes(tabName) ? tabName : "home";
       activeTab = valid;
-      homeTabSection.style.display = activeTab === "home" ? "block" : "none";
-      historyTabSection.style.display = activeTab === "history" ? "block" : "none";
-      progressTabSection.style.display = activeTab === "progress" ? "block" : "none";
+      if (homeTabSection) homeTabSection.style.display = activeTab === "home" ? "block" : "none";
+      if (historyTabSection) historyTabSection.style.display = activeTab === "history" ? "block" : "none";
+      if (progressTabSection) progressTabSection.style.display = activeTab === "progress" ? "block" : "none";
 
       navHomeBtn.classList.toggle("active", activeTab === "home");
       navHistoryBtn.classList.toggle("active", activeTab === "history");
@@ -4170,14 +4177,11 @@
     }
 
     async function applyAuthState(user) {
-      isCheckingAuth = false;
       currentUser = user;
-      if (appHeader) appHeader.style.display = "flex";
+      writeLocalUserSession(user);
 
       if (user) {
-        writeLocalSessionUser(user);
-        authGate.style.display = "none";
-        trackerApp.style.display = "block";
+        renderMainApp();
         userBadge.textContent = isGuestUser(user)
           ? "Guest Mode"
           : (user.displayName ? `${user.displayName} (${user.email || ""})` : (user.email || user.uid));
@@ -4187,6 +4191,24 @@
         setActiveTab(activeTab);
         setInput.value = "1";
         populateRepsOptions(10);
+
+        if (isGuestUser(user)) {
+          const stored = loadGuestLogs();
+          cloudLogs = stored.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+          rebuildMergedLogs();
+          userExerciseSettings = loadGuestExerciseSettings();
+          refreshAllDataViews();
+        } else {
+          const cached = readLocalWorkoutsCache(user.uid);
+          const queued = readSyncQueueFromLocalStorage().filter((item) => item.userId === user.uid);
+          if (cached.length > 0 || queued.length > 0) {
+            cloudLogs = cached;
+            pendingOutboxLogs = queued;
+            rebuildMergedLogs();
+            refreshAllDataViews();
+          }
+        }
+
         await refreshPendingOutboxState();
         subscribeToUserExerciseSettings(user);
         subscribeToUserWorkouts(user);
@@ -4194,7 +4216,6 @@
           flushOutboxQueue(false);
         }
       } else {
-        writeLocalSessionUser(null);
         if (unsubscribeWorkouts) {
           unsubscribeWorkouts();
           unsubscribeWorkouts = null;
@@ -4210,8 +4231,7 @@
         setExerciseManagerOpen(false);
         closeShareModal();
         updateDashboardVisuals();
-        authGate.style.display = "block";
-        trackerApp.style.display = "none";
+        renderLoginScreen();
         userBadge.textContent = "";
         userBadge.style.display = "none";
         signOutBtn.style.display = "none";
@@ -4357,12 +4377,12 @@
     signOutBtn.addEventListener("click", async () => {
       signOutBtn.disabled = true;
       try {
-        writeLocalSessionUser(null);
-        const wasGuest = isGuestUser(currentUser);
-        if (!wasGuest && auth) {
+        if (isGuestUser(currentUser)) {
+          applyAuthState(null);
+        } else if (auth) {
           await signOut(auth);
+          applyAuthState(null);
         }
-        applyAuthState(null);
       } catch (err) {
         console.error("Sign-out error:", err);
         applyAuthState(null);
@@ -4374,8 +4394,7 @@
     workoutForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!currentUser) {
-        authGate.style.display = "block";
-        trackerApp.style.display = "none";
+        renderLoginScreen();
         return;
       }
 
@@ -4599,33 +4618,48 @@
     }
 
     function initApp() {
-      isCheckingAuth = false;
       const { dateStr, weekday } = getTodayInfo();
       todayBadge.textContent = `${weekday}, ${dateStr}`;
-      setActiveTab("home");
       populateRepsOptions(10);
       populateExercises();
       populateExerciseFilter(true);
       populateProgressionLiftSelect();
-      updateDashboardVisuals();
-      updateWorkoutBackupStatus(false);
-      renderLucideIcons();
 
-      const localUser = readLocalSessionUser();
-      if (localUser) {
-        currentUser = localUser;
-        if (isGuestUser(localUser)) {
+      const initialLocalUser = runAuthGateInitialCheck();
+      if (initialLocalUser) {
+        currentUser = initialLocalUser;
+        setActiveTab("home");
+        userBadge.textContent = isGuestUser(initialLocalUser)
+          ? "Guest Mode"
+          : (initialLocalUser.displayName
+              ? `${initialLocalUser.displayName} (${initialLocalUser.email || ""})`
+              : (initialLocalUser.email || initialLocalUser.uid));
+        userBadge.style.display = "inline-block";
+        signOutBtn.style.display = "inline-block";
+
+        if (isGuestUser(initialLocalUser)) {
+          cloudLogs = loadGuestLogs().sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
           userExerciseSettings = loadGuestExerciseSettings();
-          cloudLogs = loadGuestLogs();
+          rebuildMergedLogs();
+          setSyncStatus("● Guest local", "#ff5a1f");
         } else {
-          cloudLogs = readLocalWorkoutsCache(localUser.uid);
+          cloudLogs = readLocalWorkoutsCache(initialLocalUser.uid);
+          pendingOutboxLogs = readSyncQueueFromLocalStorage().filter(
+            (item) => item.userId === initialLocalUser.uid
+          );
+          rebuildMergedLogs();
+          setSyncStatus("● Connecting...", "#34d399");
         }
-        pendingOutboxLogs = readSyncQueueFromLocalStorage();
-        rebuildMergedLogs();
-        applyAuthState(localUser);
+
+        refreshAllDataViews();
+        updateDashboardVisuals();
+        updateWorkoutBackupStatus(false);
       } else {
-        applyAuthState(null);
+        updateDashboardVisuals();
+        updateWorkoutBackupStatus(false);
       }
+
+      renderLucideIcons();
 
       try {
         const app = initializeApp(firebaseConfig);
@@ -4635,19 +4669,24 @@
         workoutsCol = collection(db, "workouts");
         cloudAvailable = true;
 
-        onAuthStateChanged(auth, (user) => {
-          if (user) {
-            applyAuthState(user);
-          } else if (isGuestUser(currentUser)) {
-            applyAuthState(currentUser);
-          } else if (!localUser) {
+        onAuthStateChanged(auth, (firebaseUser) => {
+          if (firebaseUser) {
+            applyAuthState({
+              uid: firebaseUser.uid,
+              displayName: firebaseUser.displayName || "",
+              email: firebaseUser.email || "",
+              isGuest: false
+            });
+          } else if (!currentUser || !isGuestUser(currentUser)) {
             applyAuthState(null);
           }
         });
       } catch (err) {
         console.error("Firebase init error:", err);
         cloudAvailable = false;
-        setSyncStatus("● Offline mode", "#f59e0b");
+        if (currentUser) {
+          setSyncStatus("● Offline mode", "#f59e0b");
+        }
       }
     }
 
