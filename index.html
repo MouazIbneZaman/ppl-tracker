@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PPL Workout Tracker PWA</title>
+  <!-- PWA Manifest & Mobile Web App Meta Tags -->
+  <meta name="theme-color" content="#ff5a1f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PPL Tracker" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -2194,6 +2203,17 @@
     </div>
   </div>
 
+  <!-- Service Worker Registration for PWA Installability -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.error("Service Worker registration failed:", err);
+        });
+      });
+    }
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import {
@@ -2573,7 +2593,6 @@
       return { heatmapMuscle: "Chest", chartGroup: "Chest" };
     }
 
-    // 12 sets per muscle group = 100% (4 sets = 33%, 6 sets = 50%, 12 sets = 100%)
     function calculateStimulationPercent(setsCount) {
       if (!setsCount || setsCount <= 0) return 0;
       return Math.min(100, Math.round((setsCount / MUSCLE_BAR_MAX_SETS) * 100));
@@ -2589,7 +2608,6 @@
       return baseTargets;
     }
 
-    // Only muscles with > 0 sets logged today light up in burnt orange (#ff5a1f)
     function updateTodayMuscleHeatmap() {
       const { dateStr: todayIso } = getTodayInfo();
       const selectedDay = daySelect ? daySelect.value : "Push";
@@ -2965,7 +2983,6 @@
       else customExerciseMuscleSelect.value = "Legs";
     }
 
-    // Render removable exercise chips for managerSelectedDay (independently switchable via Manage panel Day dropdown)
     function renderExerciseManagerList() {
       if (!managerExerciseChipList) return;
       const activeDay = ["Push", "Pull", "Legs"].includes(managerSelectedDay)
@@ -3869,7 +3886,6 @@
       setExerciseManagerOpen(false);
     });
 
-    // When changing Day inside the Manage panel, immediately switch managerSelectedDay and refresh the pill list
     customExerciseDaySelect.addEventListener("change", () => {
       managerSelectedDay = customExerciseDaySelect.value || "Push";
       syncDefaultMuscleForManagerDay();
@@ -4138,7 +4154,17 @@
       } catch (err) {
         // Fallback below
       }
-      copyShareSummaryBtn.textContent = "Ready to Screenshot";
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        copyShareSummaryBtn.textContent = "Copied to Clipboard ✓";
+      } catch (err) {
+        copyShareSummaryBtn.textContent = "Ready to Screenshot";
+      }
     });
 
     navHomeBtn.addEventListener("click", () => setActiveTab("home"));
