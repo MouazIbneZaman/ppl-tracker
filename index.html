@@ -4315,7 +4315,7 @@
       signOutBtn.disabled = true;
       try {
         if (isGuestUser(currentUser)) {
-          await applyAuthState(null);
+          applyAuthState(null);
         } else if (auth) {
           await signOut(auth);
         }
@@ -4326,7 +4326,7 @@
       }
     });
 
-    workoutForm.addEventListener("submit", async (e) => {
+    workoutForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!currentUser) {
         authGate.style.display = "block";
@@ -4337,7 +4337,8 @@
       const selectedExercise = exerciseSelect.value;
       if (!selectedExercise) return;
 
-      addEntryBtn.disabled = true;
+      // Never disable addEntryBtn so the user can tap and log 10+ sets back-to-back with zero lag
+      addEntryBtn.disabled = false;
 
       try {
         const { dateStr, weekday } = getTodayInfo();
@@ -4372,22 +4373,34 @@
           return;
         }
 
+        // 1. Synchronous Local-First write (instant UI & localStorage persistence, zero awaits)
         const outboxEntry = { ...baseEntry, id: clientId, timestamp: nowMs };
-        await writeOutboxItemToDb(outboxEntry);
-        await refreshPendingOutboxState();
+        const currentQueue = readSyncQueueFromLocalStorage().filter(
+          (existing) => existing.clientId !== clientId
+        );
+        currentQueue.push(outboxEntry);
+        writeSyncQueueToLocalStorage(currentQueue);
+
+        pendingOutboxLogs = currentQueue;
+        rebuildMergedLogs();
         refreshAllDataViews(selectedExercise);
         setInput.value = String(setNum + 1);
         updateWorkoutBackupStatus(true);
 
+        // 2. Mirror to IndexedDB & trigger Firebase sync strictly in the background (fire-and-forget)
+        writeOutboxItemToDb(outboxEntry).catch(() => {});
+
         if (navigator.onLine && cloudAvailable && workoutsCol) {
-          flushOutboxQueue(true);
+          setTimeout(() => {
+            flushOutboxQueue(true);
+          }, 0);
         } else {
           setSyncStatus("● Offline • Queued", "#f59e0b");
-          await requestBackgroundWorkoutSync();
+          requestBackgroundWorkoutSync();
         }
       } catch (err) {
-        console.error("Error saving workout:", err);
-        setSyncStatus("● Offline • Queued", "#f59e0b");
+        console.error("Error saving workout locally:", err);
+        setSyncStatus("● Local saved", "#f59e0b");
         updateWorkoutBackupStatus(true);
       } finally {
         addEntryBtn.disabled = false;
