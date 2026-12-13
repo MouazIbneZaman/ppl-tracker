@@ -196,6 +196,7 @@
       align-items: center;
       margin-bottom: 16px;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .section-kicker {
@@ -1223,7 +1224,6 @@
       text-transform: uppercase;
     }
 
-    /* Flat minimalist line-art muscle figure (no glow or pulse animations) */
     .body-3d-shell {
       fill: #1c1c21;
       stroke: #3a3a42;
@@ -1558,7 +1558,7 @@
       color: var(--accent);
     }
 
-    /* Simple Backup Indicator & Notification Toast */
+    /* Backup Indicator & Notification Toast */
     .backup-pill {
       display: inline-flex;
       align-items: center;
@@ -2175,6 +2175,8 @@
         </div>
       </nav>
     </div>
+  </div>
+
   <div class="backup-toast" id="backupToast" role="status" aria-live="polite"></div>
 
   <div class="share-modal-backdrop" id="shareModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="shareHeroDate">
@@ -2227,7 +2229,7 @@
     </div>
   </div>
 
-  <!-- Service Worker Registration for PWA Installability -->
+  <!-- Service Worker Registration & Background Sync Trigger -->
   <script>
     if (
       "serviceWorker" in navigator &&
@@ -2238,6 +2240,18 @@
           console.warn("Service Worker registration skipped:", err);
         });
       });
+    }
+
+    async function requestBackgroundWorkoutSync() {
+      try {
+        if (!("serviceWorker" in navigator)) return;
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.sync && typeof reg.sync.register === "function") {
+          await reg.sync.register("ppl-sync-workouts");
+        }
+      } catch (err) {
+        // Background Sync API is optional across browsers; online listener handles fallback
+      }
     }
   </script>
 
@@ -2339,8 +2353,14 @@
 
     const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
     const GUEST_SETTINGS_KEY = "ppl_guest_exercise_settings_v1";
+    const OUTBOX_DB_NAME = "ppl_offline_sync_db";
+    const OUTBOX_STORE_NAME = "workout_outbox";
 
     let allLogs = [];
+    let cloudLogs = [];
+    let pendingOutboxLogs = [];
+    let isFlushingOutbox = false;
+    let backupToastTimer = null;
     let userExerciseSettings = {
       customExercises: [],
       hiddenExercises: {}
@@ -2383,11 +2403,9 @@
     const navHomeBtn = document.getElementById("navHomeBtn");
     const navHistoryBtn = document.getElementById("navHistoryBtn");
     const navProgressBtn = document.getElementById("navProgressBtn");
-    const heatmapCard = document.getElementById("heatmapCard");
     const todayImpactSummary = document.getElementById("todayImpactSummary");
     const heatmapDayTargetBadge = document.getElementById("heatmapDayTargetBadge");
     const todayImpactBarsList = document.getElementById("todayImpactBarsList");
-    const muscleRingCard = document.getElementById("muscleRingCard");
     const muscleRingCircle = document.getElementById("muscleRingCircle");
     const muscleRingPct = document.getElementById("muscleRingPct");
     const weeklyMuscleText = document.getElementById("weeklyMuscleText");
@@ -2397,9 +2415,6 @@
     const progressionChartSubtitle = document.getElementById("progressionChartSubtitle");
     const progressionLiftSelect = document.getElementById("progressionLiftSelect");
     const workoutForm = document.getElementById("workoutForm");
-    const workoutBackupPill = document.getElementById("workoutBackupPill");
-    const backupToast = document.getElementById("backupToast");
-    let backupToastTimer = null;
     const daySelect = document.getElementById("daySelect");
     const exerciseSelect = document.getElementById("exerciseSelect");
     const toggleExerciseManagerBtn = document.getElementById("toggleExerciseManagerBtn");
@@ -2419,6 +2434,8 @@
     const setInput = document.getElementById("setInput");
     const lastSessionText = document.getElementById("lastSessionText");
     const addEntryBtn = document.getElementById("addEntryBtn");
+    const workoutBackupPill = document.getElementById("workoutBackupPill");
+    const backupToast = document.getElementById("backupToast");
     const streakBadgeText = document.getElementById("streakBadgeText");
     const streakWeekSummaryText = document.getElementById("streakWeekSummaryText");
     const weekDaysStrip = document.getElementById("weekDaysStrip");
@@ -2438,43 +2455,221 @@
     const copyShareSummaryBtn = document.getElementById("copyShareSummaryBtn");
 
     function renderLucideIcons() {
-      try {
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
-          window.lucide.createIcons();
-        }
-      } catch (err) {
-        // Ignore icon rendering issues
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
       }
     }
 
-    function setSyncStatus(label, colorHex) {
+    function setSyncStatus(labelText, colorHex = "#34d399") {
       if (!syncStatus) return;
-      syncStatus.innerHTML = `<span class="status-dot"></span><span>${escapeHtml(label)}</span>`;
       syncStatus.style.color = colorHex;
+      syncStatus.innerHTML = `<span class="status-dot"></span><span>${escapeHtml(labelText)}</span>`;
     }
 
-    function updateWorkoutBackupStatus(isBackedUp, showNotification = false) {
-      const label = isBackedUp ? "Backed up ✓" : "Waiting to back up";
-      if (workoutBackupPill) {
-        workoutBackupPill.classList.toggle("is-backed-up", Boolean(isBackedUp));
-        workoutBackupPill.classList.toggle("is-waiting", !isBackedUp);
-        workoutBackupPill.innerHTML = isBackedUp
-          ? `<i data-lucide="cloud-check" style="width:13px;height:13px;"></i><span>Backed up ✓</span>`
-          : `<i data-lucide="clock" style="width:13px;height:13px;"></i><span>Waiting to back up</span>`;
+    function showBackupToast(message, isBackedUp) {
+      if (!backupToast) return;
+      backupToast.classList.remove("is-backed-up", "is-waiting", "show");
+      backupToast.classList.add(isBackedUp ? "is-backed-up" : "is-waiting");
+      backupToast.innerHTML = `
+        <i data-lucide="${isBackedUp ? "check-circle-2" : "clock"}" style="width:15px;height:15px;"></i>
+        <span>${escapeHtml(message)}</span>
+      `;
+      renderLucideIcons();
+      void backupToast.offsetWidth;
+      backupToast.classList.add("show");
+
+      if (backupToastTimer) {
+        clearTimeout(backupToastTimer);
       }
-      if (showNotification && backupToast) {
-        backupToast.classList.toggle("is-backed-up", Boolean(isBackedUp));
-        backupToast.classList.toggle("is-waiting", !isBackedUp);
-        backupToast.innerHTML = isBackedUp
-          ? `<i data-lucide="cloud-check" style="width:15px;height:15px;"></i><span>Backed up ✓</span>`
-          : `<i data-lucide="clock" style="width:15px;height:15px;"></i><span>Waiting to back up</span>`;
-        backupToast.classList.add("show");
-        if (backupToastTimer) clearTimeout(backupToastTimer);
-        backupToastTimer = setTimeout(() => {
-          backupToast.classList.remove("show");
-        }, 2600);
+      backupToastTimer = setTimeout(() => {
+        backupToast.classList.remove("show");
+      }, 2800);
+    }
+
+    function hasPendingCloudBackup() {
+      if (!currentUser || isGuestUser(currentUser)) return false;
+      const userPending = pendingOutboxLogs.filter((item) => item.userId === currentUser.uid);
+      return userPending.length > 0 || !navigator.onLine;
+    }
+
+    function updateWorkoutBackupStatus(showNotification = false) {
+      if (!workoutBackupPill) return;
+      const isGuest = isGuestUser(currentUser);
+      const isBackedUp = !isGuest && Boolean(currentUser) && !hasPendingCloudBackup();
+
+      workoutBackupPill.classList.toggle("is-backed-up", isBackedUp);
+      workoutBackupPill.classList.toggle("is-waiting", !isBackedUp);
+
+      if (isBackedUp) {
+        workoutBackupPill.innerHTML = `
+          <i data-lucide="check-circle-2" style="width:13px;height:13px;"></i>
+          <span>Backed up ✓</span>
+        `;
+      } else {
+        workoutBackupPill.innerHTML = `
+          <i data-lucide="clock" style="width:13px;height:13px;"></i>
+          <span>Waiting to back up</span>
+        `;
       }
       renderLucideIcons();
+
+      if (showNotification) {
+        if (isBackedUp) {
+          showBackupToast("Backed up ✓", true);
+        } else {
+          showBackupToast("Waiting to back up", false);
+        }
+      }
+    }
+
+    function openOutboxDb() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("IndexedDB unavailable"));
+          return;
+        }
+        const req = indexedDB.open(OUTBOX_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const dbInstance = req.result;
+          if (!dbInstance.objectStoreNames.contains(OUTBOX_STORE_NAME)) {
+            dbInstance.createObjectStore(OUTBOX_STORE_NAME, { keyPath: "clientId" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function readOutboxFromDb() {
+      try {
+        const dbInstance = await openOutboxDb();
+        return await new Promise((resolve, reject) => {
+          const tx = dbInstance.transaction(OUTBOX_STORE_NAME, "readonly");
+          const req = tx.objectStore(OUTBOX_STORE_NAME).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        return [];
+      }
+    }
+
+    async function writeOutboxItemToDb(item) {
+      try {
+        const dbInstance = await openOutboxDb();
+        await new Promise((resolve, reject) => {
+          const tx = dbInstance.transaction(OUTBOX_STORE_NAME, "readwrite");
+          tx.objectStore(OUTBOX_STORE_NAME).put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.warn("Outbox write warning:", err);
+      }
+    }
+
+    async function removeOutboxItemFromDb(clientId) {
+      try {
+        const dbInstance = await openOutboxDb();
+        await new Promise((resolve, reject) => {
+          const tx = dbInstance.transaction(OUTBOX_STORE_NAME, "readwrite");
+          tx.objectStore(OUTBOX_STORE_NAME).delete(clientId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.warn("Outbox delete warning:", err);
+      }
+    }
+
+    async function refreshPendingOutboxState() {
+      pendingOutboxLogs = await readOutboxFromDb();
+      rebuildMergedLogs();
+    }
+
+    function rebuildMergedLogs() {
+      if (!currentUser) {
+        allLogs = [];
+        return;
+      }
+
+      if (isGuestUser(currentUser)) {
+        allLogs = [...cloudLogs].sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+        updateWorkoutBackupStatus(false);
+        return;
+      }
+
+      const cloudClientIds = new Set(
+        cloudLogs.map((item) => item.clientId).filter(Boolean)
+      );
+      const remainingPending = pendingOutboxLogs.filter(
+        (item) => item.userId === currentUser.uid && !cloudClientIds.has(item.clientId)
+      );
+
+      allLogs = [...remainingPending, ...cloudLogs].sort(
+        (a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a)
+      );
+      updateWorkoutBackupStatus(false);
+    }
+
+    async function flushOutboxQueue(notifyOnComplete = false) {
+      if (isFlushingOutbox) return;
+      pendingOutboxLogs = await readOutboxFromDb();
+
+      if (!currentUser || isGuestUser(currentUser)) {
+        rebuildMergedLogs();
+        return;
+      }
+
+      const userQueue = pendingOutboxLogs.filter((item) => item.userId === currentUser.uid);
+      if (userQueue.length === 0) {
+        if (navigator.onLine && cloudAvailable) {
+          setSyncStatus("● Cloud synced", "#34d399");
+        }
+        updateWorkoutBackupStatus(false);
+        return;
+      }
+
+      if (!navigator.onLine || !cloudAvailable || !workoutsCol) {
+        setSyncStatus("● Offline • Queued", "#f59e0b");
+        updateWorkoutBackupStatus(false);
+        return;
+      }
+
+      isFlushingOutbox = true;
+      setSyncStatus("● Syncing...", "#fbbf24");
+
+      let syncedAny = false;
+      try {
+        for (const item of userQueue) {
+          await addDoc(workoutsCol, {
+            clientId: item.clientId,
+            userId: item.userId,
+            day: item.day,
+            exercise: item.exercise,
+            weight: item.weight,
+            reps: item.reps,
+            set: item.set,
+            date: item.date,
+            weekday: item.weekday,
+            timestamp: serverTimestamp()
+          });
+          await removeOutboxItemFromDb(item.clientId);
+          syncedAny = true;
+        }
+      } catch (err) {
+        console.warn("Outbox flush paused until connection stabilizes:", err);
+      } finally {
+        isFlushingOutbox = false;
+        await refreshPendingOutboxState();
+        refreshAllDataViews(exerciseSelect.value);
+        if (navigator.onLine && cloudAvailable && !hasPendingCloudBackup()) {
+          setSyncStatus("● Cloud synced", "#34d399");
+        }
+        if (syncedAny || notifyOnComplete) {
+          updateWorkoutBackupStatus(true);
+        }
+      }
     }
 
     function isGuestUser(user) {
@@ -3035,11 +3230,11 @@
         (exName) => Boolean(userExerciseSettings.hiddenExercises[`${activeDay}::${exName}`])
       );
       if (restoreDefaultExercisesBtn) {
-        restoreDefaultExercisesBtn.style.display = hasHiddenInDay ? "inline-flex" : "none";
+        restoreDefaultExercisesBtn.style.display = hasHiddenInDay ? "inline-block" : "none";
       }
 
       if (activeExercises.length === 0) {
-        managerExerciseChipList.innerHTML = `<span style="font-size:0.82rem;color:var(--muted);">No exercises left for ${escapeHtml(activeDay)}. Add one above or restore defaults.</span>`;
+        managerExerciseChipList.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);">No exercises left for ${escapeHtml(activeDay)}. Add one above or restore defaults.</span>`;
         return;
       }
 
@@ -3064,7 +3259,6 @@
           `;
         })
         .join("");
-
       renderLucideIcons();
     }
 
@@ -3120,6 +3314,7 @@
       if (entry.timestamp?.toMillis) return entry.timestamp.toMillis();
       if (typeof entry.timestamp === "number") return entry.timestamp;
       if (entry.timestamp?.seconds) return entry.timestamp.seconds * 1000;
+      if (typeof entry.createdAtMs === "number") return entry.createdAtMs;
       return 0;
     }
 
@@ -3172,10 +3367,6 @@
           if (isActiveDay) classes.push("is-active-day");
           if (isToday) classes.push("is-today");
 
-          const statusContent = isActiveDay
-            ? `<i data-lucide="check" style="width:14px;height:14px;"></i>`
-            : `<i data-lucide="minus" style="width:12px;height:12px;"></i>`;
-
           return `
             <button
               type="button"
@@ -3185,12 +3376,11 @@
               aria-label="${escapeHtml(`${dayObj.label} ${isActiveDay ? "completed" : "no workout"}`)}"
             >
               <span class="week-day-code">${escapeHtml(dayObj.label)}</span>
-              <span class="week-day-circle">${statusContent}</span>
+              <span class="week-day-circle">${isActiveDay ? "✓" : "·"}</span>
             </button>
           `;
         })
         .join("");
-
       renderLucideIcons();
     }
 
@@ -3227,9 +3417,7 @@
 
       if (summary.prs.length > 0) {
         sharePrsSection.style.display = "block";
-        sharePrsList.innerHTML = summary.prs
-          .map((p) => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><i data-lucide="trophy" style="width:14px;height:14px;color:#fbbf24;flex-shrink:0;"></i><span>${escapeHtml(p)}</span></div>`)
-          .join("");
+        sharePrsList.innerHTML = summary.prs.map((p) => `PR: ${escapeHtml(p)}`).join("<br>");
       } else {
         sharePrsSection.style.display = "none";
         sharePrsList.innerHTML = "";
@@ -3239,8 +3427,8 @@
         <i data-lucide="copy" style="width:17px;height:17px;"></i>
         <span>Copy Summary</span>
       `;
-      shareModalBackdrop.classList.add("open");
       renderLucideIcons();
+      shareModalBackdrop.classList.add("open");
     }
 
     function closeShareModal() {
@@ -3261,11 +3449,11 @@
       ];
       if (summary.topLifts.length > 0) {
         lines.push("Top Lifts:");
-        summary.topLifts.forEach((l) => lines.push(`- ${l.exercise}: ${l.bestLabel}`));
+        summary.topLifts.forEach((l) => lines.push(`• ${l.exercise}: ${l.bestLabel}`));
       }
       if (summary.prs.length > 0) {
         lines.push("PRs:");
-        summary.prs.forEach((p) => lines.push(`* ${p}`));
+        summary.prs.forEach((p) => lines.push(`• ${p}`));
       }
       return lines.join("\n");
     }
@@ -3343,12 +3531,12 @@
 
           if (currTop.weightKg > 0 && prevTop.weightKg > 0 && currTop.weightKg > prevTop.weightKg) {
             const diffKg = Number((currTop.weightKg - prevTop.weightKg).toFixed(1));
-            sessionOverloadBadgeByKey.set(`${currDate}::${exName}`, `+${diffKg} kg`);
+            sessionOverloadBadgeByKey.set(`${currDate}::${exName}`, `+${diffKg} kg ↑`);
           } else if (currTop.reps > prevTop.reps && currTop.weightKg >= prevTop.weightKg) {
             const diffReps = currTop.reps - prevTop.reps;
             sessionOverloadBadgeByKey.set(
               `${currDate}::${exName}`,
-              `+${diffReps} ${diffReps === 1 ? "Rep" : "Reps"}`
+              `+${diffReps} ${diffReps === 1 ? "Rep" : "Reps"} ↑`
             );
           }
         }
@@ -3457,7 +3645,7 @@
 
               const overloadPillText = sessionOverloadBadgeByKey.get(`${session.date}::${exName}`);
               const overloadBadgeHtml = overloadPillText
-                ? `<span class="overload-pill"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i><span>${escapeHtml(overloadPillText)}</span></span>`
+                ? `<span class="overload-pill">${escapeHtml(overloadPillText)}</span>`
                 : "";
               const e1rmBadgeHtml =
                 best1RMInBlock > 0
@@ -3475,7 +3663,7 @@
                         <span class="set-num-badge">#${escapeHtml(s.set || 1)}</span>
                         <span class="set-load-text">${escapeHtml(formattedLoad)}</span>
                         <span class="set-reps-text">&times; ${escapeHtml(String(repsNum))} reps</span>
-                        ${isPr ? `<span class="pr-gold-badge"><i data-lucide="trophy" style="width:12px;height:12px;"></i><span>PR</span></span>` : ""}
+                        ${isPr ? `<span class="pr-gold-badge">PR</span>` : ""}
                       </div>
                       <button
                         type="button"
@@ -3523,7 +3711,7 @@
             <div class="session-card${isCollapsed ? " collapsed" : ""}" data-session-date="${escapeHtml(session.date)}">
               <div class="session-card-header" data-toggle-session="${escapeHtml(sessionKey)}">
                 <div class="session-header-left">
-                  <span class="session-chevron"><i data-lucide="chevron-down" style="width:18px;height:18px;"></i></span>
+                  <span class="session-chevron"><i data-lucide="chevron-down" style="width:17px;height:17px;"></i></span>
                   <span class="session-date-title">${escapeHtml(dateTitleText)}</span>
                   <span class="badge badge-${escapeHtml(primaryDay)}">${escapeHtml(primaryDay)}</span>
                 </div>
@@ -3536,10 +3724,10 @@
                     type="button"
                     class="btn-share-flex"
                     data-share-session="${escapeHtml(sessionKey)}"
-                    title="Share workout summary card"
+                    title="View workout summary card"
                   >
-                    <i data-lucide="share" style="width:14px;height:14px;"></i>
-                    <span>Share</span>
+                    <i data-lucide="share-2" style="width:14px;height:14px;"></i>
+                    <span>Summary</span>
                   </button>
                 </div>
               </div>
@@ -3548,7 +3736,6 @@
           `;
         })
         .join("");
-
       renderLucideIcons();
     }
 
@@ -3557,10 +3744,10 @@
       populateExerciseFilter(false);
       populateProgressionLiftSelect();
       renderHistory();
+      updateWorkoutBackupStatus(false);
       if (activeTab === "progress") {
         renderProgressCharts();
       }
-      renderLucideIcons();
     }
 
     function populateProgressionLiftSelect() {
@@ -3636,8 +3823,8 @@
                   data: barValues,
                   backgroundColor: barColors,
                   borderColor: barColors,
-                  borderWidth: 0,
-                  borderRadius: 8
+                  borderWidth: 1,
+                  borderRadius: 6
                 }
               ]
             },
@@ -3647,9 +3834,9 @@
               plugins: {
                 legend: { display: false },
                 tooltip: {
-                  backgroundColor: "#141417",
+                  backgroundColor: "#1a1a1d",
                   titleColor: "#ffffff",
-                  bodyColor: "#d4d4d8",
+                  bodyColor: "#e5e7eb",
                   borderColor: "#26262b",
                   borderWidth: 1
                 }
@@ -3662,7 +3849,7 @@
                 y: {
                   beginAtZero: true,
                   ticks: { color: "#9ca3af", precision: 0 },
-                  grid: { color: "rgba(156, 163, 175, 0.1)" }
+                  grid: { color: "rgba(156, 163, 175, 0.12)" }
                 }
               }
             }
@@ -3743,7 +3930,7 @@
                   pointBorderColor: "#1a1a1d",
                   pointBorderWidth: 2,
                   pointRadius: 5,
-                  pointHoverRadius: 6,
+                  pointHoverRadius: 7,
                   borderWidth: 3,
                   tension: 0,
                   fill: false
@@ -3756,12 +3943,12 @@
               plugins: {
                 legend: {
                   display: true,
-                  labels: { color: "#d4d4d8", font: { size: 12, weight: "600" } }
+                  labels: { color: "#d4d4d8", font: { size: 12 } }
                 },
                 tooltip: {
-                  backgroundColor: "#141417",
+                  backgroundColor: "#1a1a1d",
                   titleColor: "#ffffff",
-                  bodyColor: "#d4d4d8",
+                  bodyColor: "#e5e7eb",
                   borderColor: "#26262b",
                   borderWidth: 1
                 }
@@ -3774,7 +3961,7 @@
                 y: {
                   beginAtZero: true,
                   ticks: { color: "#9ca3af" },
-                  grid: { color: "rgba(156, 163, 175, 0.1)" }
+                  grid: { color: "rgba(156, 163, 175, 0.12)" }
                 }
               }
             }
@@ -3800,7 +3987,6 @@
         populateProgressionLiftSelect();
         renderProgressCharts();
       }
-      renderLucideIcons();
     }
 
     function subscribeToUserExerciseSettings(user) {
@@ -3851,6 +4037,7 @@
       }
 
       if (!user) {
+        cloudLogs = [];
         allLogs = [];
         refreshAllDataViews();
         return;
@@ -3858,16 +4045,16 @@
 
       if (isGuestUser(user)) {
         const stored = loadGuestLogs();
-        allLogs = stored.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
-        setSyncStatus("Guest local", "#ff9c75");
-        updateWorkoutBackupStatus(false);
+        cloudLogs = stored.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+        rebuildMergedLogs();
+        setSyncStatus("● Guest local", "#ff5a1f");
         refreshAllDataViews();
         return;
       }
 
       if (!cloudAvailable || !workoutsCol) {
-        allLogs = [];
-        updateWorkoutBackupStatus(false);
+        cloudLogs = [];
+        rebuildMergedLogs();
         refreshAllDataViews();
         return;
       }
@@ -3875,33 +4062,37 @@
       const userQuery = query(workoutsCol, where("userId", "==", user.uid));
       unsubscribeWorkouts = onSnapshot(
         userQuery,
-        { includeMetadataChanges: true },
-        (snapshot) => {
-          const docs = snapshot.docs.map((d) => ({
-            id: d.id,
-            ...d.data()
-          }));
-          allLogs = docs.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
-          const hasPendingWrites = snapshot.metadata && snapshot.metadata.hasPendingWrites;
-          if (hasPendingWrites) {
-            setSyncStatus("Syncing...", "#fbbf24");
-            updateWorkoutBackupStatus(false);
+        async (snapshot) => {
+          const hadPending = hasPendingCloudBackup();
+          cloudLogs = snapshot.docs
+            .map((d) => ({
+              id: d.id,
+              ...d.data()
+            }))
+            .sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+
+          pendingOutboxLogs = await readOutboxFromDb();
+          rebuildMergedLogs();
+
+          if (!hasPendingCloudBackup()) {
+            setSyncStatus("● Cloud synced", "#34d399");
+            if (hadPending && navigator.onLine) {
+              updateWorkoutBackupStatus(true);
+            }
           } else {
-            setSyncStatus("Cloud synced", "#34d399");
-            updateWorkoutBackupStatus(true);
+            setSyncStatus("● Offline • Queued", "#f59e0b");
           }
           refreshAllDataViews();
         },
         (err) => {
           console.error("Firestore snapshot error:", err);
-          setSyncStatus("Sync error", "#f59e0b");
-          updateWorkoutBackupStatus(false);
+          setSyncStatus("● Sync error", "#f59e0b");
           historyContainer.innerHTML = `<div class="empty-state">Unable to load your cloud workouts. Check your connection and Firestore security rules.</div>`;
         }
       );
     }
 
-    function applyAuthState(user) {
+    async function applyAuthState(user) {
       currentUser = user;
       if (user) {
         authGate.style.display = "none";
@@ -3910,13 +4101,16 @@
           ? "Guest Mode"
           : (user.displayName ? `${user.displayName} (${user.email || ""})` : (user.email || user.uid));
         userBadge.style.display = "inline-block";
-        signOutBtn.style.display = "inline-flex";
+        signOutBtn.style.display = "inline-block";
         authError.textContent = "";
         setActiveTab(activeTab);
         setInput.value = "1";
         populateRepsOptions(10);
+        await refreshPendingOutboxState();
         subscribeToUserExerciseSettings(user);
         subscribeToUserWorkouts(user);
+        flushOutboxQueue(false);
+        renderLucideIcons();
       } else {
         if (unsubscribeWorkouts) {
           unsubscribeWorkouts();
@@ -3926,20 +4120,22 @@
           unsubscribeUserSettings();
           unsubscribeUserSettings = null;
         }
+        cloudLogs = [];
         allLogs = [];
         userExerciseSettings = { customExercises: [], hiddenExercises: {} };
         managerSelectedDay = "Push";
         setExerciseManagerOpen(false);
         closeShareModal();
         updateDashboardVisuals();
+        updateWorkoutBackupStatus(false);
         authGate.style.display = "block";
         trackerApp.style.display = "none";
         userBadge.textContent = "";
         userBadge.style.display = "none";
         signOutBtn.style.display = "none";
-        setSyncStatus("Signed out", "#9ca3af");
+        setSyncStatus("● Signed out", "#9ca3af");
+        renderLucideIcons();
       }
-      renderLucideIcons();
     }
 
     toggleExerciseManagerBtn.addEventListener("click", () => {
@@ -4046,7 +4242,7 @@
           authError.innerHTML =
             `Domain <strong>${escapeHtml(originHost)}</strong> is not authorized for Firebase Google Sign-In yet. ` +
             `Add <code>${escapeHtml(originHost)}</code> in <strong>Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains</strong>, or ` +
-            `<button type="button" id="previewGuestBtn" style="background:none;border:none;color:#ff5a1f;text-decoration:underline;cursor:pointer;font:inherit;padding:0;font-weight:600;">continue in guest mode</button>.`;
+            `<button type="button" id="previewGuestBtn" style="background:none;border:none;color:#ff5a1f;text-decoration:underline;cursor:pointer;font:inherit;padding:0;">continue in guest mode</button>.`;
           const previewGuestBtn = document.getElementById("previewGuestBtn");
           if (previewGuestBtn) {
             previewGuestBtn.addEventListener("click", () => {
@@ -4109,9 +4305,12 @@
         const setNum = parseInt(setInput.value, 10) || 1;
         const savedWeight = getCurrentWeightValue();
         const savedReps = parseInt(repsSelect.value, 10);
+        const nowMs = Date.now();
+        const clientId = `sync-${currentUser.uid}-${nowMs}-${Math.random().toString(36).slice(2, 8)}`;
 
         const isGuest = isGuestUser(currentUser);
-        const entryData = {
+        const baseEntry = {
+          clientId,
           userId: currentUser.uid,
           day: daySelect.value,
           exercise: selectedExercise,
@@ -4120,29 +4319,54 @@
           set: setNum,
           date: dateStr,
           weekday,
-          timestamp: !isGuest && cloudAvailable ? serverTimestamp() : Date.now()
+          createdAtMs: nowMs
         };
 
-        if (!isGuest && cloudAvailable && workoutsCol) {
-          updateWorkoutBackupStatus(false, true);
-          await addDoc(workoutsCol, entryData);
-          updateWorkoutBackupStatus(true, true);
-        } else {
-          const localEntry = { id: `local-${Date.now()}`, ...entryData };
-          allLogs.unshift(localEntry);
-          allLogs.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
-          if (isGuest) {
-            saveGuestLogs(allLogs);
-          }
-          updateWorkoutBackupStatus(false, true);
+        if (isGuest) {
+          const localEntry = { id: clientId, ...baseEntry, timestamp: nowMs };
+          cloudLogs.unshift(localEntry);
+          cloudLogs.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+          saveGuestLogs(cloudLogs);
+          rebuildMergedLogs();
           refreshAllDataViews(selectedExercise);
+          setInput.value = String(setNum + 1);
+          updateWorkoutBackupStatus(true);
+          return;
         }
 
+        // Write-ahead to IndexedDB outbox first so offline sets are never lost
+        const outboxEntry = { ...baseEntry, timestamp: nowMs };
+        await writeOutboxItemToDb(outboxEntry);
+        await refreshPendingOutboxState();
+        refreshAllDataViews(selectedExercise);
         setInput.value = String(setNum + 1);
+
+        if (navigator.onLine && cloudAvailable && workoutsCol) {
+          try {
+            await addDoc(workoutsCol, {
+              ...baseEntry,
+              timestamp: serverTimestamp()
+            });
+            await removeOutboxItemFromDb(clientId);
+            await refreshPendingOutboxState();
+            setSyncStatus("● Cloud synced", "#34d399");
+            refreshAllDataViews(selectedExercise);
+            updateWorkoutBackupStatus(true);
+          } catch (cloudErr) {
+            console.warn("Cloud write queued in outbox:", cloudErr);
+            setSyncStatus("● Offline • Queued", "#f59e0b");
+            await requestBackgroundWorkoutSync();
+            updateWorkoutBackupStatus(true);
+          }
+        } else {
+          setSyncStatus("● Offline • Queued", "#f59e0b");
+          await requestBackgroundWorkoutSync();
+          updateWorkoutBackupStatus(true);
+        }
       } catch (err) {
         console.error("Error saving workout:", err);
-        setSyncStatus("Offline / Save error", "#f59e0b");
-        updateWorkoutBackupStatus(false, true);
+        setSyncStatus("● Offline • Queued", "#f59e0b");
+        updateWorkoutBackupStatus(true);
       } finally {
         addEntryBtn.disabled = false;
       }
@@ -4178,13 +4402,18 @@
         deleteBtn.disabled = true;
         try {
           const isGuest = isGuestUser(currentUser);
-          if (!isGuest && cloudAvailable && db && !String(docId).startsWith("local-")) {
-            await deleteDoc(doc(db, "workouts", docId));
+          if (isGuest) {
+            cloudLogs = cloudLogs.filter((item) => String(item.id) !== String(docId));
+            saveGuestLogs(cloudLogs);
+            rebuildMergedLogs();
+            refreshAllDataViews();
           } else {
-            allLogs = allLogs.filter((item) => String(item.id) !== String(docId));
-            if (isGuest) {
-              saveGuestLogs(allLogs);
+            await removeOutboxItemFromDb(docId);
+            if (cloudAvailable && db && !String(docId).startsWith("sync-")) {
+              await deleteDoc(doc(db, "workouts", docId));
             }
+            cloudLogs = cloudLogs.filter((item) => String(item.id) !== String(docId));
+            await refreshPendingOutboxState();
             refreshAllDataViews();
           }
         } catch (err) {
@@ -4212,31 +4441,23 @@
     copyShareSummaryBtn.addEventListener("click", async () => {
       if (!activeShareSummary) return;
       const text = buildSharePlainText(activeShareSummary);
-      let copied = false;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);
-          copied = true;
+          copyShareSummaryBtn.innerHTML = `
+            <i data-lucide="check" style="width:17px;height:17px;"></i>
+            <span>Copied</span>
+          `;
+          renderLucideIcons();
+          return;
         }
       } catch (err) {
-        copied = false;
+        // Fallback below
       }
-      if (!copied) {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          copied = true;
-        } catch (err) {
-          copied = false;
-        }
-      }
-      copyShareSummaryBtn.innerHTML = copied
-        ? `<i data-lucide="check" style="width:17px;height:17px;"></i><span>Copied to Clipboard</span>`
-        : `<i data-lucide="check" style="width:17px;height:17px;"></i><span>Ready to Share</span>`;
+      copyShareSummaryBtn.innerHTML = `
+        <i data-lucide="check" style="width:17px;height:17px;"></i>
+        <span>Ready</span>
+      `;
       renderLucideIcons();
     });
 
@@ -4284,6 +4505,29 @@
 
     filterExerciseSelect.addEventListener("change", renderHistory);
 
+    window.addEventListener("online", () => {
+      if (currentUser && !isGuestUser(currentUser)) {
+        setSyncStatus("● Syncing...", "#fbbf24");
+        flushOutboxQueue(true);
+      }
+    });
+
+    window.addEventListener("offline", () => {
+      if (currentUser && !isGuestUser(currentUser)) {
+        setSyncStatus("● Offline • Queued", "#f59e0b");
+        requestBackgroundWorkoutSync();
+        updateWorkoutBackupStatus(false);
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        if (event.data && event.data.type === "TRIGGER_OUTBOX_SYNC") {
+          flushOutboxQueue(true);
+        }
+      });
+    }
+
     function initApp() {
       const { dateStr, weekday } = getTodayInfo();
       todayBadge.textContent = `${weekday}, ${dateStr}`;
@@ -4293,6 +4537,7 @@
       populateExerciseFilter(true);
       populateProgressionLiftSelect();
       updateDashboardVisuals();
+      updateWorkoutBackupStatus(false);
       renderLucideIcons();
 
       try {
@@ -4303,18 +4548,17 @@
         workoutsCol = collection(db, "workouts");
         cloudAvailable = true;
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
           if (user) {
-            applyAuthState(user);
+            await applyAuthState(user);
           } else if (!isGuestUser(currentUser)) {
-            applyAuthState(null);
+            await applyAuthState(null);
           }
         });
       } catch (err) {
         console.error("Firebase init error:", err);
         cloudAvailable = false;
-        setSyncStatus("Offline mode", "#f59e0b");
-        updateWorkoutBackupStatus(false);
+        setSyncStatus("● Offline mode", "#f59e0b");
       }
     }
 
