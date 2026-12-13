@@ -2134,6 +2134,7 @@
     ];
 
     const SHUFFLE_BAG_STORAGE_KEY = "ppl_motivation_shuffle_bag_v1";
+    const MOTIVATION_STATE_STORAGE_KEY = "ppl_motivation_quote_state_v1";
     const LOCAL_USER_SESSION_KEY = "ppl_local_user_session_v1";
     const GUEST_STORAGE_KEY = "ppl_guest_workouts_v1";
     const GUEST_SETTINGS_KEY = "ppl_guest_exercise_settings_v1";
@@ -2148,10 +2149,11 @@
     let isFlushingOutbox = false;
     let backupToastTimer = null;
     let quoteFadeTimer = null;
-    let motivationIntervalId = null;
+    let motivationTimeoutId = null;
     const MOTIVATION_ROTATION_MS = 180000;
     let motivationShuffleBag = [];
-    let currentMotivationQuote = DAILY_MOTIVATION_QUOTES[0];
+    let currentMotivationQuote = "";
+    let motivationExpiresAtMs = 0;
     let userExerciseSettings = {
       customExercises: [],
       hiddenExercises: {}
@@ -2863,17 +2865,76 @@
       return pickedQuote || DAILY_MOTIVATION_QUOTES[0];
     }
 
-    const MOTIVATION_THEMES = [
+    function readPersistedMotivationState() {
+      try {
+        const raw = localStorage.getItem(MOTIVATION_STATE_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (
+          parsed &&
+          typeof parsed.quote === "string" &&
+          DAILY_MOTIVATION_QUOTES.includes(parsed.quote) &&
+          typeof parsed.expiresAt === "number"
+        ) {
+          return { quote: parsed.quote, expiresAt: parsed.expiresAt };
+        }
+      } catch (err) {
+        // Ignore storage read errors
+      }
+      return null;
+    }
+
+    function persistMotivationState(quoteText, expiresAtMs) {
+      try {
+        localStorage.setItem(
+          MOTIVATION_STATE_STORAGE_KEY,
+          JSON.stringify({ quote: quoteText, expiresAt: expiresAtMs })
+        );
+      } catch (err) {
+        // Ignore storage write errors
+      }
+    }
+
+    function selectAndPersistNextQuote() {
+      const nextQuote = drawNextQuoteFromShuffleBag();
+      const nextExpiresAt = Date.now() + MOTIVATION_ROTATION_MS;
+      currentMotivationQuote = nextQuote;
+      motivationExpiresAtMs = nextExpiresAt;
+      persistMotivationState(nextQuote, nextExpiresAt);
+      scheduleMotivationExpirationTimer();
+      return nextQuote;
+    }
+
+    function ensureActiveMotivationQuote(forceNewQuote = false) {
+      const nowMs = Date.now();
+      if (forceNewQuote) {
+        return selectAndPersistNextQuote();
+      }
+      if (currentMotivationQuote && nowMs < motivationExpiresAtMs) {
+        return currentMotivationQuote;
+      }
+      const persisted = readPersistedMotivationState();
+      if (persisted && nowMs < persisted.expiresAt) {
+        currentMotivationQuote = persisted.quote;
+        motivationExpiresAtMs = persisted.expiresAt;
+        scheduleMotivationExpirationTimer();
+        return currentMotivationQuote;
+      }
+      return selectAndPersistNextQuote();
+    }
+
+    const MOTIVATION_CARD_THEMES = [
       { accent: "#ff5a1f", soft: "rgba(255, 90, 31, 0.14)", wash: "#fff8f5", icon: "dumbbell" },
-      { accent: "#059669", soft: "rgba(5, 150, 105, 0.14)", wash: "#f4fbf8", icon: "flame" },
-      { accent: "#d97706", soft: "rgba(217, 119, 6, 0.14)", wash: "#fffbf2", icon: "zap" },
-      { accent: "#7c3aed", soft: "rgba(124, 58, 237, 0.14)", wash: "#faf7ff", icon: "award" },
-      { accent: "#db2777", soft: "rgba(219, 39, 119, 0.13)", wash: "#fff6fa", icon: "trending-up" }
+      { accent: "#10b981", soft: "rgba(16, 185, 129, 0.14)", wash: "#f4fbf8", icon: "flame" },
+      { accent: "#f59e0b", soft: "rgba(245, 158, 11, 0.14)", wash: "#fffaf0", icon: "zap" },
+      { accent: "#a855f7", soft: "rgba(168, 85, 247, 0.14)", wash: "#faf6ff", icon: "award" },
+      { accent: "#ec4899", soft: "rgba(236, 72, 153, 0.14)", wash: "#fff5fa", icon: "trending-up" }
     ];
 
     function getMotivationThemeForQuote(quoteText) {
-      const idx = Math.max(0, DAILY_MOTIVATION_QUOTES.indexOf(quoteText));
-      return MOTIVATION_THEMES[idx % MOTIVATION_THEMES.length];
+      const idx = DAILY_MOTIVATION_QUOTES.indexOf(quoteText);
+      const safeIdx = idx >= 0 ? idx : 0;
+      return MOTIVATION_CARD_THEMES[safeIdx % MOTIVATION_CARD_THEMES.length];
     }
 
     function applyMotivationCardTheme(quoteText) {
@@ -2889,33 +2950,35 @@
       if (motivationBadgeIcon) {
         motivationBadgeIcon.innerHTML = `<i data-lucide="${theme.icon}" style="width:24px;height:24px;"></i>`;
       }
-      renderLucideIcons();
     }
 
-    function updateDailyMotivationCard(drawNewFromBag = false) {
+    function updateDailyMotivationCard(forceNewFromBag = false) {
       const { weekday } = getTodayInfo();
       const selectedDay = daySelect ? daySelect.value : "Push";
       const dayTargets = getTargetMusclesForDay(selectedDay);
 
-      if (drawNewFromBag) {
-        currentMotivationQuote = drawNextQuoteFromShuffleBag();
-      } else if (!currentMotivationQuote) {
-        currentMotivationQuote = drawNextQuoteFromShuffleBag();
-      }
+      const previousQuote = currentMotivationQuote;
+      const activeQuote = ensureActiveMotivationQuote(forceNewFromBag);
+      const quoteChanged = activeQuote !== previousQuote;
 
       const remainingInCycle = motivationShuffleBag.length;
-      applyMotivationCardTheme(currentMotivationQuote);
+      applyMotivationCardTheme(activeQuote);
 
       if (dailyMotivationQuote) {
         if (quoteFadeTimer) {
           clearTimeout(quoteFadeTimer);
           quoteFadeTimer = null;
         }
-        dailyMotivationQuote.classList.add("is-fading");
-        quoteFadeTimer = setTimeout(() => {
-          dailyMotivationQuote.textContent = currentMotivationQuote;
+        if (quoteChanged) {
+          dailyMotivationQuote.classList.add("is-fading");
+          quoteFadeTimer = setTimeout(() => {
+            dailyMotivationQuote.textContent = activeQuote;
+            dailyMotivationQuote.classList.remove("is-fading");
+          }, 110);
+        } else {
+          dailyMotivationQuote.textContent = activeQuote;
           dailyMotivationQuote.classList.remove("is-fading");
-        }, 110);
+        }
       }
       if (motivationDayBadge) {
         motivationDayBadge.textContent = `${selectedDay} Day`;
@@ -2924,7 +2987,7 @@
         dailyMotivationSubtext.textContent = `${weekday} • Focus: ${dayTargets.join(" & ")} • ${remainingInCycle} left in cycle`;
       }
       if (dailyMotivationImage) {
-        dailyMotivationImage.alt = `${currentMotivationQuote} — fitness illustration`;
+        dailyMotivationImage.alt = `${activeQuote} — fitness illustration`;
       }
       if (selectedTargetNote) {
         selectedTargetNote.textContent = `Selected: ${dayTargets.join(" & ")} (${selectedDay})`;
@@ -3898,8 +3961,8 @@
     function setActiveTab(tabName) {
       const valid = ["home", "history", "progress"].includes(tabName) ? tabName : "home";
       activeTab = valid;
-      updateDailyMotivationCard(true);
-      resetMotivationRotationTimer();
+      const isExpired = Date.now() >= motivationExpiresAtMs;
+      updateDailyMotivationCard(isExpired);
       if (homeTabSection) homeTabSection.style.display = activeTab === "home" ? "block" : "none";
       if (historyTabSection) historyTabSection.style.display = activeTab === "history" ? "block" : "none";
       if (progressTabSection) progressTabSection.style.display = activeTab === "progress" ? "block" : "none";
@@ -4465,25 +4528,26 @@
     });
 
     function clearMotivationRotationTimer() {
-      if (motivationIntervalId !== null) {
-        clearInterval(motivationIntervalId);
-        motivationIntervalId = null;
+      if (motivationTimeoutId !== null) {
+        clearTimeout(motivationTimeoutId);
+        motivationTimeoutId = null;
       }
     }
 
-    function resetMotivationRotationTimer() {
+    function scheduleMotivationExpirationTimer() {
       clearMotivationRotationTimer();
-      motivationIntervalId = setInterval(() => {
+      const remainingMs = Math.max(0, motivationExpiresAtMs - Date.now());
+      motivationTimeoutId = setTimeout(() => {
         updateDailyMotivationCard(true);
-      }, MOTIVATION_ROTATION_MS);
+      }, remainingMs);
     }
 
     window.addEventListener("beforeunload", clearMotivationRotationTimer);
 
     function initApp() {
       motivationShuffleBag = loadShuffleBag();
-      currentMotivationQuote = drawNextQuoteFromShuffleBag();
-      resetMotivationRotationTimer();
+      ensureActiveMotivationQuote(false);
+      scheduleMotivationExpirationTimer();
 
       const { dateStr, weekday } = getTodayInfo();
       todayBadge.textContent = `${weekday}, ${dateStr}`;
