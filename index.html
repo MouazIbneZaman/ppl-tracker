@@ -728,6 +728,181 @@
       font-size: 0.84rem;
     }
 
+    .calendar-filter-btn {
+      background: var(--recessed);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      min-height: 40px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .calendar-filter-btn:hover,
+    .calendar-filter-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #ffffff;
+    }
+
+    .calendar-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 125;
+    }
+
+    .calendar-modal-backdrop.open {
+      display: flex;
+    }
+
+    .calendar-modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .calendar-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calendar-month-title {
+      font-family: "Manrope", "Inter", sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .calendar-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .calendar-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .calendar-icon-btn:hover {
+      background: var(--card-elevated);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .calendar-weekdays-grid,
+    .calendar-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .calendar-weekday-label {
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 2px 0;
+    }
+
+    .calendar-day-btn {
+      position: relative;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--recessed);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .calendar-day-btn:hover:not(:disabled) {
+      background: var(--card-elevated);
+      border-color: var(--accent);
+    }
+
+    .calendar-day-btn.is-muted {
+      color: var(--muted);
+      opacity: 0.45;
+    }
+
+    .calendar-day-btn.is-today {
+      border-color: rgba(255, 90, 31, 0.55);
+    }
+
+    .calendar-day-btn.has-workout::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .calendar-day-btn.is-selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .calendar-day-btn.is-selected::after {
+      background: #ffffff;
+    }
+
+    .calendar-modal-footer {
+      display: flex;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .calendar-modal-footer .btn-secondary,
+    .calendar-modal-footer .btn-primary {
+      min-height: 40px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      border-radius: 12px;
+    }
+
     .session-card {
       background: var(--session-card);
       border: 1px solid var(--border);
@@ -1874,12 +2049,18 @@
         <div class="history-header">
           <h2>Workout History</h2>
           <div class="history-controls">
-            <select id="filterDaySelect" aria-label="Filter by workout day">
-              <option value="All">All Days</option>
-              <option value="Push">Push</option>
-              <option value="Pull">Pull</option>
-              <option value="Legs">Legs</option>
-            </select>
+            <button
+              type="button"
+              class="calendar-filter-btn"
+              id="calendarFilterBtn"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-controls="calendarModalBackdrop"
+              title="Filter workout history by date"
+            >
+              <i data-lucide="calendar" style="width:15px;height:15px;"></i>
+              <span id="calendarFilterLabel">All Dates</span>
+            </button>
 
             <select id="filterExerciseSelect" aria-label="Filter by exercise">
               <option value="All">All Exercises</option>
@@ -1996,6 +2177,53 @@
         <button type="button" class="btn-primary" id="copyShareSummaryBtn">
           <i data-lucide="copy" style="width:17px;height:17px;"></i>
           <span>Copy Summary</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="calendar-modal-backdrop"
+    id="calendarModalBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="calendarMonthTitle"
+  >
+    <div class="calendar-modal-card" id="calendarModalCard">
+      <div class="calendar-modal-top">
+        <div class="calendar-month-title" id="calendarMonthTitle">December 2026</div>
+        <div class="calendar-nav-group">
+          <button type="button" class="calendar-icon-btn" id="calendarPrevMonthBtn" aria-label="Previous month">
+            <i data-lucide="chevron-left" style="width:16px;height:16px;"></i>
+          </button>
+          <button type="button" class="calendar-icon-btn" id="calendarNextMonthBtn" aria-label="Next month">
+            <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+          </button>
+          <button type="button" class="calendar-icon-btn" id="closeCalendarModalBtn" aria-label="Close calendar">
+            <i data-lucide="x" style="width:16px;height:16px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="calendar-weekdays-grid" aria-hidden="true">
+        <div class="calendar-weekday-label">Mon</div>
+        <div class="calendar-weekday-label">Tue</div>
+        <div class="calendar-weekday-label">Wed</div>
+        <div class="calendar-weekday-label">Thu</div>
+        <div class="calendar-weekday-label">Fri</div>
+        <div class="calendar-weekday-label">Sat</div>
+        <div class="calendar-weekday-label">Sun</div>
+      </div>
+
+      <div class="calendar-days-grid" id="calendarDaysGrid" role="grid" aria-label="Calendar dates"></div>
+
+      <div class="calendar-modal-footer">
+        <button type="button" class="btn-secondary" id="clearCalendarFilterBtn">
+          <i data-lucide="rotate-ccw" style="width:15px;height:15px;"></i>
+          <span>Show All</span>
+        </button>
+        <button type="button" class="btn-primary" id="jumpTodayCalendarBtn">
+          <span>Today</span>
         </button>
       </div>
     </div>
@@ -2194,6 +2422,8 @@
     let activeTab = "home";
     let selectedTimeframe = "1m";
     let selectedProgressionLift = "ALL";
+    let selectedHistoryDate = null;
+    let calendarViewDate = new Date();
     let currentUser = null;
     let unsubscribeWorkouts = null;
     let unsubscribeUserSettings = null;
@@ -2270,7 +2500,16 @@
     const streakBadgeText = document.getElementById("streakBadgeText");
     const streakWeekSummaryText = document.getElementById("streakWeekSummaryText");
     const weekDaysStrip = document.getElementById("weekDaysStrip");
-    const filterDaySelect = document.getElementById("filterDaySelect");
+    const calendarFilterBtn = document.getElementById("calendarFilterBtn");
+    const calendarFilterLabel = document.getElementById("calendarFilterLabel");
+    const calendarModalBackdrop = document.getElementById("calendarModalBackdrop");
+    const calendarMonthTitle = document.getElementById("calendarMonthTitle");
+    const calendarPrevMonthBtn = document.getElementById("calendarPrevMonthBtn");
+    const calendarNextMonthBtn = document.getElementById("calendarNextMonthBtn");
+    const closeCalendarModalBtn = document.getElementById("closeCalendarModalBtn");
+    const calendarDaysGrid = document.getElementById("calendarDaysGrid");
+    const clearCalendarFilterBtn = document.getElementById("clearCalendarFilterBtn");
+    const jumpTodayCalendarBtn = document.getElementById("jumpTodayCalendarBtn");
     const filterExerciseSelect = document.getElementById("filterExerciseSelect");
     const historyContainer = document.getElementById("historyContainer");
     const shareModalBackdrop = document.getElementById("shareModalBackdrop");
@@ -3375,30 +3614,18 @@
     }
 
     function populateExerciseFilter(resetToAll) {
-      const selectedDay = filterDaySelect.value;
       const options = [];
 
-      if (selectedDay === "All") {
-        ["Push", "Pull", "Legs"].forEach((d) => {
-          getActiveExercisesForDay(d).forEach((ex) => {
-            if (!options.includes(ex)) options.push(ex);
-          });
-        });
-        allLogs.forEach((item) => {
-          if (item.exercise && !options.includes(item.exercise)) {
-            options.push(item.exercise);
-          }
-        });
-      } else {
-        getActiveExercisesForDay(selectedDay).forEach((ex) => {
+      ["Push", "Pull", "Legs"].forEach((d) => {
+        getActiveExercisesForDay(d).forEach((ex) => {
           if (!options.includes(ex)) options.push(ex);
         });
-        allLogs.forEach((item) => {
-          if (item.day === selectedDay && item.exercise && !options.includes(item.exercise)) {
-            options.push(item.exercise);
-          }
-        });
-      }
+      });
+      allLogs.forEach((item) => {
+        if (item.exercise && !options.includes(item.exercise)) {
+          options.push(item.exercise);
+        }
+      });
 
       const prevValue = resetToAll ? "All" : filterExerciseSelect.value;
       filterExerciseSelect.innerHTML =
@@ -3406,6 +3633,104 @@
         options.map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`).join("");
 
       filterExerciseSelect.value = !resetToAll && options.includes(prevValue) ? prevValue : "All";
+    }
+
+    function formatShortDisplayDate(isoDateStr) {
+      if (!isoDateStr) return "All Dates";
+      const parts = String(isoDateStr).split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDateStr;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      return dt.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    function updateCalendarFilterButtonUi() {
+      if (!calendarFilterLabel || !calendarFilterBtn) return;
+      if (selectedHistoryDate) {
+        calendarFilterLabel.textContent = formatShortDisplayDate(selectedHistoryDate);
+        calendarFilterBtn.classList.add("is-active");
+      } else {
+        calendarFilterLabel.textContent = "All Dates";
+        calendarFilterBtn.classList.remove("is-active");
+      }
+    }
+
+    function renderCalendarPopup() {
+      if (!calendarDaysGrid || !calendarMonthTitle) return;
+      const year = calendarViewDate.getFullYear();
+      const month = calendarViewDate.getMonth();
+      const { dateStr: todayIso } = getTodayInfo();
+
+      calendarMonthTitle.textContent = new Date(year, month, 1).toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric"
+      });
+
+      const loggedDatesSet = new Set(
+        allLogs.map((item) => item.date).filter(Boolean)
+      );
+
+      const firstDayOfMonth = new Date(year, month, 1);
+      const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+      const gridStartDate = new Date(year, month, 1 - startOffset);
+
+      const cellsHtml = [];
+      for (let i = 0; i < 42; i += 1) {
+        const cellDate = new Date(
+          gridStartDate.getFullYear(),
+          gridStartDate.getMonth(),
+          gridStartDate.getDate() + i
+        );
+        const iso = formatIsoDateFromLocal(cellDate);
+        const isCurrentMonth = cellDate.getMonth() === month;
+        const isToday = iso === todayIso;
+        const isSelected = selectedHistoryDate === iso;
+        const hasWorkout = loggedDatesSet.has(iso);
+
+        const classes = ["calendar-day-btn"];
+        if (!isCurrentMonth) classes.push("is-muted");
+        if (isToday) classes.push("is-today");
+        if (isSelected) classes.push("is-selected");
+        if (hasWorkout) classes.push("has-workout");
+
+        cellsHtml.push(`
+          <button
+            type="button"
+            class="${classes.join(" ")}"
+            data-calendar-date="${escapeHtml(iso)}"
+            aria-label="${escapeHtml(formatShortDisplayDate(iso))}"
+          >
+            ${cellDate.getDate()}
+          </button>
+        `);
+      }
+
+      calendarDaysGrid.innerHTML = cellsHtml.join("");
+      renderLucideIcons();
+    }
+
+    function openCalendarModal() {
+      if (!calendarModalBackdrop) return;
+      if (selectedHistoryDate) {
+        const [y, m, d] = selectedHistoryDate.split("-").map(Number);
+        if (!Number.isNaN(y) && !Number.isNaN(m) && !Number.isNaN(d)) {
+          calendarViewDate = new Date(y, m - 1, d);
+        }
+      } else {
+        calendarViewDate = new Date();
+      }
+      renderCalendarPopup();
+      calendarModalBackdrop.classList.add("open");
+      if (calendarFilterBtn) calendarFilterBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeCalendarModal() {
+      if (!calendarModalBackdrop) return;
+      calendarModalBackdrop.classList.remove("open");
+      if (calendarFilterBtn) calendarFilterBtn.setAttribute("aria-expanded", "false");
     }
 
     function updateLastSession() {
@@ -3586,9 +3911,9 @@
 
     function renderHistory() {
       renderStreakAndWeekStrip();
+      updateCalendarFilterButtonUi();
       sessionSummaryStore.clear();
 
-      const dayFilter = filterDaySelect.value;
       const exFilter = filterExerciseSelect.value;
 
       const chronologicalAll = [...allLogs].sort((a, b) => {
@@ -3669,9 +3994,9 @@
       });
 
       const filtered = allLogs.filter((item) => {
-        const matchesDay = dayFilter === "All" || item.day === dayFilter;
+        const matchesDate = !selectedHistoryDate || item.date === selectedHistoryDate;
         const matchesEx = exFilter === "All" || item.exercise === exFilter;
-        return matchesDay && matchesEx;
+        return matchesDate && matchesEx;
       });
 
       if (filtered.length === 0) {
@@ -4727,8 +5052,49 @@
       updateLastSession();
     });
 
-    filterDaySelect.addEventListener("change", () => {
-      populateExerciseFilter(true);
+    calendarFilterBtn.addEventListener("click", openCalendarModal);
+    closeCalendarModalBtn.addEventListener("click", closeCalendarModal);
+
+    calendarModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === calendarModalBackdrop) {
+        closeCalendarModal();
+      }
+    });
+
+    calendarPrevMonthBtn.addEventListener("click", () => {
+      calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1);
+      renderCalendarPopup();
+    });
+
+    calendarNextMonthBtn.addEventListener("click", () => {
+      calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1, 1);
+      renderCalendarPopup();
+    });
+
+    calendarDaysGrid.addEventListener("click", (e) => {
+      const dayBtn = e.target.closest("[data-calendar-date]");
+      if (!dayBtn) return;
+      const clickedIso = dayBtn.getAttribute("data-calendar-date");
+      if (!clickedIso) return;
+      selectedHistoryDate = clickedIso;
+      updateCalendarFilterButtonUi();
+      closeCalendarModal();
+      renderHistory();
+    });
+
+    clearCalendarFilterBtn.addEventListener("click", () => {
+      selectedHistoryDate = null;
+      updateCalendarFilterButtonUi();
+      closeCalendarModal();
+      renderHistory();
+    });
+
+    jumpTodayCalendarBtn.addEventListener("click", () => {
+      const { dateStr: todayIso } = getTodayInfo();
+      selectedHistoryDate = todayIso;
+      calendarViewDate = new Date();
+      updateCalendarFilterButtonUi();
+      closeCalendarModal();
       renderHistory();
     });
 
