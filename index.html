@@ -5009,7 +5009,6 @@
           return;
         }
 
-        // Remove immediately from local cache & allLogs and re-render UI
         cloudLogs = cloudLogs.filter((item) => {
           const matchId = item.id && String(item.id) === String(docId);
           const matchClient = item.clientId && String(item.clientId) === String(targetClientId);
@@ -5027,7 +5026,6 @@
         writeLocalWorkoutsCache(currentUser.uid, allLogs);
         refreshAllDataViews();
 
-        // If it was an unsynced queued add, remove from outbox and local/IDB
         if (String(docId).startsWith("sync-")) {
           removeOutboxItemFromDb(targetClientId)
             .then(() => saveWorkoutsToIndexedDb(currentUser.uid, allLogs))
@@ -5035,7 +5033,6 @@
           return;
         }
 
-        // Queue delete operation in outbox with clientId, userId, and deleted: true
         const deleteOpItem = {
           clientId: `del-${targetClientId}-${Date.now()}`,
           targetClientId,
@@ -5062,7 +5059,6 @@
           .then(() => saveWorkoutsToIndexedDb(currentUser.uid, allLogs))
           .catch(() => {});
 
-        // Flush if online, otherwise keep queued and show "Waiting to back up"
         if (navigator.onLine && cloudAvailable && workoutsCol) {
           setTimeout(() => {
             flushOutboxQueue(false);
