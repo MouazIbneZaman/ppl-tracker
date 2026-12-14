@@ -2403,6 +2403,8 @@
     const OUTBOX_DB_NAME = "ppl_offline_sync_db";
     const OUTBOX_STORE_NAME = "workout_outbox";
     const WORKOUTS_DB_STORE_NAME = "workouts_local_store";
+    const MOTIVATION_ROTATION_MS = 180000;
+
     let allLogs = [];
     let cloudLogs = [];
     let pendingOutboxLogs = [];
@@ -2410,7 +2412,6 @@
     let backupToastTimer = null;
     let quoteFadeTimer = null;
     let motivationTimeoutId = null;
-    const MOTIVATION_ROTATION_MS = 180000;
     let motivationShuffleBag = [];
     let currentMotivationQuote = "";
     let motivationExpiresAtMs = 0;
@@ -2442,7 +2443,6 @@
     const RING_RADIUS = 40;
     const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
     const WEEKLY_MUSCLE_CAP_G = 250;
-    const MUSCLE_BAR_MAX_SETS = 12;
 
     const appHeader = document.getElementById("appHeader");
     const syncStatus = document.getElementById("syncStatus");
@@ -2864,14 +2864,41 @@
         return;
       }
 
+      const deletedClientIds = new Set(
+        pendingOutboxLogs
+          .filter(
+            (item) =>
+              item &&
+              item.userId === currentUser.uid &&
+              (item.op === "delete" || item.deleted === true) &&
+              item.clientId
+          )
+          .map((item) => String(item.clientId))
+      );
+
       const cloudClientIds = new Set(
         cloudLogs.map((item) => item.clientId).filter(Boolean)
       );
-      const remainingPending = pendingOutboxLogs
-        .filter((item) => item.userId === currentUser.uid && !cloudClientIds.has(item.clientId))
+
+      const remainingPendingAdds = pendingOutboxLogs
+        .filter(
+          (item) =>
+            item &&
+            item.userId === currentUser.uid &&
+            item.op !== "delete" &&
+            item.deleted !== true &&
+            item.clientId &&
+            !cloudClientIds.has(item.clientId) &&
+            !deletedClientIds.has(String(item.clientId))
+        )
         .map((item) => ({ ...item, id: item.id || item.clientId }));
 
-      allLogs = [...remainingPending, ...cloudLogs].sort(
+      const activeCloudLogs = cloudLogs.filter((item) => {
+        const cId = item.clientId ? String(item.clientId) : "";
+        return !(cId && deletedClientIds.has(cId));
+      });
+
+      allLogs = [...remainingPendingAdds, ...activeCloudLogs].sort(
         (a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a)
       );
       writeLocalWorkoutsCache(currentUser.uid, allLogs);
@@ -2955,20 +2982,43 @@
       let syncedAny = false;
       try {
         for (const item of userQueue) {
-          await addDoc(workoutsCol, {
-            clientId: item.clientId,
-            userId: item.userId,
-            day: item.day,
-            exercise: item.exercise,
-            weight: item.weight,
-            reps: item.reps,
-            set: item.set,
-            date: item.date,
-            weekday: item.weekday,
-            timestamp: serverTimestamp()
-          });
-          await removeOutboxItemFromDb(item.clientId);
-          syncedAny = true;
+          const isDeleteOp = item.op === "delete" || item.deleted === true;
+          if (isDeleteOp) {
+            const targetKey = String(item.targetClientId || item.clientId || "");
+            let docIdToDelete = item.docId || null;
+            if (!docIdToDelete && targetKey) {
+              const matchedCloud = cloudLogs.find(
+                (c) => c.clientId && String(c.clientId) === targetKey
+              );
+              if (matchedCloud && matchedCloud.id && !String(matchedCloud.id).startsWith("local-")) {
+                docIdToDelete = String(matchedCloud.id);
+              }
+            }
+            if (docIdToDelete) {
+              await deleteDoc(doc(db, "workouts", docIdToDelete));
+            }
+            cloudLogs = cloudLogs.filter(
+              (c) => String(c.clientId || "") !== targetKey
+            );
+            writeLocalWorkoutsCache(currentUser.uid, cloudLogs);
+            await removeOutboxItemFromDb(item.clientId);
+            syncedAny = true;
+          } else {
+            await addDoc(workoutsCol, {
+              clientId: item.clientId,
+              userId: item.userId,
+              day: item.day,
+              exercise: item.exercise,
+              weight: item.weight,
+              reps: item.reps,
+              set: item.set,
+              date: item.date,
+              weekday: item.weekday,
+              timestamp: serverTimestamp()
+            });
+            await removeOutboxItemFromDb(item.clientId);
+            syncedAny = true;
+          }
         }
       } catch (err) {
         console.warn("Outbox flush paused until connection stabilizes:", err);
@@ -3335,7 +3385,6 @@
     }
 
     function updateDailyMotivationCard(forceNewFromBag = false) {
-      const { weekday } = getTodayInfo();
       const selectedDay = daySelect ? daySelect.value : "Push";
       const dayTargets = getTargetMusclesForDay(selectedDay);
 
@@ -3343,7 +3392,6 @@
       const activeQuote = ensureActiveMotivationQuote(forceNewFromBag);
       const quoteChanged = activeQuote !== previousQuote;
 
-      const remainingInCycle = motivationShuffleBag.length;
       applyMotivationCardTheme(activeQuote);
 
       if (dailyMotivationQuote) {
@@ -4575,7 +4623,8 @@
           );
           const currentQueue = await readOutboxFromDb();
           for (const queued of currentQueue) {
-            if (queued.clientId && confirmedClientIds.has(queued.clientId)) {
+            const isDeleteOp = queued.op === "delete" || queued.deleted === true;
+            if (!isDeleteOp && queued.clientId && confirmedClientIds.has(queued.clientId)) {
               await removeOutboxItemFromDb(queued.clientId);
             }
           }
@@ -4933,7 +4982,7 @@
       }
     });
 
-    historyContainer.addEventListener("click", async (e) => {
+    historyContainer.addEventListener("click", (e) => {
       const shareBtn = e.target.closest("[data-share-session]");
       if (shareBtn) {
         e.stopPropagation();
@@ -4947,29 +4996,80 @@
         e.stopPropagation();
         if (!currentUser) return;
         const docId = deleteBtn.getAttribute("data-delete-id");
-        deleteBtn.disabled = true;
-        try {
-          const isGuest = isGuestUser(currentUser);
-          if (String(docId).startsWith("sync-")) {
-            await removeOutboxItemFromDb(docId);
-            await refreshPendingOutboxState();
-            refreshAllDataViews();
-            return;
-          }
+        const targetEntry = allLogs.find((item) => String(item.id) === String(docId));
+        const targetClientId =
+          targetEntry?.clientId || (String(docId).startsWith("sync-") ? String(docId) : String(docId));
+        const isGuest = isGuestUser(currentUser);
 
-          if (!isGuest && cloudAvailable && db && !String(docId).startsWith("local-")) {
-            await deleteDoc(doc(db, "workouts", docId));
-          } else {
-            cloudLogs = cloudLogs.filter((item) => String(item.id) !== String(docId));
-            rebuildMergedLogs();
-            if (isGuest) {
-              saveGuestLogs(cloudLogs);
-            }
-            refreshAllDataViews();
-          }
-        } catch (err) {
-          console.error("Error deleting workout:", err);
-          deleteBtn.disabled = false;
+        if (isGuest) {
+          cloudLogs = cloudLogs.filter((item) => String(item.id) !== String(docId));
+          rebuildMergedLogs();
+          saveGuestLogs(cloudLogs);
+          refreshAllDataViews();
+          return;
+        }
+
+        // Remove immediately from local cache & allLogs and re-render UI
+        cloudLogs = cloudLogs.filter((item) => {
+          const matchId = item.id && String(item.id) === String(docId);
+          const matchClient = item.clientId && String(item.clientId) === String(targetClientId);
+          return !(matchId || matchClient);
+        });
+        pendingOutboxLogs = pendingOutboxLogs.filter(
+          (item) =>
+            !(
+              item.op !== "delete" &&
+              item.deleted !== true &&
+              String(item.clientId) === String(targetClientId)
+            )
+        );
+        rebuildMergedLogs();
+        writeLocalWorkoutsCache(currentUser.uid, allLogs);
+        refreshAllDataViews();
+
+        // If it was an unsynced queued add, remove from outbox and local/IDB
+        if (String(docId).startsWith("sync-")) {
+          removeOutboxItemFromDb(targetClientId)
+            .then(() => saveWorkoutsToIndexedDb(currentUser.uid, allLogs))
+            .catch(() => {});
+          return;
+        }
+
+        // Queue delete operation in outbox with clientId, userId, and deleted: true
+        const deleteOpItem = {
+          clientId: `del-${targetClientId}-${Date.now()}`,
+          targetClientId,
+          docId: !String(docId).startsWith("local-") ? String(docId) : null,
+          userId: currentUser.uid,
+          op: "delete",
+          deleted: true,
+          timestamp: Date.now()
+        };
+        const currentQueue = readSyncQueueFromLocalStorage().filter(
+          (item) =>
+            !(
+              item.op !== "delete" &&
+              item.deleted !== true &&
+              String(item.clientId) === String(targetClientId)
+            )
+        );
+        currentQueue.push(deleteOpItem);
+        writeSyncQueueToLocalStorage(currentQueue);
+        pendingOutboxLogs = currentQueue;
+        updateWorkoutBackupStatus(true);
+
+        writeOutboxItemToDb(deleteOpItem)
+          .then(() => saveWorkoutsToIndexedDb(currentUser.uid, allLogs))
+          .catch(() => {});
+
+        // Flush if online, otherwise keep queued and show "Waiting to back up"
+        if (navigator.onLine && cloudAvailable && workoutsCol) {
+          setTimeout(() => {
+            flushOutboxQueue(false);
+          }, 0);
+        } else {
+          setSyncStatus("● Offline • Queued", "#f59e0b");
+          requestBackgroundWorkoutSync();
         }
         return;
       }
