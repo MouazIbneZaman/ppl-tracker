@@ -2870,9 +2870,9 @@
               item &&
               item.userId === currentUser.uid &&
               (item.op === "delete" || item.deleted === true) &&
-              item.clientId
+              (item.targetClientId || item.clientId)
           )
-          .map((item) => String(item.clientId))
+          .map((item) => String(item.targetClientId || item.clientId))
       );
 
       const cloudClientIds = new Set(
@@ -4078,7 +4078,7 @@
       historyContainer.innerHTML = Array.from(sessionsMap.values())
         .map((session) => {
           const sessionKey = session.date;
-          const isCollapsed = Boolean(collapsedSessions[sessionKey]);
+          const isCollapsed = collapsedSessions[sessionKey] !== false;
 
           const dayCounts = {};
           session.entries.forEach((ent) => {
@@ -4150,7 +4150,7 @@
               const setCountBadgeHtml = `<span class="e1rm-pill">${escapeHtml(String(exerciseSetCount))} ${exerciseSetCount === 1 ? "set" : "sets"}</span>`;
 
               const exerciseAccordionKey = `${session.date}::${exName}`;
-              const isExerciseCollapsed = Boolean(collapsedExercises[exerciseAccordionKey]);
+              const isExerciseCollapsed = collapsedExercises[exerciseAccordionKey] !== false;
 
               const setPillsHtml = orderedSets
                 .map((s) => {
@@ -5074,7 +5074,7 @@
       if (exerciseHeader) {
         e.stopPropagation();
         const exKey = exerciseHeader.getAttribute("data-toggle-exercise");
-        collapsedExercises[exKey] = !collapsedExercises[exKey];
+        collapsedExercises[exKey] = collapsedExercises[exKey] === false ? true : false;
         renderHistory();
         return;
       }
@@ -5082,7 +5082,7 @@
       const sessionHeader = e.target.closest("[data-toggle-session]");
       if (sessionHeader) {
         const sKey = sessionHeader.getAttribute("data-toggle-session");
-        collapsedSessions[sKey] = !collapsedSessions[sKey];
+        collapsedSessions[sKey] = collapsedSessions[sKey] === false ? true : false;
         renderHistory();
       }
     });
