@@ -2784,7 +2784,6 @@
     }
 
     async function readOutboxFromDb() {
-      const lsItems = readSyncQueueFromLocalStorage();
       try {
         const dbInstance = await openOutboxDb();
         const idbItems = await new Promise((resolve, reject) => {
@@ -2793,26 +2792,17 @@
           req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
           req.onerror = () => reject(req.error);
         });
-        const mergedMap = new Map();
-        lsItems.forEach((item) => {
-          if (item && item.clientId) mergedMap.set(item.clientId, item);
-        });
-        idbItems.forEach((item) => {
-          if (item && item.clientId) mergedMap.set(item.clientId, item);
-        });
-        return Array.from(mergedMap.values());
+        const cleanItems = idbItems.filter((item) => item && item.clientId);
+        writeSyncQueueToLocalStorage(cleanItems);
+        return cleanItems;
       } catch (err) {
-        return lsItems;
+        console.warn("IndexedDB outbox read fallback to localStorage:", err);
+        return readSyncQueueFromLocalStorage().filter((item) => item && item.clientId);
       }
     }
 
     async function writeOutboxItemToDb(item) {
-      const currentLs = readSyncQueueFromLocalStorage().filter(
-        (existing) => existing.clientId !== item.clientId
-      );
-      currentLs.push(item);
-      writeSyncQueueToLocalStorage(currentLs);
-
+      if (!item || !item.clientId) return;
       try {
         const dbInstance = await openOutboxDb();
         await new Promise((resolve, reject) => {
@@ -2821,17 +2811,20 @@
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
+        const latest = await readOutboxFromDb();
+        writeSyncQueueToLocalStorage(latest);
       } catch (err) {
-        console.warn("Outbox write warning:", err);
+        console.warn("IndexedDB outbox write fallback to localStorage:", err);
+        const currentLs = readSyncQueueFromLocalStorage().filter(
+          (existing) => existing.clientId !== item.clientId
+        );
+        currentLs.push(item);
+        writeSyncQueueToLocalStorage(currentLs);
       }
     }
 
     async function removeOutboxItemFromDb(clientId) {
-      const filteredLs = readSyncQueueFromLocalStorage().filter(
-        (existing) => existing.clientId !== clientId && existing.id !== clientId
-      );
-      writeSyncQueueToLocalStorage(filteredLs);
-
+      if (!clientId) return;
       try {
         const dbInstance = await openOutboxDb();
         await new Promise((resolve, reject) => {
@@ -2840,8 +2833,14 @@
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
+        const latest = await readOutboxFromDb();
+        writeSyncQueueToLocalStorage(latest);
       } catch (err) {
-        console.warn("Outbox delete warning:", err);
+        console.warn("IndexedDB outbox delete fallback to localStorage:", err);
+        const filteredLs = readSyncQueueFromLocalStorage().filter(
+          (existing) => existing.clientId !== clientId && existing.id !== clientId
+        );
+        writeSyncQueueToLocalStorage(filteredLs);
       }
     }
 
@@ -2910,6 +2909,90 @@
       rebuildMergedLogs();
     }
 
+    async function flushOutboxQueue(notifyOnComplete = false) {
+      if (isFlushingOutbox) return;
+      pendingOutboxLogs = await readOutboxFromDb();
+
+      if (!currentUser || isGuestUser(currentUser)) {
+        rebuildMergedLogs();
+        return;
+      }
+
+      const userQueue = pendingOutboxLogs.filter((item) => item.userId === currentUser.uid);
+      if (userQueue.length === 0) {
+        if (navigator.onLine && cloudAvailable) {
+          setSyncStatus("● Cloud synced", "#34d399");
+        }
+        updateWorkoutBackupStatus(false);
+        return;
+      }
+
+      if (!navigator.onLine || !cloudAvailable || !workoutsCol) {
+        setSyncStatus("● Offline • Queued", "#f59e0b");
+        updateWorkoutBackupStatus(false);
+        return;
+      }
+
+      isFlushingOutbox = true;
+      setSyncStatus("● Syncing...", "#fbbf24");
+
+      let syncedAny = false;
+      try {
+        for (const item of userQueue) {
+          const isDeleteOp = item.op === "delete" || item.deleted === true;
+          if (isDeleteOp) {
+            let docIdToDelete = item.docId || null;
+            if (!docIdToDelete && item.targetClientId) {
+              const matchedCloud = cloudLogs.find(
+                (c) => c.clientId && String(c.clientId) === String(item.targetClientId)
+              );
+              if (matchedCloud && matchedCloud.id && !String(matchedCloud.id).startsWith("local-")) {
+                docIdToDelete = String(matchedCloud.id);
+              }
+            }
+            if (docIdToDelete) {
+              await deleteDoc(doc(db, "workouts", docIdToDelete));
+            }
+            cloudLogs = cloudLogs.filter(
+              (c) =>
+                String(c.clientId || "") !== String(item.targetClientId || "") &&
+                String(c.id || "") !== String(docIdToDelete || "")
+            );
+            writeLocalWorkoutsCache(currentUser.uid, cloudLogs);
+            await removeOutboxItemFromDb(item.clientId);
+            syncedAny = true;
+          } else {
+            await addDoc(workoutsCol, {
+              clientId: item.clientId,
+              userId: item.userId,
+              day: item.day,
+              exercise: item.exercise,
+              weight: item.weight,
+              reps: item.reps,
+              set: item.set,
+              date: item.date,
+              weekday: item.weekday,
+              timestamp: serverTimestamp()
+            });
+            await removeOutboxItemFromDb(item.clientId);
+            syncedAny = true;
+          }
+        }
+      } catch (err) {
+        console.warn("Outbox flush paused until connection stabilizes:", err);
+      } finally {
+        isFlushingOutbox = false;
+        await refreshPendingOutboxState();
+        refreshAllDataViews(exerciseSelect.value);
+        if (navigator.onLine && cloudAvailable && !hasPendingCloudBackup()) {
+          setSyncStatus("● Cloud synced", "#34d399");
+        }
+        if (syncedAny || notifyOnComplete) {
+          updateWorkoutBackupStatus(true);
+        }
+      }
+    }
+
     async function hydrateLocalFirstWorkoutsForUser(user) {
       if (!user) return;
       if (isGuestUser(user)) {
@@ -2950,88 +3033,8 @@
       }
       pendingOutboxLogs = idbQueue;
       rebuildMergedLogs();
-    }
-
-    async function flushOutboxQueue(notifyOnComplete = false) {
-      if (isFlushingOutbox) return;
-      pendingOutboxLogs = await readOutboxFromDb();
-
-      if (!currentUser || isGuestUser(currentUser)) {
-        rebuildMergedLogs();
-        return;
-      }
-
-      const userQueue = pendingOutboxLogs.filter((item) => item.userId === currentUser.uid);
-      if (userQueue.length === 0) {
-        if (navigator.onLine && cloudAvailable) {
-          setSyncStatus("● Cloud synced", "#34d399");
-        }
-        updateWorkoutBackupStatus(false);
-        return;
-      }
-
-      if (!navigator.onLine || !cloudAvailable || !workoutsCol) {
-        setSyncStatus("● Offline • Queued", "#f59e0b");
-        updateWorkoutBackupStatus(false);
-        return;
-      }
-
-      isFlushingOutbox = true;
-      setSyncStatus("● Syncing...", "#fbbf24");
-
-      let syncedAny = false;
-      try {
-        for (const item of userQueue) {
-          const isDeleteOp = item.op === "delete" || item.deleted === true;
-          if (isDeleteOp) {
-            const targetKey = String(item.targetClientId || item.clientId || "");
-            let docIdToDelete = item.docId || null;
-            if (!docIdToDelete && targetKey) {
-              const matchedCloud = cloudLogs.find(
-                (c) => c.clientId && String(c.clientId) === targetKey
-              );
-              if (matchedCloud && matchedCloud.id && !String(matchedCloud.id).startsWith("local-")) {
-                docIdToDelete = String(matchedCloud.id);
-              }
-            }
-            if (docIdToDelete) {
-              await deleteDoc(doc(db, "workouts", docIdToDelete));
-            }
-            cloudLogs = cloudLogs.filter(
-              (c) => String(c.clientId || "") !== targetKey
-            );
-            writeLocalWorkoutsCache(currentUser.uid, cloudLogs);
-            await removeOutboxItemFromDb(item.clientId);
-            syncedAny = true;
-          } else {
-            await addDoc(workoutsCol, {
-              clientId: item.clientId,
-              userId: item.userId,
-              day: item.day,
-              exercise: item.exercise,
-              weight: item.weight,
-              reps: item.reps,
-              set: item.set,
-              date: item.date,
-              weekday: item.weekday,
-              timestamp: serverTimestamp()
-            });
-            await removeOutboxItemFromDb(item.clientId);
-            syncedAny = true;
-          }
-        }
-      } catch (err) {
-        console.warn("Outbox flush paused until connection stabilizes:", err);
-      } finally {
-        isFlushingOutbox = false;
-        await refreshPendingOutboxState();
-        refreshAllDataViews(exerciseSelect.value);
-        if (navigator.onLine && cloudAvailable && !hasPendingCloudBackup()) {
-          setSyncStatus("● Cloud synced", "#34d399");
-        }
-        if (syncedAny || notifyOnComplete) {
-          updateWorkoutBackupStatus(true);
-        }
+      if (navigator.onLine && cloudAvailable && workoutsCol) {
+        await flushOutboxQueue(false);
       }
     }
 
@@ -4938,28 +4941,25 @@
         }
 
         const outboxEntry = { ...baseEntry, id: clientId, timestamp: nowMs };
-        const currentQueue = readSyncQueueFromLocalStorage().filter(
-          (existing) => existing.clientId !== clientId
-        );
-        currentQueue.push(outboxEntry);
-        writeSyncQueueToLocalStorage(currentQueue);
-
-        pendingOutboxLogs = currentQueue;
+        pendingOutboxLogs = [
+          ...pendingOutboxLogs.filter((existing) => existing.clientId !== clientId),
+          outboxEntry
+        ];
         rebuildMergedLogs();
         refreshAllDataViews(selectedExercise);
         setInput.value = String(setNum + 1);
         updateWorkoutBackupStatus(true);
 
-        writeOutboxItemToDb(outboxEntry).catch(() => {});
-
-        if (navigator.onLine && cloudAvailable && workoutsCol) {
-          setTimeout(() => {
-            flushOutboxQueue(true);
-          }, 0);
-        } else {
-          setSyncStatus("● Offline • Queued", "#f59e0b");
-          requestBackgroundWorkoutSync();
-        }
+        writeOutboxItemToDb(outboxEntry)
+          .then(() => {
+            if (navigator.onLine && cloudAvailable && workoutsCol) {
+              flushOutboxQueue(true);
+            } else {
+              setSyncStatus("● Offline • Queued", "#f59e0b");
+              requestBackgroundWorkoutSync();
+            }
+          })
+          .catch(() => {});
       } catch (err) {
         console.error("Error saving workout locally:", err);
         setSyncStatus("● Local saved", "#f59e0b");
@@ -5042,31 +5042,31 @@
           deleted: true,
           timestamp: Date.now()
         };
-        const currentQueue = readSyncQueueFromLocalStorage().filter(
-          (item) =>
-            !(
-              item.op !== "delete" &&
-              item.deleted !== true &&
-              String(item.clientId) === String(targetClientId)
-            )
-        );
-        currentQueue.push(deleteOpItem);
-        writeSyncQueueToLocalStorage(currentQueue);
-        pendingOutboxLogs = currentQueue;
+        pendingOutboxLogs = [
+          ...pendingOutboxLogs.filter(
+            (item) =>
+              !(
+                item.op !== "delete" &&
+                item.deleted !== true &&
+                String(item.clientId) === String(targetClientId)
+              )
+          ),
+          deleteOpItem
+        ];
+        rebuildMergedLogs();
         updateWorkoutBackupStatus(true);
 
         writeOutboxItemToDb(deleteOpItem)
           .then(() => saveWorkoutsToIndexedDb(currentUser.uid, allLogs))
+          .then(() => {
+            if (navigator.onLine && cloudAvailable && workoutsCol) {
+              flushOutboxQueue(false);
+            } else {
+              setSyncStatus("● Offline • Queued", "#f59e0b");
+              requestBackgroundWorkoutSync();
+            }
+          })
           .catch(() => {});
-
-        if (navigator.onLine && cloudAvailable && workoutsCol) {
-          setTimeout(() => {
-            flushOutboxQueue(false);
-          }, 0);
-        } else {
-          setSyncStatus("● Offline • Queued", "#f59e0b");
-          requestBackgroundWorkoutSync();
-        }
         return;
       }
 
