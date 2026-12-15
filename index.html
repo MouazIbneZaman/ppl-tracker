@@ -2062,6 +2062,17 @@
               <span id="calendarFilterLabel">All Dates</span>
             </button>
 
+            <button
+              type="button"
+              class="calendar-filter-btn"
+              id="restoreFromCloudBtn"
+              title="Restore workouts from cloud"
+              style="display: none;"
+            >
+              <i data-lucide="cloud-download" style="width:15px;height:15px;"></i>
+              <span>Restore from Cloud</span>
+            </button>
+
             <select id="filterExerciseSelect" aria-label="Filter by exercise">
               <option value="All">All Exercises</option>
             </select>
@@ -2260,6 +2271,7 @@
       setDoc,
       doc,
       onSnapshot,
+      getDocs,
       query,
       where,
       serverTimestamp
@@ -2502,6 +2514,7 @@
     const weekDaysStrip = document.getElementById("weekDaysStrip");
     const calendarFilterBtn = document.getElementById("calendarFilterBtn");
     const calendarFilterLabel = document.getElementById("calendarFilterLabel");
+    const restoreFromCloudBtn = document.getElementById("restoreFromCloudBtn");
     const calendarModalBackdrop = document.getElementById("calendarModalBackdrop");
     const calendarMonthTitle = document.getElementById("calendarMonthTitle");
     const calendarPrevMonthBtn = document.getElementById("calendarPrevMonthBtn");
@@ -2921,7 +2934,7 @@
       const userQueue = pendingOutboxLogs.filter((item) => item.userId === currentUser.uid);
       if (userQueue.length === 0) {
         if (navigator.onLine && cloudAvailable) {
-          setSyncStatus("● Cloud synced", "#34d399");
+          setSyncStatus("● Local storage", "#34d399");
         }
         updateWorkoutBackupStatus(false);
         return;
@@ -2985,7 +2998,7 @@
         await refreshPendingOutboxState();
         refreshAllDataViews(exerciseSelect.value);
         if (navigator.onLine && cloudAvailable && !hasPendingCloudBackup()) {
-          setSyncStatus("● Cloud synced", "#34d399");
+          setSyncStatus("● Local storage", "#34d399");
         }
         if (syncedAny || notifyOnComplete) {
           updateWorkoutBackupStatus(true);
@@ -4578,79 +4591,14 @@
 
       hydrateLocalFirstWorkoutsForUser(user).then(() => {
         refreshAllDataViews();
+        if (!hasPendingCloudBackup()) {
+          setSyncStatus("● Local storage", "#34d399");
+        }
       });
 
       if (!cloudAvailable || !workoutsCol) {
         setSyncStatus("● Offline • Local storage", "#f59e0b");
-        return;
       }
-
-      const userQuery = query(workoutsCol, where("userId", "==", user.uid));
-      unsubscribeWorkouts = onSnapshot(
-        userQuery,
-        async (snapshot) => {
-          if (!navigator.onLine && snapshot.empty && allLogs.length > 0) {
-            setSyncStatus("● Offline • Local storage", "#f59e0b");
-            updateWorkoutBackupStatus(false);
-            return;
-          }
-
-          const hadPending = hasPendingCloudBackup();
-          const remoteDocs = snapshot.docs.map((d) => ({
-            id: d.id,
-            ...d.data(),
-            timestamp: getEntryTimestampMs(d.data())
-          }));
-
-          const existingLocal = readLocalWorkoutsCache(user.uid);
-          const mergedMap = new Map();
-
-          if (!navigator.onLine || snapshot.metadata?.fromCache) {
-            existingLocal.forEach((item) => {
-              const k = String(item.clientId || item.id);
-              if (k) mergedMap.set(k, item);
-            });
-          }
-
-          remoteDocs.forEach((item) => {
-            const k = String(item.clientId || item.id);
-            if (k) mergedMap.set(k, item);
-          });
-
-          cloudLogs = Array.from(mergedMap.values()).sort(
-            (a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a)
-          );
-
-          const confirmedClientIds = new Set(
-            remoteDocs.map((item) => item.clientId).filter(Boolean)
-          );
-          const currentQueue = await readOutboxFromDb();
-          for (const queued of currentQueue) {
-            const isDeleteOp = queued.op === "delete" || queued.deleted === true;
-            if (!isDeleteOp && queued.clientId && confirmedClientIds.has(queued.clientId)) {
-              await removeOutboxItemFromDb(queued.clientId);
-            }
-          }
-
-          pendingOutboxLogs = await readOutboxFromDb();
-          rebuildMergedLogs();
-
-          if (!hasPendingCloudBackup()) {
-            setSyncStatus("● Cloud synced", "#34d399");
-            if (hadPending && navigator.onLine) {
-              updateWorkoutBackupStatus(true);
-            }
-          } else {
-            setSyncStatus("● Offline • Queued", "#f59e0b");
-          }
-          refreshAllDataViews();
-        },
-        (err) => {
-          console.error("Firestore snapshot error:", err);
-          setSyncStatus("● Offline • Local storage", "#f59e0b");
-          updateWorkoutBackupStatus(false);
-        }
-      );
     }
 
     async function applyAuthState(user) {
@@ -4659,6 +4607,9 @@
 
       if (user) {
         renderMainApp();
+        if (restoreFromCloudBtn) {
+          restoreFromCloudBtn.style.display = isGuestUser(user) ? "none" : "inline-flex";
+        }
         const displayLabel = isGuestUser(user)
           ? "Guest Mode"
           : (user.displayName ? `${user.displayName} (${user.email || ""})` : (user.email || user.uid));
@@ -5149,6 +5100,41 @@
     });
 
     calendarFilterBtn.addEventListener("click", openCalendarModal);
+
+    if (restoreFromCloudBtn) {
+      restoreFromCloudBtn.addEventListener("click", async () => {
+        if (!currentUser || isGuestUser(currentUser)) return;
+        if (!navigator.onLine || !cloudAvailable || !workoutsCol) {
+          showBackupToast("Offline • Cannot restore from cloud", false);
+          return;
+        }
+
+        restoreFromCloudBtn.disabled = true;
+        setSyncStatus("● Restoring...", "#fbbf24");
+        try {
+          const q = query(workoutsCol, where("userId", "==", currentUser.uid));
+          const snap = await getDocs(q);
+          const restored = snap.docs.map((docSnap) => ({
+            id: docSnap.id,
+            ...docSnap.data()
+          }));
+          cloudLogs = restored.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
+          rebuildMergedLogs();
+          writeLocalWorkoutsCache(currentUser.uid, allLogs);
+          refreshAllDataViews();
+          renderHistory();
+          setSyncStatus("● Local storage", "#34d399");
+          showBackupToast("Restored from cloud ✓", true);
+        } catch (err) {
+          console.error("Error restoring workouts from cloud:", err);
+          setSyncStatus("● Restore failed", "#f59e0b");
+          showBackupToast("Restore failed", false);
+        } finally {
+          restoreFromCloudBtn.disabled = false;
+        }
+      });
+    }
+
     closeCalendarModalBtn.addEventListener("click", closeCalendarModal);
 
     calendarModalBackdrop.addEventListener("click", (e) => {
