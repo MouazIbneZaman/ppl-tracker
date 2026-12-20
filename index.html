@@ -2110,10 +2110,10 @@
           <div class="chart-card-header">
             <div>
               <div class="chart-card-title">Overall Progression</div>
-              <div class="chart-card-subtitle" id="progressionChartSubtitle">Total volume lifted (kg) over time</div>
+              <div class="chart-card-subtitle" id="progressionChartSubtitle">Total sets completed over time</div>
             </div>
             <select id="progressionLiftSelect" class="chart-metric-select" aria-label="Select exercise for progression chart">
-              <option value="ALL">All Exercises (Volume kg)</option>
+              <option value="ALL">All Exercises (Total Sets)</option>
             </select>
           </div>
           <div class="chart-canvas-wrap">
@@ -4285,7 +4285,7 @@
 
       const prevSelection = selectedProgressionLift;
       progressionLiftSelect.innerHTML =
-        `<option value="ALL">All Exercises (Volume kg)</option>` +
+        `<option value="ALL">All Exercises (Total Sets)</option>` +
         allKnownExercises
           .map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(`${ex} (Max kg)`)}</option>`)
           .join("");
@@ -4393,13 +4393,12 @@
       sortedChronological.forEach((entry) => {
         const dateKey = entry.date || "Unknown";
         const weightKg = parseNumericWeightKg(entry.weight);
-        const reps = parseInt(entry.reps, 10) || 0;
 
         if (!byDateMap.has(dateKey)) {
-          byDateMap.set(dateKey, { volume: 0, maxWeight: 0 });
+          byDateMap.set(dateKey, { sets: 0, maxWeight: 0 });
         }
         const bucket = byDateMap.get(dateKey);
-        bucket.volume += weightKg * reps;
+        bucket.sets += 1;
         if (weightKg > bucket.maxWeight) {
           bucket.maxWeight = weightKg;
         }
@@ -4407,7 +4406,7 @@
 
       const labels = Array.from(byDateMap.keys());
       const seriesValues = Array.from(byDateMap.values()).map((b) =>
-        isSingleLift ? Number(b.maxWeight.toFixed(1)) : Number(b.volume.toFixed(1))
+        isSingleLift ? Number(b.maxWeight.toFixed(1)) : b.sets
       );
 
       if (labels.length === 1) {
@@ -4418,14 +4417,14 @@
       if (progressionChartSubtitle) {
         progressionChartSubtitle.textContent = isSingleLift
           ? `${tfLabel} • ${selectedProgressionLift} max weight (kg)`
-          : `${tfLabel} • Total workout volume (kg) across sessions`;
+          : `${tfLabel} • Total sets completed across sessions`;
       }
 
       const progCtx = document.getElementById("overallProgressionChartCanvas");
       if (progCtx) {
         const datasetLabel = isSingleLift
           ? `${selectedProgressionLift} Max Weight (kg)`
-          : "Total Volume (kg)";
+          : "Total Volume (Sets)";
         const lineColor = isSingleLift ? "#a855f7" : "#ff5a1f";
 
         if (overallProgressionChartInstance) {
@@ -4434,6 +4433,7 @@
           overallProgressionChartInstance.data.datasets[0].data = seriesValues;
           overallProgressionChartInstance.data.datasets[0].borderColor = lineColor;
           overallProgressionChartInstance.data.datasets[0].pointBackgroundColor = lineColor;
+          overallProgressionChartInstance.options.scales.y.ticks.precision = isSingleLift ? undefined : 0;
           overallProgressionChartInstance.update();
         } else {
           overallProgressionChartInstance = new Chart(progCtx, {
@@ -4480,7 +4480,7 @@
                 },
                 y: {
                   beginAtZero: true,
-                  ticks: { color: "#9ca3af" },
+                  ticks: { color: "#9ca3af", precision: isSingleLift ? undefined : 0 },
                   grid: { color: "rgba(156, 163, 175, 0.12)" }
                 }
               }
