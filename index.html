@@ -3912,7 +3912,38 @@
         exerciseFilterStepDay = null;
       }
 
-      const days = ["Push", "Pull", "Legs"];
+      const splitDaysMap = {
+        ppl: ["Push", "Pull", "Legs"],
+        upper_lower: ["Upper", "Lower"],
+        full_body: ["Full Body"],
+        bro_split: ["Chest", "Back", "Shoulders", "Arms", "Legs"]
+      };
+
+      let days = [];
+      try {
+        const selectedSplit = localStorage.getItem("selectedSplit") || "ppl";
+        if (selectedSplit === "custom") {
+          const savedCustom = JSON.parse(localStorage.getItem("customSplitDays") || "[]");
+          if (Array.isArray(savedCustom) && savedCustom.length > 0) {
+            days = [...savedCustom];
+          }
+        } else if (splitDaysMap[selectedSplit]) {
+          days = [...splitDaysMap[selectedSplit]];
+        }
+      } catch (err) {
+        console.warn(err);
+      }
+
+      if (days.length === 0) {
+        days = ["Push", "Pull", "Legs"];
+      }
+
+      allLogs.forEach((item) => {
+        if (item.day && !days.includes(item.day)) {
+          days.push(item.day);
+        }
+      });
+
       const groups = new Map();
       days.forEach((d) => {
         const list = [...getActiveExercisesForDay(d)];
