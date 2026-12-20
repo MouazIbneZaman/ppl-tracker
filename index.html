@@ -3938,12 +3938,6 @@
         days = ["Push", "Pull", "Legs"];
       }
 
-      allLogs.forEach((item) => {
-        if (item.day && !days.includes(item.day)) {
-          days.push(item.day);
-        }
-      });
-
       const groups = new Map();
       days.forEach((d) => {
         const list = [...getActiveExercisesForDay(d)];
