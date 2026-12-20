@@ -1944,6 +1944,10 @@
                 <span id="todayBadge"></span>
               </div>
             </div>
+            <button type="button" class="btn-secondary" id="changeSplitBtn" role="menuitem" style="min-height:38px;padding:8px 12px;font-size:0.82rem;border-radius:12px;">
+              <i data-lucide="repeat" style="width:14px;height:14px;"></i>
+              <span>Change Split</span>
+            </button>
             <button type="button" class="btn-signout" id="signOutBtn" role="menuitem">
               <i data-lucide="log-out" style="width:14px;height:14px;"></i>
               <span>Sign Out</span>
@@ -1952,6 +1956,24 @@
         </div>
       </div>
     </header>
+
+    <div class="card auth-gate" id="splitOnboardingGate" style="display: none;">
+      <div class="section-kicker" style="margin-bottom: 6px;">Personalization</div>
+      <h2>Choose Your Split</h2>
+      <p>Pick your training split to set up your Workout Day options. You can change this anytime.</p>
+      <div class="auth-actions">
+        <button type="button" class="btn-primary" data-split-choice="ppl">Push / Pull / Legs</button>
+        <button type="button" class="btn-secondary" data-split-choice="upper_lower">Upper / Lower</button>
+        <button type="button" class="btn-secondary" data-split-choice="full_body">Full Body</button>
+        <button type="button" class="btn-secondary" data-split-choice="bro_split">Bro Split (Chest / Back / Shoulders / Arms / Legs)</button>
+        <button type="button" class="btn-secondary" id="customSplitToggleBtn" data-split-choice="custom">Custom</button>
+        <div id="customSplitInputWrap" style="display: none; text-align: left; margin-top: 4px;">
+          <label for="customSplitDaysInput">Workout Days (comma separated)</label>
+          <input type="text" id="customSplitDaysInput" placeholder="e.g., Push, Pull, Core" />
+          <button type="button" class="btn-primary" id="saveCustomSplitBtn" style="margin-top: 8px;">Save Custom Split</button>
+        </div>
+      </div>
+    </div>
 
     <div class="card auth-gate" id="authGate" style="display: none;">
       <div class="section-kicker" style="margin-bottom: 6px;">Push &bull; Pull &bull; Legs</div>
@@ -4725,6 +4747,17 @@
 
       if (user) {
         renderMainApp();
+        try {
+          if (!localStorage.getItem("selectedSplit")) {
+            const splitGate = document.getElementById("splitOnboardingGate");
+            if (appHeader) appHeader.style.display = "none";
+            if (trackerApp) trackerApp.style.display = "none";
+            if (splitGate) splitGate.style.display = "block";
+            return;
+          }
+        } catch (e) {
+          console.warn(e);
+        }
         if (restoreFromCloudBtn) {
           restoreFromCloudBtn.style.display = isGuestUser(user) ? "none" : "inline-flex";
         }
@@ -5390,6 +5423,113 @@
         if (currentUser) {
           setSyncStatus("● Offline mode", "#f59e0b");
         }
+      }
+
+      try {
+        const SPLIT_DAYS = {
+          ppl: ["Push", "Pull", "Legs"],
+          upper_lower: ["Upper", "Lower"],
+          full_body: ["Full Body"],
+          bro_split: ["Chest", "Back", "Shoulders", "Arms", "Legs"]
+        };
+
+        const splitGate = document.getElementById("splitOnboardingGate");
+        const changeSplitBtn = document.getElementById("changeSplitBtn");
+
+        const applySplitToSelect = (splitKey) => {
+          let days = SPLIT_DAYS[splitKey] || SPLIT_DAYS.ppl;
+          if (splitKey === "custom") {
+            try {
+              const savedCustomDays = JSON.parse(localStorage.getItem("customSplitDays") || "[]");
+              if (Array.isArray(savedCustomDays) && savedCustomDays.length > 0) {
+                days = savedCustomDays;
+              }
+            } catch (err) {
+              console.warn(err);
+            }
+          }
+          if (!daySelect) return;
+          daySelect.innerHTML = days
+            .map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`)
+            .join("");
+          if (typeof populateExercises === "function") {
+            populateExercises();
+          }
+        };
+
+        const checkAndShowSplitPage = () => {
+          const savedSplit = localStorage.getItem("selectedSplit");
+          if (!savedSplit) {
+            if (appHeader) appHeader.style.display = "none";
+            if (trackerApp) trackerApp.style.display = "none";
+            if (splitGate) splitGate.style.display = "block";
+          } else {
+            applySplitToSelect(savedSplit);
+            if (splitGate) splitGate.style.display = "none";
+          }
+        };
+
+        const customSplitInputWrap = document.getElementById("customSplitInputWrap");
+        const customSplitDaysInput = document.getElementById("customSplitDaysInput");
+        const saveCustomSplitBtn = document.getElementById("saveCustomSplitBtn");
+
+        if (splitGate) {
+          splitGate.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-split-choice]");
+            if (!btn) return;
+            const splitKey = btn.getAttribute("data-split-choice");
+            if (splitKey === "custom") {
+              if (customSplitInputWrap) {
+                customSplitInputWrap.style.display = "block";
+                if (customSplitDaysInput) customSplitDaysInput.focus();
+              }
+              return;
+            }
+            if (!SPLIT_DAYS[splitKey]) return;
+            localStorage.setItem("selectedSplit", splitKey);
+            applySplitToSelect(splitKey);
+            splitGate.style.display = "none";
+            if (currentUser) {
+              if (appHeader) appHeader.style.display = "flex";
+              if (trackerApp) trackerApp.style.display = "block";
+            }
+          });
+        }
+
+        if (saveCustomSplitBtn) {
+          saveCustomSplitBtn.addEventListener("click", () => {
+            const raw = customSplitDaysInput ? customSplitDaysInput.value : "";
+            const days = raw
+              .split(",")
+              .map((d) => d.trim())
+              .filter(Boolean);
+            if (days.length === 0) return;
+            localStorage.setItem("customSplitDays", JSON.stringify(days));
+            localStorage.setItem("selectedSplit", "custom");
+            applySplitToSelect("custom");
+            if (customSplitInputWrap) customSplitInputWrap.style.display = "none";
+            if (splitGate) splitGate.style.display = "none";
+            if (currentUser) {
+              if (appHeader) appHeader.style.display = "flex";
+              if (trackerApp) trackerApp.style.display = "block";
+            }
+          });
+        }
+
+        if (changeSplitBtn) {
+          changeSplitBtn.addEventListener("click", () => {
+            localStorage.removeItem("selectedSplit");
+            if (profileDropdownMenu) profileDropdownMenu.classList.remove("open");
+            if (profileMenuBtn) profileMenuBtn.setAttribute("aria-expanded", "false");
+            checkAndShowSplitPage();
+          });
+        }
+
+        if (currentUser) {
+          checkAndShowSplitPage();
+        }
+      } catch (e) {
+        console.warn(e);
       }
     }
 
