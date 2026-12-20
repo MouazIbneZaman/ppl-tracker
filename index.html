@@ -333,6 +333,128 @@
       border-color: var(--accent);
     }
 
+    select {
+      color-scheme: dark;
+    }
+
+    select option {
+      background-color: #1a1a1d;
+      color: #ffffff;
+    }
+
+    .exercise-dd {
+      position: relative;
+      display: inline-block;
+    }
+
+    .exercise-dd-btn {
+      background: var(--recessed);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      min-height: 40px;
+      min-width: 155px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .exercise-dd-btn:hover,
+    .exercise-dd-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+    }
+
+    .exercise-dd-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 230px;
+      max-height: 290px;
+      overflow-y: auto;
+      background: #1a1a1d;
+      color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 95;
+      scrollbar-width: thin;
+      scrollbar-color: #3f3f46 #1a1a1d;
+    }
+
+    .exercise-dd-panel.open {
+      display: flex;
+    }
+
+    .exercise-dd-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .exercise-dd-panel::-webkit-scrollbar-track {
+      background: #1a1a1d;
+    }
+
+    .exercise-dd-panel::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 999px;
+    }
+
+    .exercise-dd-group {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      padding: 8px 10px 4px;
+    }
+
+    .exercise-dd-item {
+      width: 100%;
+      background: transparent;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 10px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .exercise-dd-item:hover,
+    .exercise-dd-item.is-selected {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .exercise-dd-back {
+      width: 100%;
+      background: var(--recessed);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      margin-bottom: 4px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .exercise-dd-back:hover {
+      border-color: var(--accent);
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1.4fr;
@@ -2073,9 +2195,19 @@
               <span>Restore from Cloud</span>
             </button>
 
-            <select id="filterExerciseSelect" aria-label="Filter by exercise">
-              <option value="All">All Exercises</option>
-            </select>
+            <div class="exercise-dd" id="exerciseFilterDropdown">
+              <button
+                type="button"
+                class="exercise-dd-btn"
+                id="exerciseFilterBtn"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span id="exerciseFilterLabel">All Exercises</span>
+                <i data-lucide="chevron-down" style="width:15px;height:15px;"></i>
+              </button>
+              <div class="exercise-dd-panel" id="exerciseFilterPanel" role="listbox" aria-label="Filter by exercise"></div>
+            </div>
           </div>
         </div>
 
@@ -2518,7 +2650,12 @@
     const calendarDaysGrid = document.getElementById("calendarDaysGrid");
     const clearCalendarFilterBtn = document.getElementById("clearCalendarFilterBtn");
     const jumpTodayCalendarBtn = document.getElementById("jumpTodayCalendarBtn");
-    const filterExerciseSelect = document.getElementById("filterExerciseSelect");
+    let selectedExerciseFilter = "All";
+    let exerciseFilterStepDay = null;
+    const exerciseFilterDropdown = document.getElementById("exerciseFilterDropdown");
+    const exerciseFilterBtn = document.getElementById("exerciseFilterBtn");
+    const exerciseFilterLabel = document.getElementById("exerciseFilterLabel");
+    const exerciseFilterPanel = document.getElementById("exerciseFilterPanel");
     const historyContainer = document.getElementById("historyContainer");
     const shareModalBackdrop = document.getElementById("shareModalBackdrop");
     const closeShareModalBtn = document.getElementById("closeShareModalBtn");
@@ -3673,25 +3810,52 @@
     }
 
     function populateExerciseFilter(resetToAll) {
-      const options = [];
+      if (resetToAll) {
+        selectedExerciseFilter = "All";
+        exerciseFilterStepDay = null;
+      }
 
-      ["Push", "Pull", "Legs"].forEach((d) => {
-        getActiveExercisesForDay(d).forEach((ex) => {
-          if (!options.includes(ex)) options.push(ex);
+      const days = ["Push", "Pull", "Legs"];
+      const groups = new Map();
+      days.forEach((d) => {
+        const list = [...getActiveExercisesForDay(d)];
+        allLogs.forEach((item) => {
+          if (item.day === d && item.exercise && !list.includes(item.exercise)) {
+            list.push(item.exercise);
+          }
         });
+        groups.set(d, list);
       });
-      allLogs.forEach((item) => {
-        if (item.exercise && !options.includes(item.exercise)) {
-          options.push(item.exercise);
+
+      const available = Array.from(groups.values()).flat();
+      if (selectedExerciseFilter !== "All" && !available.includes(selectedExerciseFilter)) {
+        selectedExerciseFilter = "All";
+      }
+
+      if (exerciseFilterStepDay && days.includes(exerciseFilterStepDay)) {
+        const dayExercises = groups.get(exerciseFilterStepDay) || [];
+        let html = `<button type="button" class="exercise-dd-back" data-exercise-back="1">&larr; Back</button>`;
+        html += `<div class="exercise-dd-group">${escapeHtml(exerciseFilterStepDay.toUpperCase())}</div>`;
+        if (dayExercises.length === 0) {
+          html += `<div class="exercise-dd-item" style="opacity:0.6;cursor:default;">No exercises</div>`;
+        } else {
+          dayExercises.forEach((ex) => {
+            const cls = selectedExerciseFilter === ex ? " is-selected" : "";
+            html += `<button type="button" class="exercise-dd-item${cls}" role="option" data-exercise-filter="${escapeHtml(ex)}">${escapeHtml(ex)}</button>`;
+          });
         }
-      });
+        exerciseFilterPanel.innerHTML = html;
+      } else {
+        const allCls = selectedExerciseFilter === "All" ? " is-selected" : "";
+        let html = `<button type="button" class="exercise-dd-item${allCls}" role="option" data-exercise-filter="All">All Exercises</button>`;
+        days.forEach((d) => {
+          const isCurrentDay = selectedExerciseFilter !== "All" && (groups.get(d) || []).includes(selectedExerciseFilter);
+          html += `<button type="button" class="exercise-dd-item${isCurrentDay ? " is-selected" : ""}" role="option" data-exercise-day="${escapeHtml(d)}">${escapeHtml(d)}</button>`;
+        });
+        exerciseFilterPanel.innerHTML = html;
+      }
 
-      const prevValue = resetToAll ? "All" : filterExerciseSelect.value;
-      filterExerciseSelect.innerHTML =
-        `<option value="All">All Exercises</option>` +
-        options.map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`).join("");
-
-      filterExerciseSelect.value = !resetToAll && options.includes(prevValue) ? prevValue : "All";
+      exerciseFilterLabel.textContent = selectedExerciseFilter === "All" ? "All Exercises" : selectedExerciseFilter;
     }
 
     function formatShortDisplayDate(isoDateStr) {
@@ -3973,7 +4137,7 @@
       updateCalendarFilterButtonUi();
       sessionSummaryStore.clear();
 
-      const exFilter = filterExerciseSelect.value;
+      const exFilter = selectedExerciseFilter;
 
       const chronologicalAll = [...allLogs].sort((a, b) => {
         const dA = a.date || "";
@@ -5113,23 +5277,49 @@
       renderHistory();
     });
 
-    clearCalendarFilterBtn.addEventListener("click", () => {
-      selectedHistoryDate = null;
-      updateCalendarFilterButtonUi();
-      closeCalendarModal();
+    exerciseFilterBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !exerciseFilterPanel.classList.contains("open");
+      if (willOpen) {
+        exerciseFilterStepDay = null;
+        populateExerciseFilter(false);
+      }
+      exerciseFilterPanel.classList.toggle("open", willOpen);
+      exerciseFilterBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    exerciseFilterPanel.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (e.target.closest("[data-exercise-back]")) {
+        exerciseFilterStepDay = null;
+        populateExerciseFilter(false);
+        return;
+      }
+
+      const dayItem = e.target.closest("[data-exercise-day]");
+      if (dayItem) {
+        exerciseFilterStepDay = dayItem.getAttribute("data-exercise-day");
+        populateExerciseFilter(false);
+        return;
+      }
+
+      const item = e.target.closest("[data-exercise-filter]");
+      if (!item) return;
+      selectedExerciseFilter = item.getAttribute("data-exercise-filter") || "All";
+      exerciseFilterStepDay = null;
+      exerciseFilterPanel.classList.remove("open");
+      exerciseFilterBtn.setAttribute("aria-expanded", "false");
+      populateExerciseFilter(false);
       renderHistory();
     });
 
-    jumpTodayCalendarBtn.addEventListener("click", () => {
-      const { dateStr: todayIso } = getTodayInfo();
-      selectedHistoryDate = todayIso;
-      calendarViewDate = new Date();
-      updateCalendarFilterButtonUi();
-      closeCalendarModal();
-      renderHistory();
+    document.addEventListener("click", (e) => {
+      if (exerciseFilterDropdown && !exerciseFilterDropdown.contains(e.target)) {
+        exerciseFilterStepDay = null;
+        exerciseFilterPanel.classList.remove("open");
+        exerciseFilterBtn.setAttribute("aria-expanded", "false");
+      }
     });
-
-    filterExerciseSelect.addEventListener("change", renderHistory);
 
     window.addEventListener("online", () => {
       if (currentUser && !isGuestUser(currentUser)) {
