@@ -5046,7 +5046,10 @@
         }
 
         if (window.Capacitor && window.Capacitor.isNativePlatform()) {
-          const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
+          const FirebaseAuthentication = window.Capacitor?.Plugins?.FirebaseAuthentication;
+          if (!FirebaseAuthentication) {
+            throw new Error("FirebaseAuthentication plugin not available");
+          }
           const result = await FirebaseAuthentication.signInWithGoogle();
           const idToken = result?.credential?.idToken;
           if (!idToken) throw new Error("No ID token returned");
