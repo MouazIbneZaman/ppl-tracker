@@ -5040,7 +5040,19 @@
       authError.textContent = "";
       googleSignInBtn.disabled = true;
       try {
-        if (auth && provider) {
+        if (!auth) {
+          authError.textContent = "Firebase not loaded.";
+          return;
+        }
+
+        if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+          const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
+          const result = await FirebaseAuthentication.signInWithGoogle();
+          const idToken = result?.credential?.idToken;
+          if (!idToken) throw new Error("No ID token returned");
+          const credential = GoogleAuthProvider.credential(idToken);
+          await signInWithCredential(auth, credential);
+        } else {
           await signInWithPopup(auth, provider);
         }
       } catch (err) {
