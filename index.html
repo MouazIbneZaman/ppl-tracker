@@ -2231,7 +2231,6 @@
                 <div class="manager-list-section">
                   <div class="manager-list-heading">
                     <span id="managerDayListTitle">Push Day Exercises (5)</span>
-                    <button type="button" class="btn-restore-defaults" id="restoreDefaultExercisesBtn" style="display: none;">Restore Hidden Defaults</button>
                   </div>
                   <div class="manager-chip-list" id="managerExerciseChipList"></div>
                 </div>
@@ -2808,7 +2807,6 @@
     const saveCustomExerciseBtn = document.getElementById("saveCustomExerciseBtn");
     const managerFeedback = document.getElementById("managerFeedback");
     const managerDayListTitle = document.getElementById("managerDayListTitle");
-    const restoreDefaultExercisesBtn = document.getElementById("restoreDefaultExercisesBtn");
     const managerExerciseChipList = document.getElementById("managerExerciseChipList");
     const weightFieldContainer = document.getElementById("weightFieldContainer");
     const repsSelect = document.getElementById("repsSelect");
@@ -4101,13 +4099,6 @@
         managerDayListTitle.textContent = `${activeDay} Day Exercises (${activeExercises.length})`;
       }
 
-      const hasHiddenInDay = defaultsForDay.some(
-        (exName) => Boolean(userExerciseSettings.hiddenExercises[`${activeDay}::${exName}`])
-      );
-      if (restoreDefaultExercisesBtn) {
-        restoreDefaultExercisesBtn.style.display = hasHiddenInDay ? "inline-block" : "none";
-      }
-
       if (activeExercises.length === 0) {
         managerExerciseChipList.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);">No exercises left for ${escapeHtml(activeDay)}. Add one above or restore defaults.</span>`;
         return;
@@ -5345,17 +5336,6 @@
       managerSelectedDay = exDay;
       refreshAllDataViews();
       showManagerFeedback(`Removed "${exName}" from ${exDay} Day.`);
-      await persistUserExerciseSettings();
-    });
-
-    restoreDefaultExercisesBtn.addEventListener("click", async () => {
-      const activeDay = managerSelectedDay || daySelect.value || "Push";
-      const defaults = DEFAULT_EXERCISES[activeDay] || [];
-      defaults.forEach((exName) => {
-        delete userExerciseSettings.hiddenExercises[`${activeDay}::${exName}`];
-      });
-      refreshAllDataViews();
-      showManagerFeedback(`Restored default ${activeDay} exercises.`);
       await persistUserExerciseSettings();
     });
 
