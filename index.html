@@ -310,7 +310,6 @@
       margin-bottom: 6px;
     }
 
-    select,
     input[type="text"],
     input[type="number"] {
       width: 100%;
@@ -327,19 +326,135 @@
       transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    select:focus,
     input[type="text"]:focus,
     input[type="number"]:focus {
       border-color: var(--accent);
     }
 
-    select {
-      color-scheme: dark;
+    /* Hidden native select bridge for form compatibility/accessibility */
+    .sr-only-select {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      pointer-events: none;
     }
 
-    select option {
-      background-color: #1a1a1d;
+    /* Custom Dark Dropdown (matches History All Exercises style) */
+    .custom-dd {
+      position: relative;
+      width: 100%;
+      overflow: visible;
+    }
+
+    .custom-dd-btn {
+      width: 100%;
+      background: #1a1a1d;
       color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      min-height: 44px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .custom-dd-btn:hover,
+    .custom-dd-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+    }
+
+    .custom-dd-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .custom-dd-chevron {
+      flex-shrink: 0;
+      color: var(--muted);
+      transition: transform 0.16s ease, color 0.16s ease;
+    }
+
+    .custom-dd-btn[aria-expanded="true"] .custom-dd-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .custom-dd-panel {
+      position: fixed;
+      min-width: 180px;
+      max-height: 260px;
+      overflow-y: auto;
+      background: #1a1a1d;
+      color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 260;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+      scrollbar-width: thin;
+      scrollbar-color: #3f3f46 #1a1a1d;
+    }
+
+    .custom-dd-panel.open {
+      display: flex;
+    }
+
+    .custom-dd-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .custom-dd-panel::-webkit-scrollbar-track {
+      background: #1a1a1d;
+    }
+
+    .custom-dd-panel::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 999px;
+    }
+
+    .custom-dd-option {
+      width: 100%;
+      background: transparent;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 11px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .custom-dd-option:hover,
+    .custom-dd-option.is-selected {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
     }
 
     .exercise-dd {
@@ -349,7 +464,7 @@
     }
 
     .exercise-dd-btn {
-      background: var(--recessed);
+      background: #1a1a1d;
       color: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -507,6 +622,26 @@
       padding: 14px;
     }
 
+    @media (max-width: 740px) {
+      .exercise-manager-panel {
+        max-height: 65vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #3f3f46 #1a1a1d;
+      }
+      .exercise-manager-panel::-webkit-scrollbar {
+        width: 6px;
+      }
+      .exercise-manager-panel::-webkit-scrollbar-track {
+        background: #1a1a1d;
+      }
+      .exercise-manager-panel::-webkit-scrollbar-thumb {
+        background: #3f3f46;
+        border-radius: 999px;
+      }
+    }
+
     .manager-panel-header {
       display: flex;
       justify-content: space-between;
@@ -590,16 +725,6 @@
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 8px;
-    }
-
-    .btn-restore-defaults {
-      background: transparent;
-      border: none;
-      color: var(--accent);
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: underline;
     }
 
     .manager-chip-list {
@@ -846,14 +971,6 @@
       overflow: visible;
     }
 
-    .history-controls select {
-      width: auto;
-      min-width: 145px;
-      padding: 9px 12px;
-      min-height: 40px;
-      font-size: 0.84rem;
-    }
-
     .calendar-filter-btn {
       background: var(--recessed);
       color: var(--text);
@@ -1089,6 +1206,18 @@
       color: #ffffff;
       padding: 3px 9px;
       border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .badge:hover {
+      transform: translateY(-1px);
+    }
+
+    .badge.is-day-filter-active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 90, 31, 0.45);
     }
 
     .badge-Push { background: var(--badge-push); }
@@ -1254,7 +1383,6 @@
       border-radius: 7px;
     }
 
-    /* Custom dark-mode popover set-type badge & dropdown menu (replaces native <select>) */
     .set-type-popover-wrap {
       position: relative;
       display: inline-flex;
@@ -1851,14 +1979,6 @@
       margin-top: 2px;
     }
 
-    .chart-metric-select {
-      width: auto;
-      min-width: 190px;
-      padding: 10px 14px;
-      min-height: 44px;
-      font-size: 0.86rem;
-    }
-
     .chart-canvas-wrap {
       position: relative;
       height: 260px;
@@ -2160,29 +2280,41 @@
           <form id="workoutForm">
             <div class="form-grid">
               <div>
-                <label for="daySelect">Workout Day</label>
-                <select id="daySelect">
+                <label for="daySelectBtn">Workout Day</label>
+                <select id="daySelect" class="sr-only-select" aria-hidden="true" tabindex="-1">
                   <option value="Push">Push</option>
                   <option value="Pull">Pull</option>
                   <option value="Legs">Legs</option>
                 </select>
+                <div class="custom-dd" id="daySelectDropdown">
+                  <button type="button" class="custom-dd-btn" id="daySelectBtn" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="custom-dd-label" id="daySelectLabel">Push</span>
+                    <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
+                  </button>
+                </div>
               </div>
 
               <div>
                 <div class="label-with-action">
-                  <label for="exerciseSelect">Exercise</label>
+                  <label for="exerciseSelectBtn">Exercise</label>
                   <button type="button" class="btn-manage-pill" id="toggleExerciseManagerBtn" aria-expanded="false" aria-controls="exerciseManagerPanel">
                     <i data-lucide="sliders-horizontal" style="width:13px;height:13px;"></i>
                     <span>Manage</span>
                   </button>
                 </div>
-                <select id="exerciseSelect">
+                <select id="exerciseSelect" class="sr-only-select" aria-hidden="true" tabindex="-1">
                   <option value="Bench Press">Bench Press</option>
                   <option value="Incline Bench Press">Incline Bench Press</option>
                   <option value="Incline Dumbbell Press">Incline Dumbbell Press</option>
                   <option value="Overhead Extension">Overhead Extension</option>
                   <option value="Triceps Pushdown">Triceps Pushdown</option>
                 </select>
+                <div class="custom-dd" id="exerciseSelectDropdown">
+                  <button type="button" class="custom-dd-btn" id="exerciseSelectBtn" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="custom-dd-label" id="exerciseSelectLabel">Bench Press</span>
+                    <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
+                  </button>
+                </div>
               </div>
 
               <div class="exercise-manager-panel full-width" id="exerciseManagerPanel" style="display: none;">
@@ -2199,16 +2331,22 @@
                     <input type="text" id="customExerciseNameInput" placeholder="e.g., Pec Deck Fly" maxlength="48" />
                   </div>
                   <div>
-                    <label for="customExerciseDaySelect">Day</label>
-                    <select id="customExerciseDaySelect">
+                    <label for="customExerciseDaySelectBtn">Day</label>
+                    <select id="customExerciseDaySelect" class="sr-only-select" aria-hidden="true" tabindex="-1">
                       <option value="Push">Push</option>
                       <option value="Pull">Pull</option>
                       <option value="Legs">Legs</option>
                     </select>
+                    <div class="custom-dd" id="customExerciseDayDropdown">
+                      <button type="button" class="custom-dd-btn" id="customExerciseDaySelectBtn" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="custom-dd-label" id="customExerciseDayLabel">Push</span>
+                        <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
+                      </button>
+                    </div>
                   </div>
                   <div>
-                    <label for="customExerciseMuscleSelect">Target Muscle</label>
-                    <select id="customExerciseMuscleSelect">
+                    <label for="customExerciseMuscleSelectBtn">Target Muscle</label>
+                    <select id="customExerciseMuscleSelect" class="sr-only-select" aria-hidden="true" tabindex="-1">
                       <option value="Chest">Chest</option>
                       <option value="Triceps">Triceps</option>
                       <option value="Back">Back</option>
@@ -2216,13 +2354,25 @@
                       <option value="Legs">Legs</option>
                       <option value="Shoulders">Shoulders</option>
                     </select>
+                    <div class="custom-dd" id="customExerciseMuscleDropdown">
+                      <button type="button" class="custom-dd-btn" id="customExerciseMuscleSelectBtn" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="custom-dd-label" id="customExerciseMuscleLabel">Chest</span>
+                        <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
+                      </button>
+                    </div>
                   </div>
                   <div>
-                    <label for="customExerciseLoadSelect">Load Type</label>
-                    <select id="customExerciseLoadSelect">
+                    <label for="customExerciseLoadSelectBtn">Load Type</label>
+                    <select id="customExerciseLoadSelect" class="sr-only-select" aria-hidden="true" tabindex="-1">
                       <option value="kg">Uses Weight (kg)</option>
                       <option value="plates">Uses Plates (1-15)</option>
                     </select>
+                    <div class="custom-dd" id="customExerciseLoadDropdown">
+                      <button type="button" class="custom-dd-btn" id="customExerciseLoadSelectBtn" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="custom-dd-label" id="customExerciseLoadLabel">Uses Weight (kg)</span>
+                        <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
+                      </button>
+                    </div>
                   </div>
                   <button type="button" class="btn-save-custom" id="saveCustomExerciseBtn">
                     <i data-lucide="plus" style="width:16px;height:16px;"></i>
@@ -2242,13 +2392,25 @@
 
               <div class="inputs-row full-width">
                 <div id="weightFieldContainer">
-                  <label for="weightSelect" id="weightLabel">Weight (kg)</label>
-                  <select id="weightSelect" required></select>
+                  <label for="weightSelectBtn" id="weightLabel">Weight (kg)</label>
+                  <select id="weightSelect" class="sr-only-select" aria-hidden="true" tabindex="-1" required></select>
+                  <div class="custom-dd" id="weightSelectDropdown">
+                    <button type="button" class="custom-dd-btn" id="weightSelectBtn" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="custom-dd-label" id="weightSelectLabel">20 kg</span>
+                      <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
+                    </button>
+                  </div>
                 </div>
 
                 <div>
-                  <label for="repsSelect">Reps</label>
-                  <select id="repsSelect" required></select>
+                  <label for="repsSelectBtn">Reps</label>
+                  <select id="repsSelect" class="sr-only-select" aria-hidden="true" tabindex="-1" required></select>
+                  <div class="custom-dd" id="repsSelectDropdown">
+                    <button type="button" class="custom-dd-btn" id="repsSelectBtn" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="custom-dd-label" id="repsSelectLabel">10</span>
+                      <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
+                    </button>
+                  </div>
                 </div>
 
                 <div>
@@ -2389,6 +2551,9 @@
       </nav>
     </div>
   </div>
+
+  <!-- Shared viewport-aware custom dark dropdown panel -->
+  <div class="custom-dd-panel" id="sharedCustomDropdownPanel" role="listbox"></div>
 
   <!-- Shared custom dark-mode popover menu for set-type (Warmup / Dropset / Superset) -->
   <div class="set-type-menu set-type-popover-menu" id="setTypePopoverMenu" role="menu" aria-label="Set type">
@@ -2746,6 +2911,7 @@
     let activeTab = "home";
     let selectedTimeframe = "1m";
     let selectedHistoryDate = null;
+    let selectedHistoryDayFilter = null;
     let calendarViewDate = new Date();
     let currentUser = null;
     let unsubscribeWorkouts = null;
@@ -2796,8 +2962,6 @@
     const weeklyMuscleText = document.getElementById("weeklyMuscleText");
     const weeklySetsText = document.getElementById("weeklySetsText");
     const selectedTargetNote = document.getElementById("selectedTargetNote");
-    const muscleChartSubtitle = document.getElementById("muscleChartSubtitle");
-    const progressionChartSubtitle = document.getElementById("progressionChartSubtitle");
     const workoutForm = document.getElementById("workoutForm");
     const daySelect = document.getElementById("daySelect");
     const exerciseSelect = document.getElementById("exerciseSelect");
@@ -2837,6 +3001,8 @@
     const exerciseFilterBtn = document.getElementById("exerciseFilterBtn");
     const exerciseFilterLabel = document.getElementById("exerciseFilterLabel");
     const exerciseFilterPanel = document.getElementById("exerciseFilterPanel");
+    const sharedCustomDropdownPanel = document.getElementById("sharedCustomDropdownPanel");
+    let activeCustomDropdown = null;
     const historyContainer = document.getElementById("historyContainer");
     const setTypePopoverMenu = document.getElementById("setTypePopoverMenu");
     const shareModalBackdrop = document.getElementById("shareModalBackdrop");
@@ -2867,6 +3033,162 @@
         window.lucide.createIcons();
       }
     }
+
+    /* =====================================================================
+       CUSTOM DARK DROPDOWN REGISTRY (Viewport-aware, synced with <select>)
+       ===================================================================== */
+    const customDropdownRegistry = new Map();
+
+    function closeCustomDropdown() {
+      if (sharedCustomDropdownPanel) {
+        sharedCustomDropdownPanel.classList.remove("open");
+        sharedCustomDropdownPanel.innerHTML = "";
+      }
+      if (activeCustomDropdown) {
+        activeCustomDropdown.btn.setAttribute("aria-expanded", "false");
+        activeCustomDropdown = null;
+      }
+    }
+
+    function positionCustomDropdownPanel(btnEl) {
+      if (!sharedCustomDropdownPanel || !btnEl) return;
+      const rect = btnEl.getBoundingClientRect();
+      const viewportW = window.innerWidth || document.documentElement.clientWidth;
+      const viewportH = window.innerHeight || document.documentElement.clientHeight;
+      const pad = 8;
+
+      sharedCustomDropdownPanel.style.minWidth = `${Math.max(150, Math.round(rect.width))}px`;
+      sharedCustomDropdownPanel.style.left = "0px";
+      sharedCustomDropdownPanel.style.top = "0px";
+      sharedCustomDropdownPanel.classList.add("open");
+
+      const panelRect = sharedCustomDropdownPanel.getBoundingClientRect();
+      let left = rect.left;
+      if (left + panelRect.width > viewportW - pad) {
+        left = viewportW - panelRect.width - pad;
+      }
+      if (left < pad) left = pad;
+
+      let top = rect.bottom + 6;
+      if (top + panelRect.height > viewportH - pad) {
+        const aboveTop = rect.top - panelRect.height - 6;
+        top = aboveTop >= pad ? aboveTop : Math.max(pad, viewportH - panelRect.height - pad);
+      }
+
+      sharedCustomDropdownPanel.style.left = `${Math.round(left)}px`;
+      sharedCustomDropdownPanel.style.top = `${Math.round(top)}px`;
+    }
+
+    function syncCustomDropdown(selectId) {
+      const entry = customDropdownRegistry.get(selectId);
+      if (!entry) return;
+      const selectEl = document.getElementById(selectId);
+      const btnEl = document.getElementById(entry.btnId);
+      const labelEl = document.getElementById(entry.labelId);
+      if (!selectEl || !btnEl || !labelEl) return;
+
+      const selectedOpt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+      labelEl.textContent = selectedOpt ? selectedOpt.textContent : "";
+
+      if (activeCustomDropdown && activeCustomDropdown.selectId === selectId) {
+        renderCustomDropdownOptions(selectEl);
+      }
+    }
+
+    function renderCustomDropdownOptions(selectEl) {
+      if (!sharedCustomDropdownPanel || !selectEl) return;
+      const currentVal = selectEl.value;
+      const opts = Array.from(selectEl.options);
+      sharedCustomDropdownPanel.innerHTML = opts
+        .map((opt) => {
+          const isSelected = opt.value === currentVal;
+          return `
+            <button
+              type="button"
+              class="custom-dd-option${isSelected ? " is-selected" : ""}"
+              role="option"
+              aria-selected="${String(isSelected)}"
+              data-dd-value="${escapeHtml(opt.value)}"
+            >
+              <span>${escapeHtml(opt.textContent)}</span>
+              ${isSelected ? `<i data-lucide="check" style="width:14px;height:14px;"></i>` : ""}
+            </button>
+          `;
+        })
+        .join("");
+      renderLucideIcons();
+    }
+
+    function openCustomDropdown(selectId) {
+      const entry = customDropdownRegistry.get(selectId);
+      if (!entry) return;
+      const selectEl = document.getElementById(selectId);
+      const btnEl = document.getElementById(entry.btnId);
+      if (!selectEl || !btnEl || selectEl.options.length === 0) return;
+
+      if (activeCustomDropdown && activeCustomDropdown.selectId === selectId) {
+        closeCustomDropdown();
+        return;
+      }
+
+      closeSetTypePopover();
+      closeCustomDropdown();
+
+      renderCustomDropdownOptions(selectEl);
+      activeCustomDropdown = { selectId, btn: btnEl };
+      btnEl.setAttribute("aria-expanded", "true");
+      positionCustomDropdownPanel(btnEl);
+    }
+
+    function registerCustomDropdown(selectId, btnId, labelId) {
+      customDropdownRegistry.set(selectId, { selectId, btnId, labelId });
+      const btnEl = document.getElementById(btnId);
+      if (btnEl && !btnEl.dataset.ddBound) {
+        btnEl.dataset.ddBound = "1";
+        btnEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openCustomDropdown(selectId);
+        });
+      }
+      syncCustomDropdown(selectId);
+    }
+
+    if (sharedCustomDropdownPanel) {
+      sharedCustomDropdownPanel.addEventListener("click", (e) => {
+        const optBtn = e.target.closest("[data-dd-value]");
+        if (!optBtn || !activeCustomDropdown) return;
+        const val = optBtn.getAttribute("data-dd-value");
+        const selectEl = document.getElementById(activeCustomDropdown.selectId);
+        closeCustomDropdown();
+        if (selectEl) {
+          selectEl.value = val;
+          syncCustomDropdown(selectEl.id);
+          selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (
+        activeCustomDropdown &&
+        !sharedCustomDropdownPanel.contains(e.target) &&
+        !activeCustomDropdown.btn.contains(e.target)
+      ) {
+        closeCustomDropdown();
+      }
+    });
+
+    window.addEventListener("scroll", () => {
+      if (activeCustomDropdown) {
+        positionCustomDropdownPanel(activeCustomDropdown.btn);
+      }
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      if (activeCustomDropdown) {
+        positionCustomDropdownPanel(activeCustomDropdown.btn);
+      }
+    });
 
     function normalizeSetType(raw) {
       const val = String(raw || "").trim().toLowerCase();
@@ -2964,6 +3286,7 @@
         return;
       }
 
+      closeCustomDropdown();
       closeSetTypePopover();
 
       const entry = allLogs.find((item) => String(item.id) === String(entryId));
@@ -3955,6 +4278,7 @@
       if (!repsSelect.value) {
         repsSelect.value = "10";
       }
+      syncCustomDropdown("repsSelect");
     }
 
     function isPlatesExercise(exercise, dayName) {
@@ -4025,6 +4349,7 @@
       );
       if (match) {
         selectEl.value = match.value;
+        syncCustomDropdown("weightSelect");
       }
     }
 
@@ -4040,8 +4365,14 @@
             `<option value="${escapeHtml(opt)}"${opt === defaultPlate ? " selected" : ""}>${escapeHtml(opt)}</option>`
         ).join("");
         weightFieldContainer.innerHTML = `
-          <label for="weightSelect" id="weightLabel">Plates</label>
-          <select id="weightSelect" required>${optionsHtml}</select>
+          <label for="weightSelectBtn" id="weightLabel">Plates</label>
+          <select id="weightSelect" class="sr-only-select" aria-hidden="true" tabindex="-1" required>${optionsHtml}</select>
+          <div class="custom-dd" id="weightSelectDropdown">
+            <button type="button" class="custom-dd-btn" id="weightSelectBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span class="custom-dd-label" id="weightSelectLabel">${escapeHtml(defaultPlate)}</span>
+              <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
         `;
       } else {
         const defaultKg = KG_OPTIONS.includes(prevVal) ? prevVal : "20 kg";
@@ -4050,10 +4381,18 @@
             `<option value="${escapeHtml(opt)}"${opt === defaultKg ? " selected" : ""}>${escapeHtml(opt)}</option>`
         ).join("");
         weightFieldContainer.innerHTML = `
-          <label for="weightSelect" id="weightLabel">Weight (kg)</label>
-          <select id="weightSelect" required>${optionsHtml}</select>
+          <label for="weightSelectBtn" id="weightLabel">Weight (kg)</label>
+          <select id="weightSelect" class="sr-only-select" aria-hidden="true" tabindex="-1" required>${optionsHtml}</select>
+          <div class="custom-dd" id="weightSelectDropdown">
+            <button type="button" class="custom-dd-btn" id="weightSelectBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span class="custom-dd-label" id="weightSelectLabel">${escapeHtml(defaultKg)}</span>
+              <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
         `;
       }
+      registerCustomDropdown("weightSelect", "weightSelectBtn", "weightSelectLabel");
+      renderLucideIcons();
     }
 
     function populateExercises(preferredExercise) {
@@ -4067,11 +4406,15 @@
         exerciseSelect.innerHTML = list
           .map((ex) => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`)
           .join("");
-        if (prevSelection && list.includes(prevSelection)) {
-          exerciseSelect.value = prevSelection;
+        if (prevSelection) {
+          const matched = list.find((ex) => ex.toLowerCase() === String(prevSelection).toLowerCase());
+          if (matched) {
+            exerciseSelect.value = matched;
+          }
         }
       }
 
+      syncCustomDropdown("exerciseSelect");
       renderExerciseManagerList();
       syncWeightFieldMode();
       updateLastSession();
@@ -4097,6 +4440,7 @@
       } else {
         customExerciseMuscleSelect.value = "Chest";
       }
+      syncCustomDropdown("customExerciseMuscleSelect");
     }
 
     function syncCustomExerciseDayOptions() {
@@ -4108,6 +4452,7 @@
         .map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`)
         .join("");
       customExerciseDaySelect.value = dayOptions.includes(currentVal) ? currentVal : dayOptions[0];
+      syncCustomDropdown("customExerciseDaySelect");
     }
 
     function renderExerciseManagerList() {
@@ -4120,7 +4465,7 @@
       }
 
       if (activeExercises.length === 0) {
-        managerExerciseChipList.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);">No exercises left for ${escapeHtml(activeDay)}. Add one above or restore defaults.</span>`;
+        managerExerciseChipList.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);">No exercises left for ${escapeHtml(activeDay)}. Add one above.</span>`;
         return;
       }
 
@@ -4160,6 +4505,7 @@
         managerSelectedDay = daySelect.value || "Push";
         syncCustomExerciseDayOptions();
         customExerciseDaySelect.value = managerSelectedDay;
+        syncCustomDropdown("customExerciseDaySelect");
         syncDefaultMuscleForManagerDay();
         showManagerFeedback("");
         renderExerciseManagerList();
@@ -4202,7 +4548,7 @@
       days.forEach((d) => {
         const list = [...getActiveExercisesForDay(d)];
         allLogs.forEach((item) => {
-          if (item.day === d && item.exercise && !list.includes(item.exercise)) {
+          if (item.day === d && item.exercise && !list.some((x) => x.toLowerCase() === item.exercise.toLowerCase())) {
             list.push(item.exercise);
           }
         });
@@ -4210,7 +4556,7 @@
       });
 
       const available = Array.from(groups.values()).flat();
-      if (selectedExerciseFilter !== "All" && !available.includes(selectedExerciseFilter)) {
+      if (selectedExerciseFilter !== "All" && !available.some((x) => x.toLowerCase() === selectedExerciseFilter.toLowerCase())) {
         selectedExerciseFilter = "All";
       }
 
@@ -4254,8 +4600,14 @@
 
     function updateCalendarFilterButtonUi() {
       if (!calendarFilterLabel || !calendarFilterBtn) return;
-      if (selectedHistoryDate) {
+      if (selectedHistoryDate && selectedHistoryDayFilter) {
+        calendarFilterLabel.textContent = `${formatShortDisplayDate(selectedHistoryDate)} • ${selectedHistoryDayFilter}`;
+        calendarFilterBtn.classList.add("is-active");
+      } else if (selectedHistoryDate) {
         calendarFilterLabel.textContent = formatShortDisplayDate(selectedHistoryDate);
+        calendarFilterBtn.classList.add("is-active");
+      } else if (selectedHistoryDayFilter) {
+        calendarFilterLabel.textContent = `${selectedHistoryDayFilter} Day`;
         calendarFilterBtn.classList.add("is-active");
       } else {
         calendarFilterLabel.textContent = "All Dates";
@@ -4602,7 +4954,10 @@
       const filtered = allLogs.filter((item) => {
         const matchesDate = !selectedHistoryDate || item.date === selectedHistoryDate;
         const matchesEx = exFilter === "All" || item.exercise === exFilter;
-        return matchesDate && matchesEx;
+        const matchesDay =
+          !selectedHistoryDayFilter ||
+          String(item.day || "").toLowerCase() === String(selectedHistoryDayFilter).toLowerCase();
+        return matchesDate && matchesEx && matchesDay;
       });
 
       if (filtered.length === 0) {
@@ -4790,13 +5145,22 @@
             prs: sessionPrs
           });
 
+          const isDayBadgeActive =
+            Boolean(selectedHistoryDayFilter) &&
+            String(selectedHistoryDayFilter).toLowerCase() === String(primaryDay).toLowerCase();
+
           return `
             <div class="session-card${isCollapsed ? " collapsed" : ""}" data-session-date="${escapeHtml(session.date)}">
               <div class="session-card-header" data-toggle-session="${escapeHtml(sessionKey)}">
                 <div class="session-header-left">
                   <span class="session-chevron"><i data-lucide="chevron-down" style="width:18px;height:18px;"></i></span>
                   <span class="session-date-title">${escapeHtml(dateTitleText)}</span>
-                  <span class="badge badge-${escapeHtml(primaryDay)}">${escapeHtml(primaryDay)}</span>
+                  <button
+                    type="button"
+                    class="badge badge-${escapeHtml(primaryDay)}${isDayBadgeActive ? " is-day-filter-active" : ""}"
+                    data-filter-day="${escapeHtml(primaryDay)}"
+                    title="Filter history by ${escapeHtml(primaryDay)}"
+                  >${escapeHtml(primaryDay)}</button>
                 </div>
                 <div class="session-header-right">
                   <div class="session-metrics-group">
@@ -4852,6 +5216,7 @@
         muscleSetCounts[group] += 1;
       });
 
+      const muscleChartSubtitle = document.getElementById("muscleChartSubtitle");
       if (muscleChartSubtitle) {
         const totalSetsInRange = Object.values(muscleSetCounts).reduce((a, b) => a + b, 0);
         muscleChartSubtitle.textContent = `${tfLabel} • ${totalSetsInRange} total sets completed`;
@@ -4913,9 +5278,7 @@
         }
       }
 
-      const relevantLogs = timeframeLogs;
-
-      const sortedChronological = [...relevantLogs].sort((a, b) => {
+      const sortedChronological = [...timeframeLogs].sort((a, b) => {
         const dA = a.date || "";
         const dB = b.date || "";
         if (dA !== dB) return dA.localeCompare(dB);
@@ -4940,6 +5303,7 @@
         seriesValues.unshift(0);
       }
 
+      const progressionChartSubtitle = document.getElementById("progressionChartSubtitle");
       if (progressionChartSubtitle) {
         progressionChartSubtitle.textContent = `${tfLabel} • Total sets completed across sessions`;
       }
@@ -5014,6 +5378,7 @@
 
     function setActiveTab(tabName) {
       closeSetTypePopover();
+      closeCustomDropdown();
       const valid = ["home", "history", "progress"].includes(tabName) ? tabName : "home";
       activeTab = valid;
       const isExpired = Date.now() >= motivationExpiresAtMs;
@@ -5125,6 +5490,7 @@
 
     async function applyAuthState(user) {
       closeSetTypePopover();
+      closeCustomDropdown();
       currentUser = user;
       writeLocalUserSession(user);
 
@@ -5220,6 +5586,7 @@
     if (profileMenuBtn) {
       profileMenuBtn.addEventListener("click", (e) => {
         e.stopPropagation();
+        closeCustomDropdown();
         const isOpen = profileDropdownMenu.classList.contains("open");
         setProfileDropdownOpen(!isOpen);
       });
@@ -5242,8 +5609,9 @@
     window.addEventListener("scroll", closeSetTypePopover, { passive: true });
     window.addEventListener("resize", closeSetTypePopover);
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && setTypePopoverMenu && setTypePopoverMenu.classList.contains("open")) {
-        closeSetTypePopover();
+      if (e.key === "Escape") {
+        if (activeCustomDropdown) closeCustomDropdown();
+        if (setTypePopoverMenu && setTypePopoverMenu.classList.contains("open")) closeSetTypePopover();
       }
     });
 
@@ -5292,6 +5660,7 @@
 
     customExerciseDaySelect.addEventListener("change", () => {
       managerSelectedDay = customExerciseDaySelect.value || "Push";
+      syncCustomDropdown("customExerciseDaySelect");
       syncDefaultMuscleForManagerDay();
       showManagerFeedback("");
       renderExerciseManagerList();
@@ -5310,8 +5679,9 @@
       }
 
       const existingInDay = getActiveExercisesForDay(chosenDay);
-      if (existingInDay.some((ex) => ex.toLowerCase() === rawName.toLowerCase())) {
-        showManagerFeedback(`"${rawName}" is already in ${chosenDay} Day.`, true);
+      const duplicate = existingInDay.find((ex) => ex.toLowerCase() === rawName.toLowerCase());
+      if (duplicate) {
+        showManagerFeedback(`"${duplicate}" is already in ${chosenDay} Day.`, true);
         return;
       }
 
@@ -5321,7 +5691,7 @@
       }
 
       userExerciseSettings.customExercises = userExerciseSettings.customExercises.filter(
-        (item) => !(item.day === chosenDay && item.name.toLowerCase() === rawName.toLowerCase())
+        (item) => !(item.day.toLowerCase() === chosenDay.toLowerCase() && item.name.toLowerCase() === rawName.toLowerCase())
       );
       userExerciseSettings.customExercises.push({
         name: rawName,
@@ -5333,7 +5703,9 @@
       managerSelectedDay = chosenDay;
       customExerciseNameInput.value = "";
       daySelect.value = chosenDay;
+      syncCustomDropdown("daySelect");
       populateExercises(rawName);
+      populateExerciseFilter(false);
       renderExerciseManagerList();
       showManagerFeedback(`Added "${rawName}" (${chosenMuscle}) to ${chosenDay} Day.`);
       await persistUserExerciseSettings();
@@ -5357,6 +5729,7 @@
       managerSelectedDay = exDay;
       renderExerciseManagerList();
       populateExercises();
+      populateExerciseFilter(false);
       showManagerFeedback(`Removed "${exName}" from ${exDay} Day.`);
       await persistUserExerciseSettings();
     });
@@ -5525,6 +5898,23 @@
     });
 
     historyContainer.addEventListener("click", (e) => {
+      const filterDayBtn = e.target.closest("[data-filter-day]");
+      if (filterDayBtn) {
+        e.stopPropagation();
+        const clickedDay = filterDayBtn.getAttribute("data-filter-day");
+        if (!clickedDay) return;
+        if (
+          selectedHistoryDayFilter &&
+          String(selectedHistoryDayFilter).toLowerCase() === clickedDay.toLowerCase()
+        ) {
+          selectedHistoryDayFilter = null;
+        } else {
+          selectedHistoryDayFilter = clickedDay;
+        }
+        renderHistory();
+        return;
+      }
+
       const setTypeTrigger = e.target.closest("[data-set-type-trigger]");
       if (setTypeTrigger) {
         e.stopPropagation();
@@ -5683,8 +6073,10 @@
     daySelect.addEventListener("change", () => {
       setInput.value = "1";
       managerSelectedDay = daySelect.value || "Push";
+      syncCustomDropdown("daySelect");
       if (exerciseManagerPanel.style.display !== "none") {
         customExerciseDaySelect.value = managerSelectedDay;
+        syncCustomDropdown("customExerciseDaySelect");
         syncDefaultMuscleForManagerDay();
       }
       populateExercises();
@@ -5692,8 +6084,21 @@
 
     exerciseSelect.addEventListener("change", () => {
       setInput.value = "1";
+      syncCustomDropdown("exerciseSelect");
       syncWeightFieldMode();
       updateLastSession();
+    });
+
+    repsSelect.addEventListener("change", () => {
+      syncCustomDropdown("repsSelect");
+    });
+
+    customExerciseMuscleSelect.addEventListener("change", () => {
+      syncCustomDropdown("customExerciseMuscleSelect");
+    });
+
+    customExerciseLoadSelect.addEventListener("change", () => {
+      syncCustomDropdown("customExerciseLoadSelect");
     });
 
     calendarFilterBtn.addEventListener("click", openCalendarModal);
@@ -5764,6 +6169,7 @@
     if (clearCalendarFilterBtn) {
       clearCalendarFilterBtn.addEventListener("click", () => {
         selectedHistoryDate = null;
+        selectedHistoryDayFilter = null;
         updateCalendarFilterButtonUi();
         closeCalendarModal();
         renderHistory();
@@ -5782,6 +6188,7 @@
 
     exerciseFilterBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      closeCustomDropdown();
       const willOpen = !exerciseFilterPanel.classList.contains("open");
       if (willOpen) {
         exerciseFilterStepDay = null;
@@ -5852,6 +6259,15 @@
       todayBadge.textContent = `${weekday}, ${dateStr}`;
       motivationShuffleBag = loadShuffleBag();
       setActiveTab("home");
+
+      registerCustomDropdown("daySelect", "daySelectBtn", "daySelectLabel");
+      registerCustomDropdown("exerciseSelect", "exerciseSelectBtn", "exerciseSelectLabel");
+      registerCustomDropdown("customExerciseDaySelect", "customExerciseDaySelectBtn", "customExerciseDayLabel");
+      registerCustomDropdown("customExerciseMuscleSelect", "customExerciseMuscleSelectBtn", "customExerciseMuscleLabel");
+      registerCustomDropdown("customExerciseLoadSelect", "customExerciseLoadSelectBtn", "customExerciseLoadLabel");
+      registerCustomDropdown("repsSelect", "repsSelectBtn", "repsSelectLabel");
+      registerCustomDropdown("weightSelect", "weightSelectBtn", "weightSelectLabel");
+
       populateRepsOptions(10);
       populateExercises();
       populateExerciseFilter(true);
@@ -5922,9 +6338,13 @@
           daySelect.innerHTML = days
             .map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`)
             .join("");
+          syncCustomDropdown("daySelect");
+          managerSelectedDay = daySelect.value || days[0] || "Push";
+          syncCustomExerciseDayOptions();
           if (typeof populateExercises === "function") {
             populateExercises();
           }
+          populateExerciseFilter(false);
         };
 
         const checkAndShowSplitPage = () => {
