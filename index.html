@@ -5743,6 +5743,25 @@
       renderHistory();
     });
 
+    if (clearCalendarFilterBtn) {
+      clearCalendarFilterBtn.addEventListener("click", () => {
+        selectedHistoryDate = null;
+        updateCalendarFilterButtonUi();
+        closeCalendarModal();
+        renderHistory();
+      });
+    }
+
+    if (jumpTodayCalendarBtn) {
+      jumpTodayCalendarBtn.addEventListener("click", () => {
+        const { dateStr } = getTodayInfo();
+        selectedHistoryDate = dateStr;
+        updateCalendarFilterButtonUi();
+        closeCalendarModal();
+        renderHistory();
+      });
+    }
+
     exerciseFilterBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       const willOpen = !exerciseFilterPanel.classList.contains("open");
