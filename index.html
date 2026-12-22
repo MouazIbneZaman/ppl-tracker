@@ -9,8 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PPL Tracker" />
+  <!-- Root PWA files: manifest.json (start_url "./index.html", scope "./", display "standalone", PNG icons ./icon-192.png & ./icon-512.png) and sw.js (install/activate/fetch handlers). -->
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -6724,31 +6726,11 @@
         console.warn(e);
       }
 
-      /*
-        Companion root files for Android Chrome PWA installability:
-        - manifest.json:
-          {
-            "name": "PPL Workout Tracker",
-            "short_name": "PPL Tracker",
-            "start_url": "./index.html",
-            "scope": "./",
-            "display": "standalone",
-            "background_color": "#0f0f11",
-            "theme_color": "#ff5a1f",
-            "icons": [
-              { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-              { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-            ]
-          }
-        - sw.js: install caches ./ and ./index.html, activate cleans old caches + clients.claim(), fetch serves same-origin GET with cache fallback.
-      */
       if ("serviceWorker" in navigator) {
-        let swReloaded = false;
-        navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (swReloaded) return;
-          swReloaded = true;
-        });
         navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          updateWorkoutBackupStatus(false);
+        });
       }
     }
 
