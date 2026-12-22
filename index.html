@@ -345,6 +345,7 @@
     .exercise-dd {
       position: relative;
       display: inline-block;
+      overflow: visible;
     }
 
     .exercise-dd-btn {
@@ -373,9 +374,10 @@
     .exercise-dd-panel {
       position: absolute;
       top: calc(100% + 6px);
-      right: 0;
-      min-width: 230px;
-      max-height: 290px;
+      left: 0;
+      right: auto;
+      min-width: 220px;
+      max-height: 280px;
       overflow-y: auto;
       background: #1a1a1d;
       color: #ffffff;
@@ -385,7 +387,7 @@
       display: none;
       flex-direction: column;
       gap: 2px;
-      z-index: 95;
+      z-index: 200;
       scrollbar-width: thin;
       scrollbar-color: #3f3f46 #1a1a1d;
     }
@@ -828,6 +830,7 @@
       flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 14px;
+      overflow: visible;
     }
 
     .history-header h2 {
@@ -840,6 +843,7 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      overflow: visible;
     }
 
     .history-controls select {
