@@ -331,7 +331,6 @@
       border-color: var(--accent);
     }
 
-    /* Hidden native select bridge for form compatibility/accessibility */
     .sr-only-select {
       position: absolute;
       width: 1px;
@@ -345,7 +344,6 @@
       pointer-events: none;
     }
 
-    /* Custom Dark Dropdown (matches History All Exercises style) */
     .custom-dd {
       position: relative;
       width: 100%;
@@ -1204,11 +1202,12 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: #ffffff;
+      background: var(--accent);
       padding: 3px 9px;
       border-radius: 999px;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .badge:hover {
@@ -1217,7 +1216,7 @@
 
     .badge.is-day-filter-active {
       border-color: #ffffff;
-      box-shadow: 0 0 0 2px rgba(255, 90, 31, 0.45);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28);
     }
 
     .badge-Push { background: var(--badge-push); }
@@ -1749,13 +1748,16 @@
 
     .motivation-tag {
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       padding: 4px 10px;
       border-radius: 999px;
+      border: 1px solid transparent;
       background: var(--card-tint-soft, rgba(255, 90, 31, 0.12));
       color: var(--card-accent, var(--accent));
       white-space: nowrap;
-      transition: background 0.25s ease, color 0.25s ease;
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
     }
 
     .motivation-body {
@@ -2811,6 +2813,108 @@
       Legs: "#ec4899"
     };
 
+    /**
+     * Deterministic dark-mode-friendly palette for custom / non-PPL split days.
+     * Each entry provides a dark-surface pill background, readable text, and border,
+     * plus a light-surface tint for the motivation card badge.
+     */
+    const DETERMINISTIC_DAY_PALETTE = [
+      { bg: "#3b2366", text: "#f3e8ff", border: "#7c3aed", lightBg: "rgba(124, 58, 237, 0.14)", lightText: "#5b21b6", lightBorder: "rgba(124, 58, 237, 0.35)" },
+      { bg: "#173b56", text: "#e0f2fe", border: "#0284c7", lightBg: "rgba(2, 132, 199, 0.14)", lightText: "#075985", lightBorder: "rgba(2, 132, 199, 0.35)" },
+      { bg: "#541c3c", text: "#fce7f3", border: "#db2777", lightBg: "rgba(219, 39, 119, 0.14)", lightText: "#9d174d", lightBorder: "rgba(219, 39, 119, 0.35)" },
+      { bg: "#14433f", text: "#ccfbf1", border: "#0d9488", lightBg: "rgba(13, 148, 136, 0.14)", lightText: "#115e59", lightBorder: "rgba(13, 148, 136, 0.35)" },
+      { bg: "#4a235a", text: "#fae8ff", border: "#c026d3", lightBg: "rgba(192, 38, 211, 0.14)", lightText: "#86198f", lightBorder: "rgba(192, 38, 211, 0.35)" },
+      { bg: "#29324d", text: "#e0e7ff", border: "#4f46e5", lightBg: "rgba(79, 70, 229, 0.14)", lightText: "#3730a3", lightBorder: "rgba(79, 70, 229, 0.35)" },
+      { bg: "#4c2a1a", text: "#ffedd5", border: "#ea580c", lightBg: "rgba(234, 88, 12, 0.14)", lightText: "#9a3412", lightBorder: "rgba(234, 88, 12, 0.35)" },
+      { bg: "#1f3a2c", text: "#dcfce7", border: "#16a34a", lightBg: "rgba(22, 163, 74, 0.14)", lightText: "#166534", lightBorder: "rgba(22, 163, 74, 0.35)" }
+    ];
+
+    /**
+     * FNV-1a 32-bit hash for deterministic color assignment across reloads & devices.
+     */
+    function hashDayName(dayName) {
+      const normalized = String(dayName || "Push").trim().toLowerCase();
+      let hash = 0x811c9dc5;
+      for (let i = 0; i < normalized.length; i += 1) {
+        hash ^= normalized.charCodeAt(i);
+        hash = Math.imul(hash, 0x01000193);
+      }
+      return hash >>> 0;
+    }
+
+    /**
+     * Returns deterministic badge styling for any workout day.
+     * - PUSH: #ff5a1f
+     * - PULL: #10b981
+     * - LEGS: #f59e0b
+     * - Other/custom days: deterministic dark-mode-friendly palette + light-card contrast tokens.
+     */
+    function getDayBadgeStyle(dayName) {
+      const normalized = String(dayName || "Push").trim().toLowerCase();
+
+      if (normalized === "push") {
+        return {
+          bg: "#ff5a1f",
+          text: "#ffffff",
+          border: "#ff5a1f",
+          lightBg: "rgba(255, 90, 31, 0.14)",
+          lightText: "#c2410c",
+          lightBorder: "rgba(255, 90, 31, 0.36)",
+          isFixed: true
+        };
+      }
+
+      if (normalized === "pull") {
+        return {
+          bg: "#10b981",
+          text: "#052e16",
+          border: "#10b981",
+          lightBg: "rgba(16, 185, 129, 0.14)",
+          lightText: "#047857",
+          lightBorder: "rgba(16, 185, 129, 0.36)",
+          isFixed: true
+        };
+      }
+
+      if (normalized === "legs") {
+        return {
+          bg: "#f59e0b",
+          text: "#271603",
+          border: "#f59e0b",
+          lightBg: "rgba(245, 158, 11, 0.16)",
+          lightText: "#b45309",
+          lightBorder: "rgba(245, 158, 11, 0.40)",
+          isFixed: true
+        };
+      }
+
+      const paletteIdx = hashDayName(normalized) % DETERMINISTIC_DAY_PALETTE.length;
+      const entry = DETERMINISTIC_DAY_PALETTE[paletteIdx];
+      return {
+        bg: entry.bg,
+        text: entry.text,
+        border: entry.border,
+        lightBg: entry.lightBg,
+        lightText: entry.lightText,
+        lightBorder: entry.lightBorder,
+        isFixed: false
+      };
+    }
+
+    function applyDayBadgeStyle(el, dayName, surface = "dark") {
+      if (!el) return;
+      const style = getDayBadgeStyle(dayName);
+      if (surface === "light") {
+        el.style.backgroundColor = style.lightBg;
+        el.style.color = style.lightText;
+        el.style.borderColor = style.lightBorder;
+      } else {
+        el.style.backgroundColor = style.bg;
+        el.style.color = style.text;
+        el.style.borderColor = style.border;
+      }
+    }
+
     const PLATE_OPTIONS = Array.from({ length: 15 }, (_, idx) => {
       const count = idx + 1;
       return count === 1 ? "1 Plate" : `${count} Plates`;
@@ -3032,6 +3136,131 @@
       if (window.lucide && typeof window.lucide.createIcons === "function") {
         window.lucide.createIcons();
       }
+    }
+
+    function formatIsoDateFromLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const dt = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${dt}`;
+    }
+
+    function getTodayInfo() {
+      const now = new Date();
+      const dateStr = formatIsoDateFromLocal(now);
+      const weekday = now.toLocaleDateString(undefined, { weekday: "long" });
+      return { dateStr, weekday };
+    }
+
+    function buildGuestSeedLogs() {
+      const now = new Date();
+      const makeDay = (offsetDays) => {
+        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offsetDays);
+        return {
+          date: formatIsoDateFromLocal(dt),
+          weekday: dt.toLocaleDateString(undefined, { weekday: "long" }),
+          ts: dt.getTime()
+        };
+      };
+
+      const d0 = makeDay(0);
+      const d1 = makeDay(1);
+      const d2 = makeDay(2);
+      const d4 = makeDay(4);
+
+      return [
+        {
+          id: "seed-guest-1",
+          clientId: "seed-guest-1",
+          userId: "guest-local",
+          day: "Push",
+          exercise: "Bench Press",
+          weight: "70 kg",
+          reps: 8,
+          set: 1,
+          date: d0.date,
+          weekday: d0.weekday,
+          timestamp: d0.ts + 3000
+        },
+        {
+          id: "seed-guest-2",
+          clientId: "seed-guest-2",
+          userId: "guest-local",
+          day: "Push",
+          exercise: "Incline Dumbbell Press",
+          weight: "25 kg",
+          reps: 10,
+          set: 1,
+          date: d0.date,
+          weekday: d0.weekday,
+          timestamp: d0.ts + 2000
+        },
+        {
+          id: "seed-guest-3",
+          clientId: "seed-guest-3",
+          userId: "guest-local",
+          day: "Push",
+          exercise: "Triceps Pushdown",
+          weight: "6 Plates",
+          reps: 12,
+          set: 1,
+          date: d0.date,
+          weekday: d0.weekday,
+          timestamp: d0.ts + 1000
+        },
+        {
+          id: "seed-guest-4",
+          clientId: "seed-guest-4",
+          userId: "guest-local",
+          day: "Pull",
+          exercise: "Lat Pulldown",
+          weight: "7 Plates",
+          reps: 10,
+          set: 1,
+          date: d1.date,
+          weekday: d1.weekday,
+          timestamp: d1.ts + 2000
+        },
+        {
+          id: "seed-guest-5",
+          clientId: "seed-guest-5",
+          userId: "guest-local",
+          day: "Pull",
+          exercise: "Barbell Row",
+          weight: "65 kg",
+          reps: 8,
+          set: 1,
+          date: d1.date,
+          weekday: d1.weekday,
+          timestamp: d1.ts + 1000
+        },
+        {
+          id: "seed-guest-6",
+          clientId: "seed-guest-6",
+          userId: "guest-local",
+          day: "Legs",
+          exercise: "Squat",
+          weight: "90 kg",
+          reps: 6,
+          set: 1,
+          date: d2.date,
+          weekday: d2.weekday,
+          timestamp: d2.ts + 1000
+        },
+        {
+          id: "seed-guest-7",
+          clientId: "seed-guest-7",
+          userId: "guest-local",
+          day: "Core",
+          exercise: "Overhead Extension",
+          weight: "4 Plates",
+          reps: 12,
+          set: 1,
+          date: d4.date,
+          weekday: d4.weekday,
+          timestamp: d4.ts + 1000
+        }
+      ];
     }
 
     /* =====================================================================
@@ -3560,10 +3789,15 @@
     function loadGuestLogs() {
       try {
         const raw = localStorage.getItem(GUEST_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
+        if (raw === null) {
+          const seeded = buildGuestSeedLogs();
+          saveGuestLogs(seeded);
+          return seeded;
+        }
+        const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
       } catch (err) {
-        return [];
+        return buildGuestSeedLogs();
       }
     }
 
@@ -4026,20 +4260,6 @@
       return baseTargets;
     }
 
-    function formatIsoDateFromLocal(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const dt = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${dt}`;
-    }
-
-    function getTodayInfo() {
-      const now = new Date();
-      const dateStr = formatIsoDateFromLocal(now);
-      const weekday = now.toLocaleDateString(undefined, { weekday: "long" });
-      return { dateStr, weekday };
-    }
-
     function getCurrentWeekBounds() {
       const now = new Date();
       const dayOfWeek = now.getDay();
@@ -4228,7 +4448,8 @@
         }
       }
       if (motivationDayBadge) {
-        motivationDayBadge.textContent = `${selectedDay} Day`;
+        motivationDayBadge.textContent = selectedDay;
+        applyDayBadgeStyle(motivationDayBadge, selectedDay, "light");
       }
       if (dailyMotivationImage) {
         dailyMotivationImage.alt = `${activeQuote} — fitness illustration`;
@@ -4804,6 +5025,7 @@
       shareHeroSubtitle.textContent = `${summary.exercisesCount} ${summary.exercisesCount === 1 ? "exercise" : "exercises"} logged`;
       shareDayBadge.className = `badge badge-${escapeHtml(summary.primaryDay)}`;
       shareDayBadge.textContent = summary.primaryDay;
+      applyDayBadgeStyle(shareDayBadge, summary.primaryDay, "dark");
 
       const volFormatted = Number.isInteger(summary.totalVolumeKg)
         ? `${summary.totalVolumeKg} kg`
@@ -5148,6 +5370,7 @@
           const isDayBadgeActive =
             Boolean(selectedHistoryDayFilter) &&
             String(selectedHistoryDayFilter).toLowerCase() === String(primaryDay).toLowerCase();
+          const badgeStyle = getDayBadgeStyle(primaryDay);
 
           return `
             <div class="session-card${isCollapsed ? " collapsed" : ""}" data-session-date="${escapeHtml(session.date)}">
@@ -5158,6 +5381,7 @@
                   <button
                     type="button"
                     class="badge badge-${escapeHtml(primaryDay)}${isDayBadgeActive ? " is-day-filter-active" : ""}"
+                    style="background-color:${escapeHtml(badgeStyle.bg)};color:${escapeHtml(badgeStyle.text)};border-color:${escapeHtml(badgeStyle.border)};"
                     data-filter-day="${escapeHtml(primaryDay)}"
                     title="Filter history by ${escapeHtml(primaryDay)}"
                   >${escapeHtml(primaryDay)}</button>
@@ -5742,20 +5966,7 @@
           authError.textContent = "Firebase not loaded.";
           return;
         }
-
-        if (window.Capacitor && window.Capacitor.isNativePlatform()) {
-          const FirebaseAuthentication = window.Capacitor?.Plugins?.FirebaseAuthentication;
-          if (!FirebaseAuthentication) {
-            throw new Error("FirebaseAuthentication plugin not available");
-          }
-          const result = await FirebaseAuthentication.signInWithGoogle();
-          const idToken = result?.credential?.idToken;
-          if (!idToken) throw new Error("No ID token returned");
-          const credential = GoogleAuthProvider.credential(idToken);
-          await signInWithCredential(auth, credential);
-        } else {
-          await signInWithPopup(auth, provider);
-        }
+        await signInWithPopup(auth, provider);
       } catch (err) {
         console.warn("Google sign-in notice:", err);
         if (err && err.code === "auth/unauthorized-domain") {
