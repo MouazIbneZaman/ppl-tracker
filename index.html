@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PPL Tracker" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f0f11'/%3E%3Ccircle cx='256' cy='256' r='220' fill='%23ff5a1f'/%3E%3Cg transform='rotate(-45 256 256)' fill='%23ffffff'%3E%3Crect x='160' y='180' width='192' height='152' rx='28'/%3E%3Crect x='112' y='164' width='36' height='184' rx='16'/%3E%3Crect x='364' y='164' width='36' height='184' rx='16'/%3E%3Crect x='86' y='184' width='26' height='144' rx='12'/%3E%3Crect x='400' y='184' width='26' height='144' rx='12'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f0f11'/%3E%3Ccircle cx='96' cy='96' r='82' fill='%23ff5a1f'/%3E%3Cg transform='rotate(-45 96 96)' fill='%23ffffff'%3E%3Crect x='60' y='68' width='72' height='57' rx='10'/%3E%3Crect x='42' y='62' width='13' height='69' rx='6'/%3E%3Crect x='137' y='62' width='13' height='69' rx='6'/%3E%3Crect x='32' y='69' width='10' height='54' rx='5'/%3E%3Crect x='150' y='69' width='10' height='54' rx='5'/%3E%3C/g%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -89,15 +92,20 @@
       width: 36px;
       height: 36px;
       border-radius: 11px;
-      background: var(--accent);
+      background: var(--bg);
       color: var(--accent-ink);
-      font-weight: 800;
-      font-size: 0.78rem;
-      letter-spacing: 0.04em;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     header h1 {
@@ -2157,7 +2165,12 @@
   <div class="container">
     <header id="appHeader" style="display: none;">
       <div class="brand-title-wrap">
-        <div class="brand-mark" aria-hidden="true">PPL</div>
+        <div class="brand-mark" aria-hidden="true">
+          <img
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f0f11'/%3E%3Ccircle cx='96' cy='96' r='82' fill='%23ff5a1f'/%3E%3Cg transform='rotate(-45 96 96)' fill='%23ffffff'%3E%3Crect x='60' y='68' width='72' height='57' rx='10'/%3E%3Crect x='42' y='62' width='13' height='69' rx='6'/%3E%3Crect x='137' y='62' width='13' height='69' rx='6'/%3E%3Crect x='32' y='69' width='10' height='54' rx='5'/%3E%3Crect x='150' y='69' width='10' height='54' rx='5'/%3E%3C/g%3E%3C/svg%3E"
+            alt=""
+          />
+        </div>
         <h1>
           <span>PPL Workout Tracker</span>
           <span id="syncStatus" class="sync-status"><span class="status-dot"></span><span>Connecting...</span></span>
