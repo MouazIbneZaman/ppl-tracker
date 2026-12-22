@@ -6739,6 +6739,17 @@
     }
 
     initApp();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    /* Companion PWA files (place at app root alongside index.html):
+     * 1) manifest.json: includes name, short_name, start_url "./index.html", display "standalone",
+     *    theme_color "#ff5a1f", background_color "#0f0f11", and 192x192 + 512x512 SVG data-URI icons.
+     * 2) sw.js: implements install (cache core assets), activate (clean old caches + clients.claim()),
+     *    and fetch (cache-first for static assets, network-first fallback for navigation/API) handlers.
+     */
   </script>
 </body>
 </html>
