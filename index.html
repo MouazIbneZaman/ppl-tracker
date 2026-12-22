@@ -1119,6 +1119,22 @@
       background: var(--success);
     }
 
+    .calendar-day-btn.is-missed-day:not(.has-workout):not(.is-today):not(.is-selected)::after {
+      content: "×";
+      position: absolute;
+      bottom: 1px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1;
+      color: rgba(248, 113, 113, 0.52);
+    }
+
+    .calendar-day-btn.is-today:not(.is-selected) {
+      background: rgba(255, 90, 31, 0.16);
+      border-color: var(--accent);
+      color: #ff9d76;
+    }
+
     .calendar-day-btn.is-selected {
       background: var(--accent);
       border-color: var(--accent);
@@ -1127,6 +1143,10 @@
 
     .calendar-day-btn.is-selected::after {
       background: #ffffff;
+    }
+
+    .calendar-day-btn.is-selected:not(.has-workout)::after {
+      content: none;
     }
 
     .calendar-modal-footer {
@@ -2989,6 +3009,7 @@
     const LOCAL_USER_SETTINGS_PREFIX = "ppl_local_user_settings_";
     const SYNC_QUEUE_STORAGE_KEY = "ppl_sync_queue_v1";
     const SET_TYPES_STORAGE_PREFIX = "ppl_set_types_v1_";
+    const ACCOUNT_START_DATE_PREFIX = "ppl_account_start_date_v1_";
     const OUTBOX_DB_NAME = "ppl_offline_sync_db";
     const OUTBOX_STORE_NAME = "workout_outbox";
     const WORKOUTS_DB_STORE_NAME = "workouts_local_store";
@@ -3437,6 +3458,51 @@
 
     function getSetTypesStorageKey(userId) {
       return `${SET_TYPES_STORAGE_PREFIX}${userId || "guest-local"}`;
+    }
+
+    function getAccountStartDateStorageKey(userId) {
+      return `${ACCOUNT_START_DATE_PREFIX}${userId || "guest-local"}`;
+    }
+
+    function ensureAccountStartDate(user, candidateLogs = []) {
+      const uid = user?.uid || "guest-local";
+      const storageKey = getAccountStartDateStorageKey(uid);
+      const { dateStr: todayIso } = getTodayInfo();
+
+      let savedDate = "";
+      try {
+        savedDate = String(localStorage.getItem(storageKey) || "").trim();
+      } catch (err) {
+        savedDate = "";
+      }
+
+      let earliestLogDate = "";
+      if (Array.isArray(candidateLogs)) {
+        candidateLogs.forEach((entry) => {
+          const d = String(entry?.date || "").trim();
+          if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+            if (!earliestLogDate || d < earliestLogDate) {
+              earliestLogDate = d;
+            }
+          }
+        });
+      }
+
+      let startIso = /^\d{4}-\d{2}-\d{2}$/.test(savedDate) ? savedDate : todayIso;
+      if (earliestLogDate && earliestLogDate < startIso) {
+        startIso = earliestLogDate;
+      }
+
+      try {
+        localStorage.setItem(storageKey, startIso);
+      } catch (err) {
+        // Ignore storage write errors
+      }
+      return startIso;
+    }
+
+    function getAccountStartDate(user) {
+      return ensureAccountStartDate(user, allLogs);
     }
 
     function loadSetTypesForUser(user) {
@@ -4850,6 +4916,7 @@
       const loggedDatesSet = new Set(
         allLogs.map((item) => item.date).filter(Boolean)
       );
+      const accountStartIso = getAccountStartDate(currentUser);
 
       const firstDayOfMonth = new Date(year, month, 1);
       const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
@@ -4867,19 +4934,29 @@
         const isToday = iso === todayIso;
         const isSelected = selectedHistoryDate === iso;
         const hasWorkout = loggedDatesSet.has(iso);
+        const isAfterOrOnStart = !accountStartIso || iso >= accountStartIso;
+        const isMissedPastDay =
+          iso < todayIso && isAfterOrOnStart && !hasWorkout && !isToday && !isSelected;
 
         const classes = ["calendar-day-btn"];
         if (!isCurrentMonth) classes.push("is-muted");
         if (isToday) classes.push("is-today");
         if (isSelected) classes.push("is-selected");
         if (hasWorkout) classes.push("has-workout");
+        if (isMissedPastDay) classes.push("is-missed-day");
+
+        const statusLabel = hasWorkout
+          ? "workout logged"
+          : isMissedPastDay
+            ? "no workout logged"
+            : "";
 
         cellsHtml.push(`
           <button
             type="button"
             class="${classes.join(" ")}"
             data-calendar-date="${escapeHtml(iso)}"
-            aria-label="${escapeHtml(formatShortDisplayDate(iso))}"
+            aria-label="${escapeHtml(`${formatShortDisplayDate(iso)}${statusLabel ? `, ${statusLabel}` : ""}`)}"
           >
             ${cellDate.getDate()}
           </button>
@@ -5720,6 +5797,7 @@
 
       if (user) {
         loadSetTypesForUser(user);
+        ensureAccountStartDate(user, []);
         renderMainApp();
         try {
           if (!localStorage.getItem("selectedSplit")) {
@@ -5772,6 +5850,7 @@
         await refreshPendingOutboxState();
         subscribeToUserExerciseSettings(user);
         subscribeToUserWorkouts(user);
+        ensureAccountStartDate(user, allLogs);
         if (!isGuestUser(user) && navigator.onLine) {
           flushOutboxQueue(false);
         }
