@@ -6725,10 +6725,15 @@
       }
 
       if ("serviceWorker" in navigator) {
+        let hasReloadedForController = false;
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-          refreshAllDataViews();
+          if (hasReloadedForController) return;
+          hasReloadedForController = true;
+          window.location.reload();
         });
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((err) => {
+          console.warn("Service worker registration failed:", err);
+        });
       }
     }
 
