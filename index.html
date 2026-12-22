@@ -3513,7 +3513,7 @@
             .filter((item) => item && typeof item.name === "string" && item.name.trim())
             .map((item) => ({
               name: item.name.trim(),
-              day: ["Push", "Pull", "Legs"].includes(item.day) ? item.day : "Push",
+              day: typeof item.day === "string" && item.day.trim() ? item.day.trim() : "Push",
               muscle: Object.prototype.hasOwnProperty.call(HEATMAP_TO_CHART_GROUP, item.muscle)
                 ? item.muscle
                 : "Chest",
@@ -3571,8 +3571,29 @@
     }
 
     function getActiveExercisesForDay(dayName) {
-      const defaults = DEFAULT_EXERCISES[dayName] || [];
-      const visibleDefaults = defaults.filter(
+      let baseDefaults = DEFAULT_EXERCISES[dayName];
+      if (!Array.isArray(baseDefaults)) {
+        const normalized = String(dayName || "").trim().toLowerCase();
+        if (normalized.includes("cardio") || normalized.includes("cond")) {
+          baseDefaults = ["Treadmill Run", "Rowing Machine", "Stationary Bike", "Jump Rope"];
+        } else if (normalized.includes("shoulder") || normalized.includes("delt")) {
+          baseDefaults = DEFAULT_EXERCISES.Shoulders;
+        } else if (normalized.includes("leg") || normalized.includes("lower") || normalized.includes("quad")) {
+          baseDefaults = DEFAULT_EXERCISES.Legs;
+        } else if (normalized.includes("back") || normalized.includes("pull")) {
+          baseDefaults = DEFAULT_EXERCISES.Pull;
+        } else if (normalized.includes("chest") || normalized.includes("push") || normalized.includes("upper")) {
+          baseDefaults = DEFAULT_EXERCISES.Push;
+        } else if (normalized.includes("arm") || normalized.includes("bi") || normalized.includes("tri")) {
+          baseDefaults = DEFAULT_EXERCISES.Arms;
+        } else if (normalized.includes("full")) {
+          baseDefaults = DEFAULT_EXERCISES["Full Body"];
+        } else {
+          baseDefaults = DEFAULT_EXERCISES.Push;
+        }
+      }
+
+      const visibleDefaults = baseDefaults.filter(
         (exName) => !userExerciseSettings.hiddenExercises[`${dayName}::${exName}`]
       );
       const customForDay = userExerciseSettings.customExercises
@@ -3586,29 +3607,7 @@
         }
       });
 
-      if (combined.length > 0) {
-        return combined;
-      }
-
-      const normalized = String(dayName || "").trim().toLowerCase();
-      let fallbackPool = DEFAULT_EXERCISES.Push;
-      if (normalized.includes("cardio") || normalized.includes("cond")) {
-        fallbackPool = ["Treadmill Run", "Rowing Machine", "Stationary Bike", "Jump Rope"];
-      } else if (normalized.includes("shoulder") || normalized.includes("delt")) {
-        fallbackPool = DEFAULT_EXERCISES.Shoulders;
-      } else if (normalized.includes("leg") || normalized.includes("lower") || normalized.includes("quad")) {
-        fallbackPool = DEFAULT_EXERCISES.Legs;
-      } else if (normalized.includes("back") || normalized.includes("pull")) {
-        fallbackPool = DEFAULT_EXERCISES.Pull;
-      } else if (normalized.includes("chest") || normalized.includes("push") || normalized.includes("upper")) {
-        fallbackPool = DEFAULT_EXERCISES.Push;
-      } else if (normalized.includes("arm") || normalized.includes("bi") || normalized.includes("tri")) {
-        fallbackPool = DEFAULT_EXERCISES.Arms;
-      } else if (normalized.includes("full")) {
-        fallbackPool = DEFAULT_EXERCISES["Full Body"];
-      }
-
-      return [...fallbackPool];
+      return combined;
     }
 
     function findCustomExerciseConfig(exerciseName, dayName) {
@@ -4085,19 +4084,36 @@
     }
 
     function syncDefaultMuscleForManagerDay() {
-      const chosenDay = customExerciseDaySelect.value;
-      if (chosenDay === "Push") customExerciseMuscleSelect.value = "Chest";
-      else if (chosenDay === "Pull") customExerciseMuscleSelect.value = "Back";
-      else customExerciseMuscleSelect.value = "Legs";
+      if (!customExerciseDaySelect || !customExerciseMuscleSelect) return;
+      const chosenDay = String(customExerciseDaySelect.value || "").trim().toLowerCase();
+      if (chosenDay.includes("pull") || chosenDay.includes("back")) {
+        customExerciseMuscleSelect.value = "Back";
+      } else if (chosenDay.includes("leg") || chosenDay.includes("lower")) {
+        customExerciseMuscleSelect.value = "Legs";
+      } else if (chosenDay.includes("shoulder") || chosenDay.includes("delt")) {
+        customExerciseMuscleSelect.value = "Shoulders";
+      } else if (chosenDay.includes("arm") || chosenDay.includes("bi") || chosenDay.includes("tri")) {
+        customExerciseMuscleSelect.value = "Biceps";
+      } else {
+        customExerciseMuscleSelect.value = "Chest";
+      }
+    }
+
+    function syncCustomExerciseDayOptions() {
+      if (!customExerciseDaySelect || !daySelect) return;
+      const currentVal = managerSelectedDay || customExerciseDaySelect.value || daySelect.value || "Push";
+      const dayOptions = Array.from(daySelect.options).map((opt) => opt.value).filter(Boolean);
+      if (dayOptions.length === 0) return;
+      customExerciseDaySelect.innerHTML = dayOptions
+        .map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`)
+        .join("");
+      customExerciseDaySelect.value = dayOptions.includes(currentVal) ? currentVal : dayOptions[0];
     }
 
     function renderExerciseManagerList() {
       if (!managerExerciseChipList) return;
-      const activeDay = ["Push", "Pull", "Legs"].includes(managerSelectedDay)
-        ? managerSelectedDay
-        : (daySelect.value || "Push");
+      const activeDay = managerSelectedDay || daySelect.value || "Push";
       const activeExercises = getActiveExercisesForDay(activeDay);
-      const defaultsForDay = DEFAULT_EXERCISES[activeDay] || [];
 
       if (managerDayListTitle) {
         managerDayListTitle.textContent = `${activeDay} Day Exercises (${activeExercises.length})`;
@@ -4142,6 +4158,7 @@
       toggleExerciseManagerBtn.setAttribute("aria-expanded", String(isOpen));
       if (isOpen) {
         managerSelectedDay = daySelect.value || "Push";
+        syncCustomExerciseDayOptions();
         customExerciseDaySelect.value = managerSelectedDay;
         syncDefaultMuscleForManagerDay();
         showManagerFeedback("");
@@ -5282,7 +5299,7 @@
 
     saveCustomExerciseBtn.addEventListener("click", async () => {
       const rawName = customExerciseNameInput.value.trim();
-      const chosenDay = customExerciseDaySelect.value || "Push";
+      const chosenDay = customExerciseDaySelect.value || daySelect.value || "Push";
       const chosenMuscle = customExerciseMuscleSelect.value;
       const usePlates = customExerciseLoadSelect.value === "plates";
 
@@ -5316,7 +5333,8 @@
       managerSelectedDay = chosenDay;
       customExerciseNameInput.value = "";
       daySelect.value = chosenDay;
-      refreshAllDataViews(rawName);
+      populateExercises(rawName);
+      renderExerciseManagerList();
       showManagerFeedback(`Added "${rawName}" (${chosenMuscle}) to ${chosenDay} Day.`);
       await persistUserExerciseSettings();
     });
@@ -5331,14 +5349,14 @@
 
       if (wasCustom) {
         userExerciseSettings.customExercises = userExerciseSettings.customExercises.filter(
-          (item) => !(item.day === exDay && item.name.toLowerCase() === exName.toLowerCase())
+          (item) => !(item.day.toLowerCase() === exDay.toLowerCase() && item.name.toLowerCase() === exName.toLowerCase())
         );
-      } else {
-        userExerciseSettings.hiddenExercises[`${exDay}::${exName}`] = true;
       }
+      userExerciseSettings.hiddenExercises[`${exDay}::${exName}`] = true;
 
       managerSelectedDay = exDay;
-      refreshAllDataViews();
+      renderExerciseManagerList();
+      populateExercises();
       showManagerFeedback(`Removed "${exName}" from ${exDay} Day.`);
       await persistUserExerciseSettings();
     });
