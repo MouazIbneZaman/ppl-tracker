@@ -2151,6 +2151,26 @@
         padding: 10px 6px;
       }
     }
+    .custom-dd-option.is-add {
+      border-top: 1px solid var(--border);
+      border-radius: 0 0 9px 9px;
+      justify-content: flex-start;
+      flex-shrink: 0;
+    }
+    .value-modal {
+      position: fixed; inset: 0; z-index: 300; display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(0, 0, 0, 0.65);
+    }
+    .value-modal.open { display: flex; }
+    .value-modal-card {
+      width: 100%; max-width: 320px; background: #1a1a1d; color: #fff;
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    }
+    .value-modal-card h3 { margin: 0 0 12px; font-size: 1rem; }
+    .value-modal-card input { width: 100%; font-size: 16px; }
+    .value-modal-error { min-height: 1.3em; margin: 6px 0; font-size: 0.8rem; color: #f87171; }
+    .value-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   </style>
 </head>
 <body>
@@ -2416,7 +2436,7 @@
                 <div id="weightFieldContainer">
                   <label for="weightSelectBtn" id="weightLabel">Weight (kg)</label>
                   <select id="weightSelect" class="sr-only-select" aria-hidden="true" tabindex="-1" required></select>
-                  <div class="custom-dd" id="weightSelectDropdown">
+                                    <div class="custom-dd" id="weightSelectDropdown">
                     <button type="button" class="custom-dd-btn" id="weightSelectBtn" aria-haspopup="listbox" aria-expanded="false">
                       <span class="custom-dd-label" id="weightSelectLabel">20 kg</span>
                       <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
@@ -2427,7 +2447,7 @@
                 <div>
                   <label for="repsSelectBtn">Reps</label>
                   <select id="repsSelect" class="sr-only-select" aria-hidden="true" tabindex="-1" required></select>
-                  <div class="custom-dd" id="repsSelectDropdown">
+                                    <div class="custom-dd" id="repsSelectDropdown">
                     <button type="button" class="custom-dd-btn" id="repsSelectBtn" aria-haspopup="listbox" aria-expanded="false">
                       <span class="custom-dd-label" id="repsSelectLabel">10</span>
                       <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
@@ -2574,6 +2594,18 @@
     </div>
   </div>
 
+  <div class="value-modal" id="valueModal" role="dialog" aria-modal="true" aria-labelledby="valueModalTitle">
+    <div class="value-modal-card">
+      <h3 id="valueModalTitle"></h3>
+      <input type="number" id="valueModalInput" />
+      <div class="value-modal-error" id="valueModalError" aria-live="polite"></div>
+      <div class="value-modal-actions">
+        <button type="button" class="btn-secondary" id="valueModalCancel">Cancel</button>
+        <button type="button" class="btn-primary" id="valueModalSave">Add</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Shared viewport-aware custom dark dropdown panel -->
   <div class="custom-dd-panel" id="sharedCustomDropdownPanel" role="listbox"></div>
 
@@ -2684,6 +2716,12 @@
   </div>
 
   <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("Service worker failed:", err));
+      });
+    }
+
     async function requestBackgroundWorkoutSync() {
       try {
         if (!("serviceWorker" in navigator)) return;
@@ -3366,6 +3404,13 @@
           `;
         })
         .join("");
+      const addKind = { weightSelect: "weight", repsSelect: "reps" }[selectEl.id];
+      if (addKind) {
+        sharedCustomDropdownPanel.insertAdjacentHTML(
+          "beforeend",
+          `<button type="button" class="custom-dd-option is-add" data-add-value="${addKind}">+ Add custom ${addKind}</button>`
+        );
+      }
       renderLucideIcons();
     }
 
@@ -4554,14 +4599,102 @@
       weeklySetsText.textContent = `${weeklySets} ${weeklySets === 1 ? "set" : "sets"} (Mon–Sun)`;
     }
 
+    /* Custom weight / plate / rep values, saved on this device */
+    const CUSTOM_VALUES_KEY = "customSetValues";
+
+    function loadCustomValues() {
+      let raw = {};
+      try { raw = JSON.parse(localStorage.getItem(CUSTOM_VALUES_KEY)) || {}; } catch (e) {}
+      const clean = (list) => (Array.isArray(list) ? list.map(Number).filter((n) => n > 0) : []);
+      return { kg: clean(raw.kg), plates: clean(raw.plates), reps: clean(raw.reps) };
+    }
+
+    function formatCustomValue(type, num) {
+      if (type === "kg") return `${num} kg`;
+      if (type === "plates") return num === 1 ? "1 Plate" : `${num} Plates`;
+      return String(num);
+    }
+
+    function withCustomValues(baseOptions, type) {
+      const merged = new Set([...baseOptions, ...loadCustomValues()[type].map((n) => formatCustomValue(type, n))]);
+      return [...merged].sort((a, b) => parseFloat(a) - parseFloat(b));
+    }
+
+    let valueModalType = null;
+
+    function openValueModal(kind) {
+      closeCustomDropdown();
+      valueModalType = kind === "reps" ? "reps"
+        : isPlatesExercise(exerciseSelect.value, daySelect.value) ? "plates" : "kg";
+      const input = document.getElementById("valueModalInput");
+      document.getElementById("valueModalTitle").textContent =
+        { kg: "Add weight (kg)", plates: "Add plate count", reps: "Add reps" }[valueModalType];
+      document.getElementById("valueModalError").textContent = "";
+      input.value = "";
+      input.inputMode = valueModalType === "kg" ? "decimal" : "numeric";
+      input.step = valueModalType === "kg" ? "any" : "1";
+      document.getElementById("valueModal").classList.add("open");
+      input.focus();
+    }
+
+    function closeValueModal() {
+      document.getElementById("valueModal").classList.remove("open");
+      valueModalType = null;
+    }
+
+    function saveValueModal() {
+      const type = valueModalType;
+      if (!type) return;
+      const num = Math.round(Number(document.getElementById("valueModalInput").value) * 100) / 100;
+      const valid = num > 0 && num <= 1000 && (type === "kg" || Number.isInteger(num));
+      if (!valid) {
+        document.getElementById("valueModalError").textContent =
+          type === "kg" ? "Enter a number above 0, up to 1000." : "Enter a whole number from 1 to 1000.";
+        return;
+      }
+      const stored = loadCustomValues();
+      if (!stored[type].includes(num)) stored[type].push(num);
+      try { localStorage.setItem(CUSTOM_VALUES_KEY, JSON.stringify(stored)); }
+      catch (e) {
+        document.getElementById("valueModalError").textContent = "Could not save on this device.";
+        return;
+      }
+      const value = formatCustomValue(type, num);
+      if (type === "reps") {
+        populateRepsOptions(num);
+      } else {
+        syncWeightFieldMode();
+        const select = document.getElementById("weightSelect");
+        select.value = value;
+        syncCustomDropdown("weightSelect");
+      }
+      closeValueModal();
+    }
+
+    document.addEventListener("click", (e) => {
+      const addBtn = e.target.closest("[data-add-value]");
+      if (addBtn) openValueModal(addBtn.dataset.addValue);
+      else if (e.target.id === "valueModal" || e.target.id === "valueModalCancel") closeValueModal();
+      else if (e.target.id === "valueModalSave") saveValueModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!valueModalType) return;
+      if (e.key === "Escape") closeValueModal();
+      else if (e.key === "Enter" && e.target.id === "valueModalInput") {
+        e.preventDefault();
+        saveValueModal();
+      }
+    });
+
     function populateRepsOptions(selectedReps = 10) {
       const parsed = parseInt(selectedReps, 10);
-      const clamped = Number.isNaN(parsed) ? 10 : Math.min(15, Math.max(1, parsed));
-      const target = String(clamped);
-      repsSelect.innerHTML = Array.from({ length: 15 }, (_, idx) => {
-        const val = String(idx + 1);
-        return `<option value="${val}"${val === target ? " selected" : ""}>${val}</option>`;
-      }).join("");
+      const base = Array.from({ length: 15 }, (_, idx) => String(idx + 1));
+      const options = withCustomValues(base, "reps");
+      const target = options.includes(String(parsed)) ? String(parsed) : "10";
+      repsSelect.innerHTML = options
+        .map((val) => `<option value="${val}"${val === target ? " selected" : ""}>${val}</option>`)
+        .join("");
       if (!repsSelect.value) {
         repsSelect.value = "10";
       }
@@ -4645,16 +4778,19 @@
       const prevVal = prevEl ? prevEl.value : "";
       const usePlates = isPlatesExercise(exerciseSelect.value, daySelect.value);
 
+      const plateOptions = withCustomValues(PLATE_OPTIONS, "plates");
+      const kgOptions = withCustomValues(KG_OPTIONS, "kg");
+
       if (usePlates) {
-        const defaultPlate = PLATE_OPTIONS.includes(prevVal) ? prevVal : "3 Plates";
-        const optionsHtml = PLATE_OPTIONS.map(
+        const defaultPlate = plateOptions.includes(prevVal) ? prevVal : "3 Plates";
+        const optionsHtml = plateOptions.map(
           (opt) =>
             `<option value="${escapeHtml(opt)}"${opt === defaultPlate ? " selected" : ""}>${escapeHtml(opt)}</option>`
         ).join("");
         weightFieldContainer.innerHTML = `
           <label for="weightSelectBtn" id="weightLabel">Plates</label>
           <select id="weightSelect" class="sr-only-select" aria-hidden="true" tabindex="-1" required>${optionsHtml}</select>
-          <div class="custom-dd" id="weightSelectDropdown">
+                    <div class="custom-dd" id="weightSelectDropdown">
             <button type="button" class="custom-dd-btn" id="weightSelectBtn" aria-haspopup="listbox" aria-expanded="false">
               <span class="custom-dd-label" id="weightSelectLabel">${escapeHtml(defaultPlate)}</span>
               <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
@@ -4662,15 +4798,15 @@
           </div>
         `;
       } else {
-        const defaultKg = KG_OPTIONS.includes(prevVal) ? prevVal : "20 kg";
-        const optionsHtml = KG_OPTIONS.map(
+        const defaultKg = kgOptions.includes(prevVal) ? prevVal : "20 kg";
+        const optionsHtml = kgOptions.map(
           (opt) =>
             `<option value="${escapeHtml(opt)}"${opt === defaultKg ? " selected" : ""}>${escapeHtml(opt)}</option>`
         ).join("");
         weightFieldContainer.innerHTML = `
           <label for="weightSelectBtn" id="weightLabel">Weight (kg)</label>
           <select id="weightSelect" class="sr-only-select" aria-hidden="true" tabindex="-1" required>${optionsHtml}</select>
-          <div class="custom-dd" id="weightSelectDropdown">
+                    <div class="custom-dd" id="weightSelectDropdown">
             <button type="button" class="custom-dd-btn" id="weightSelectBtn" aria-haspopup="listbox" aria-expanded="false">
               <span class="custom-dd-label" id="weightSelectLabel">${escapeHtml(defaultKg)}</span>
               <i data-lucide="chevron-down" class="custom-dd-chevron" style="width:16px;height:16px;"></i>
