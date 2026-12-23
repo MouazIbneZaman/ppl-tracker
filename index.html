@@ -9,17 +9,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PPL Tracker" />
-  <!--
-    Companion root files required for Android Chrome PWA installability:
-    - manifest.json: name "PPL Workout Tracker", short_name "PPL Tracker", start_url "./index.html",
-      scope "./", display "standalone", background_color "#0f0f11", theme_color "#ff5a1f",
-      icons ./icon-192.png (192x192) and ./icon-512.png (512x512) with type "image/png" and purpose "any maskable".
-    - sw.js: install, activate, and fetch event handlers.
-    - icon-192.png (192x192) and icon-512.png (512x512) PNG assets at the repo root.
-  -->
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -100,20 +89,15 @@
       width: 36px;
       height: 36px;
       border-radius: 11px;
-      background: var(--bg);
+      background: var(--accent);
       color: var(--accent-ink);
-      overflow: hidden;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-    }
-
-    .brand-mark img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
     }
 
     header h1 {
@@ -2173,12 +2157,7 @@
   <div class="container">
     <header id="appHeader" style="display: none;">
       <div class="brand-title-wrap">
-        <div class="brand-mark" aria-hidden="true">
-          <img
-            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f0f11'/%3E%3Ccircle cx='96' cy='96' r='82' fill='%23ff5a1f'/%3E%3Cg transform='rotate(-45 96 96)' fill='%23ffffff'%3E%3Crect x='60' y='68' width='72' height='57' rx='10'/%3E%3Crect x='42' y='62' width='13' height='69' rx='6'/%3E%3Crect x='137' y='62' width='13' height='69' rx='6'/%3E%3Crect x='32' y='69' width='10' height='54' rx='5'/%3E%3Crect x='150' y='69' width='10' height='54' rx='5'/%3E%3C/g%3E%3C/svg%3E"
-            alt=""
-          />
-        </div>
+        <div class="brand-mark" aria-hidden="true">PPL</div>
         <h1>
           <span>PPL Workout Tracker</span>
           <span id="syncStatus" class="sync-status"><span class="status-dot"></span><span>Connecting...</span></span>
@@ -2271,6 +2250,15 @@
               <div class="motivation-quote-text" id="dailyMotivationQuote">Keep Pushing Forward</div>
               <div class="motivation-icon-badge" id="motivationBadgeIcon" aria-hidden="true">
                 <i data-lucide="dumbbell" style="width:24px;height:24px;"></i>
+              </div>
+              <div class="motivation-illustration-box" style="display: none;">
+                <img
+                  id="dailyMotivationImage"
+                  class="motivation-illustration-img"
+                  src="./fitness-illustration.png"
+                  alt="Minimalist fitness illustration"
+                  onerror="this.style.display='none';"
+                />
               </div>
             </div>
           </div>
@@ -3093,6 +3081,7 @@
     const motivationBadgeIcon = document.getElementById("motivationBadgeIcon");
     const dailyMotivationQuote = document.getElementById("dailyMotivationQuote");
     const motivationDayBadge = document.getElementById("motivationDayBadge");
+    const dailyMotivationImage = document.getElementById("dailyMotivationImage");
     const muscleRingCircle = document.getElementById("muscleRingCircle");
     const muscleRingPct = document.getElementById("muscleRingPct");
     const weeklyMuscleText = document.getElementById("weeklyMuscleText");
@@ -4527,6 +4516,9 @@
       if (motivationDayBadge) {
         motivationDayBadge.textContent = selectedDay;
         applyDayBadgeStyle(motivationDayBadge, selectedDay, "light");
+      }
+      if (dailyMotivationImage) {
+        dailyMotivationImage.alt = `${activeQuote} — fitness illustration`;
       }
       if (selectedTargetNote) {
         selectedTargetNote.textContent = `Selected: ${dayTargets.join(" & ")} (${selectedDay})`;
@@ -6730,14 +6722,6 @@
         }
       } catch (e) {
         console.warn(e);
-      }
-
-      // Register service worker at bottom of initApp() for Android Chrome PWA installability
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
-        navigator.serviceWorker.addEventListener("controllerchange", () => {
-          updateWorkoutBackupStatus(false);
-        });
       }
     }
 
