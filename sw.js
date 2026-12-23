@@ -1,4 +1,4 @@
-const CACHE_NAME = "ppl-tracker-v5";
+const CACHE_NAME = "ppl-tracker-v6";
 const CORE_ASSETS = ["./", "./index.html"];
 // A missing optional file does not stop the install
 const OPTIONAL_ASSETS = ["./manifest.json", "./icon-192.png", "./icon-512.png"];
