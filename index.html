@@ -2743,6 +2743,7 @@
       addDoc,
       deleteDoc,
       setDoc,
+      updateDoc,
       doc,
       onSnapshot,
       getDocs,
@@ -4016,6 +4017,7 @@
           (item) =>
             item &&
             item.userId === currentUser.uid &&
+            item.op !== "type" &&
             item.op !== "delete" &&
             item.deleted !== true &&
             item.clientId &&
@@ -4039,6 +4041,56 @@
     async function refreshPendingOutboxState() {
       pendingOutboxLogs = await readOutboxFromDb();
       rebuildMergedLogs();
+    }
+
+    function queueSetType(entry, setType) {
+      const target = String(entry.clientId || entry.id);
+      const op = {
+        clientId: `type-${target}`,
+        op: "type",
+        userId: currentUser.uid,
+        targetClientId: entry.clientId || "",
+        docId: entry.id && entry.id !== entry.clientId ? String(entry.id) : "",
+        setType
+      };
+      pendingOutboxLogs = [...pendingOutboxLogs.filter((i) => i.clientId !== op.clientId), op];
+      return writeOutboxItemToDb(op);
+    }
+
+    // Returns true when the queued tag can be removed from the queue
+    async function pushSetType(item) {
+      let ids = item.docId && !item.docId.startsWith("local-") ? [item.docId] : [];
+      if (!ids.length && item.targetClientId) {
+        const snap = await getDocs(query(
+          workoutsCol,
+          where("userId", "==", item.userId),
+          where("clientId", "==", item.targetClientId)
+        ));
+        ids = snap.docs.map((d) => d.id);
+      }
+      if (!ids.length) {
+        // Keep waiting only if the set itself has not been uploaded yet
+        return !pendingOutboxLogs.some((i) => !i.op && i.clientId === item.targetClientId);
+      }
+      for (const id of ids) {
+        try {
+          await updateDoc(doc(db, "workouts", id), { setType: item.setType });
+        } catch (err) {
+          if (err?.code !== "not-found") throw err;
+        }
+      }
+      return true;
+    }
+
+    // One time per account: upload tags that were saved only in this browser
+    async function backfillSetTypes() {
+      const flag = `setTypeBackfill_${currentUser.uid}`;
+      if (localStorage.getItem(flag) || !allLogs.length) return;
+      for (const entry of allLogs) {
+        const type = getEntrySetType(entry);
+        if (type) await queueSetType(entry, type);
+      }
+      localStorage.setItem(flag, "1");
     }
 
     async function flushOutboxQueue(notifyOnComplete = false) {
@@ -4070,7 +4122,21 @@
 
       let syncedAny = false;
       try {
+        // New sets go first, so a tag can find the record it belongs to
+        userQueue.sort((a, b) => (a.op === "type") - (b.op === "type"));
         for (const item of userQueue) {
+          if (item.op === "type") {
+            try {
+              if (await pushSetType(item)) {
+                await removeOutboxItemFromDb(item.clientId);
+                syncedAny = true;
+              }
+            } catch (err) {
+              // A failed tag must not block other items. It stays queued for the next try.
+              console.warn("Set type sync failed:", err);
+            }
+            continue;
+          }
           const isDeleteOp = item.op === "delete" || item.deleted === true;
           if (isDeleteOp) {
             let docIdToDelete = item.docId || null;
@@ -4094,7 +4160,8 @@
             await removeOutboxItemFromDb(item.clientId);
             syncedAny = true;
           } else {
-            await addDoc(workoutsCol, {
+            const setType = getEntrySetType(item);
+            const newRef = await addDoc(workoutsCol, {
               clientId: item.clientId,
               userId: item.userId,
               day: item.day,
@@ -4104,8 +4171,14 @@
               set: item.set,
               date: item.date,
               weekday: item.weekday,
+              ...(setType ? { setType } : {}),
               timestamp: serverTimestamp()
             });
+            // Keep the synced set in the saved list after it leaves the queue
+            cloudLogs = [
+              { ...item, id: newRef.id, ...(setType ? { setType } : {}) },
+              ...cloudLogs.filter((c) => String(c.clientId || c.id) !== String(item.clientId))
+            ];
             await removeOutboxItemFromDb(item.clientId);
             syncedAny = true;
           }
@@ -4165,6 +4238,7 @@
       }
       pendingOutboxLogs = idbQueue;
       rebuildMergedLogs();
+      await backfillSetTypes();
       if (navigator.onLine && cloudAvailable && workoutsCol) {
         await flushOutboxQueue(false);
       }
@@ -6076,6 +6150,9 @@
           saveGuestLogs(cloudLogs);
         } else if (currentUser) {
           writeLocalWorkoutsCache(currentUser.uid, allLogs);
+          if (entry) queueSetType(entry, chosenType).then(() => flushOutboxQueue(false));
+          requestBackgroundWorkoutSync();
+          updateWorkoutBackupStatus(false);
         }
 
         closeSetTypePopover();
@@ -6541,6 +6618,15 @@
             id: docSnap.id,
             ...docSnap.data()
           }));
+          // Tags from the account replace older ones here, unless a newer change is still queued
+          restored.forEach((entry) => {
+            const type = normalizeSetType(entry.setType);
+            const key = String(entry.clientId || entry.id);
+            if (!type || pendingOutboxLogs.some((i) => i.clientId === `type-${key}`)) return;
+            setTypesMap[key] = type;
+            setTypesMap[String(entry.id)] = type;
+          });
+          saveSetTypesForUser(currentUser);
           cloudLogs = restored.sort((a, b) => getEntryTimestampMs(b) - getEntryTimestampMs(a));
           rebuildMergedLogs();
           writeLocalWorkoutsCache(currentUser.uid, allLogs);
