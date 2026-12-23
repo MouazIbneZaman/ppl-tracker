@@ -1,4 +1,4 @@
-const CACHE_NAME = "ppl-tracker-v6";
+const CACHE_NAME = "ppl-tracker-v7";
 const CORE_ASSETS = ["./", "./index.html"];
 // A missing optional file does not stop the install
 const OPTIONAL_ASSETS = ["./manifest.json", "./icon-192.png", "./icon-512.png"];
@@ -7,7 +7,7 @@ const OPTIONAL_ASSETS = ["./manifest.json", "./icon-192.png", "./icon-512.png"];
 const LIBRARY_ASSETS = [
   "https://cdn.tailwindcss.com/",
   "https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js",
-  "https://unpkg.com/lucide@latest/dist/umd/lucide.min.js",
+  "https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js",
   "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap",
   "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js",
   "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js",
