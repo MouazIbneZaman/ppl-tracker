@@ -2765,8 +2765,11 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import {
       getAuth,
+      initializeAuth,
+      indexedDBLocalPersistence,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithCredential,
       onAuthStateChanged,
       signOut
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
@@ -4194,7 +4197,9 @@
             syncedAny = true;
           } else {
             const setType = getEntrySetType(item);
-            const newRef = await addDoc(workoutsCol, {
+            // The queue ID is the document ID, so the app and the service worker cannot create duplicates
+            const newRef = doc(db, "workouts", item.clientId);
+            await setDoc(newRef, {
               clientId: item.clientId,
               userId: item.userId,
               day: item.day,
@@ -4206,7 +4211,7 @@
               weekday: item.weekday,
               ...(setType ? { setType } : {}),
               timestamp: serverTimestamp()
-            });
+            }, { merge: true });
             // Keep the synced set in the saved list after it leaves the queue
             cloudLogs = [
               { ...item, id: newRef.id, ...(setType ? { setType } : {}) },
@@ -4218,6 +4223,7 @@
         }
       } catch (err) {
         console.warn("Outbox flush paused until connection stabilizes:", err);
+        requestBackgroundWorkoutSync();
       } finally {
         isFlushingOutbox = false;
         await refreshPendingOutboxState();
@@ -6283,6 +6289,10 @@
       await persistUserExerciseSettings();
     });
 
+    function isNativeApp() {
+      return Boolean(window.Capacitor?.isNativePlatform?.());
+    }
+
     googleSignInBtn.addEventListener("click", async () => {
       authError.textContent = "";
       googleSignInBtn.disabled = true;
@@ -6291,7 +6301,17 @@
           authError.textContent = "Firebase not loaded.";
           return;
         }
-        await signInWithPopup(auth, provider);
+        if (isNativeApp()) {
+          const FirebaseAuthentication = window.Capacitor?.Plugins?.FirebaseAuthentication;
+          if (!FirebaseAuthentication) throw new Error("FirebaseAuthentication plugin not available");
+          const result = await FirebaseAuthentication.signInWithGoogle();
+          const idToken = result?.credential?.idToken;
+          if (!idToken) throw new Error("No ID token returned");
+          const credential = GoogleAuthProvider.credential(idToken);
+          await signInWithCredential(auth, credential);
+        } else {
+          await signInWithPopup(auth, provider);
+        }
       } catch (err) {
         console.warn("Google sign-in notice:", err);
         if (err && err.code === "auth/unauthorized-domain") {
@@ -6335,6 +6355,10 @@
         if (isGuestUser(currentUser)) {
           applyAuthState(null);
         } else if (auth) {
+          // Also sign out natively, so the account chooser appears next time
+          if (isNativeApp()) {
+            await window.Capacitor?.Plugins?.FirebaseAuthentication?.signOut().catch(() => {});
+          }
           await signOut(auth);
           applyAuthState(null);
         }
@@ -6984,7 +7008,10 @@
 
       try {
         const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
+        // getAuth() can hang inside a Capacitor WebView, so the app sets persistence itself
+        auth = isNativeApp()
+          ? initializeAuth(app, { persistence: indexedDBLocalPersistence })
+          : getAuth(app);
         provider = new GoogleAuthProvider();
         db = getFirestore(app);
         workoutsCol = collection(db, "workouts");
