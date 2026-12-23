@@ -1699,7 +1699,7 @@
 
     .dashboard-rings-grid {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.45fr 1fr;
       gap: 16px;
       margin-bottom: 18px;
       align-items: stretch;
@@ -1709,32 +1709,24 @@
       position: relative;
       overflow: hidden;
       background:
-        radial-gradient(circle at 92% 16%, var(--card-tint-soft, rgba(255, 90, 31, 0.18)), transparent 48%),
-        radial-gradient(circle at 8% 110%, var(--card-tint-soft, rgba(255, 90, 31, 0.10)), transparent 52%),
+        radial-gradient(circle at 88% 55%, var(--card-tint-soft, rgba(255, 90, 31, 0.14)), transparent 54%),
         repeating-linear-gradient(
           -45deg,
-          rgba(15, 15, 17, 0.022) 0px,
-          rgba(15, 15, 17, 0.022) 2px,
+          rgba(15, 15, 17, 0.025) 0px,
+          rgba(15, 15, 17, 0.025) 2px,
           transparent 2px,
           transparent 12px
         ),
         linear-gradient(135deg, #ffffff 0%, var(--card-tint-wash, #fff8f5) 100%);
       color: #0f0f11;
-      border: 1px solid rgba(15, 15, 17, 0.07);
-      border-radius: 18px;
-      padding: 20px 20px 22px;
+      border-radius: 16px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
-      min-height: 178px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-      transition: background 0.35s ease, transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .motivation-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      min-height: 100%;
+      transition: background 0.3s ease;
     }
 
     .motivation-card > * {
@@ -1744,23 +1736,19 @@
 
     .motivation-watermark-icon {
       position: absolute;
-      right: -14px;
-      bottom: -20px;
-      width: 158px;
-      height: 158px;
+      right: -12px;
+      bottom: -16px;
+      width: 148px;
+      height: 148px;
       color: var(--card-accent, var(--accent));
-      opacity: 0.07;
+      opacity: 0.06;
       pointer-events: none;
       z-index: 0;
       transform: rotate(-14deg);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: color 0.3s ease, transform 0.4s ease;
-    }
-
-    .motivation-card:hover .motivation-watermark-icon {
-      transform: rotate(-8deg) scale(1.04);
+      transition: color 0.3s ease, transform 0.3s ease;
     }
 
     .motivation-header {
@@ -1770,39 +1758,12 @@
       gap: 8px;
     }
 
-    .motivation-header-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .motivation-header-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-
     .motivation-kicker {
       font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: #3f3f46;
+      letter-spacing: 0.08em;
+      color: #52525b;
       font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .motivation-kicker::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--card-accent, var(--accent));
-      box-shadow: 0 0 0 4px var(--card-tint-soft, rgba(255, 90, 31, 0.14));
-      transition: background 0.3s ease, box-shadow 0.3s ease;
     }
 
     .motivation-tag {
@@ -1810,40 +1771,13 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid transparent;
       background: var(--card-tint-soft, rgba(255, 90, 31, 0.12));
       color: var(--card-accent, var(--accent));
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(15, 15, 17, 0.04);
       transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .btn-quote-refresh {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(15, 15, 17, 0.09);
-      color: #52525b;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(15, 15, 17, 0.04);
-      transition: color 0.2s ease, border-color 0.2s ease, transform 0.3s ease, background 0.2s ease;
-    }
-
-    .btn-quote-refresh:hover {
-      color: var(--card-accent, var(--accent));
-      border-color: var(--card-accent, var(--accent));
-      background: #ffffff;
-      transform: rotate(45deg);
-    }
-
-    .btn-quote-refresh:active {
-      transform: rotate(90deg) scale(0.94);
     }
 
     .motivation-body {
@@ -1856,14 +1790,13 @@
 
     .motivation-quote-text {
       font-family: "Manrope", "Inter", sans-serif;
-      font-size: 1.42rem;
+      font-size: 1.32rem;
       font-weight: 800;
-      line-height: 1.2;
-      letter-spacing: -0.03em;
+      line-height: 1.22;
+      letter-spacing: -0.025em;
       color: #0f0f11;
-      max-width: 90%;
-      text-wrap: balance;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 88%;
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     .motivation-quote-text.is-fading {
@@ -1876,49 +1809,17 @@
     }
 
     .motivation-icon-badge {
-      width: 56px;
-      height: 56px;
-      border-radius: 18px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.72));
-      border: 1px solid var(--card-tint-soft, rgba(255, 90, 31, 0.14));
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 15, 17, 0.08);
       color: var(--card-accent, var(--accent));
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 8px 20px rgba(15, 15, 17, 0.08), inset 0 1px 0 #ffffff;
-      transition: color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
-    }
-
-    .motivation-card:hover .motivation-icon-badge {
-      transform: translateY(-2px);
-    }
-
-    .motivation-timer-track {
-      position: absolute;
-      left: 20px;
-      right: 20px;
-      bottom: 11px;
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(15, 15, 17, 0.08);
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    .motivation-timer-fill {
-      height: 100%;
-      width: 100%;
-      border-radius: 999px;
-      background: var(--card-accent, var(--accent));
-      transform-origin: left center;
-      animation: motivationCountdown var(--motivation-rotation-ms, 180000ms) linear forwards;
-      transition: background 0.3s ease;
-    }
-
-    @keyframes motivationCountdown {
-      from { transform: scaleX(1); }
-      to { transform: scaleX(0); }
+      transition: color 0.25s ease;
     }
 
     .ring-card {
@@ -1930,64 +1831,27 @@
       gap: 18px;
     }
 
-    .ring-card.muscle-ring-card {
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 16% 50%, rgba(255, 90, 31, 0.11), transparent 52%),
-        linear-gradient(155deg, var(--card-elevated) 0%, var(--card) 68%);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .ring-card.muscle-ring-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    .ring-card.muscle-ring-card > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .muscle-ring-glow {
-      position: absolute;
-      left: -32px;
-      top: 50%;
-      width: 170px;
-      height: 170px;
-      transform: translateY(-50%);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 90, 31, 0.16), transparent 68%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
     .ring-visual {
       position: relative;
-      width: 104px;
-      height: 104px;
+      width: 98px;
+      height: 98px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      background: radial-gradient(circle at 50% 42%, #242429 0%, var(--recessed) 72%);
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      background: var(--recessed);
     }
 
     .ring-svg {
-      width: 104px;
-      height: 104px;
+      width: 98px;
+      height: 98px;
       transform: rotate(-90deg);
-      filter: drop-shadow(0 0 6px rgba(255, 90, 31, 0.32));
     }
 
     .ring-track {
       fill: none;
-      stroke: #2c2c32;
+      stroke: #26262b;
       stroke-width: 8;
     }
 
@@ -1995,11 +1859,11 @@
       fill: none;
       stroke-width: 8;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: stroke-dashoffset 0.4s ease;
     }
 
     .ring-progress-muscle {
-      stroke: url(#muscleRingGradient);
+      stroke: var(--accent);
     }
 
     .ring-center-label {
@@ -2014,11 +1878,6 @@
     }
 
     .ring-icon-wrap {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(255, 90, 31, 0.22);
       color: var(--accent);
       display: inline-flex;
       align-items: center;
@@ -2027,11 +1886,10 @@
     }
 
     .ring-pct {
-      font-family: "Manrope", "Inter", sans-serif;
-      font-size: 0.86rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: var(--text);
-      margin-top: 5px;
+      margin-top: 2px;
     }
 
     .ring-info {
@@ -2046,33 +1904,14 @@
       color: var(--muted);
       font-weight: 700;
       margin-bottom: 4px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .muscle-ring-card .ring-kicker::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(255, 90, 31, 0.65);
-      flex-shrink: 0;
     }
 
     .ring-primary-val {
-      font-size: 1.55rem;
+      font-size: 1.45rem;
       font-weight: 800;
       letter-spacing: -0.025em;
       color: var(--text);
       line-height: 1.15;
-    }
-
-    .ring-primary-val .ring-unit {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--muted);
     }
 
     .ring-sub-val {
@@ -2082,27 +1921,6 @@
       margin-top: 4px;
     }
 
-    .week-progress-track {
-      display: flex;
-      gap: 5px;
-      margin-top: 10px;
-    }
-
-    .week-progress-seg {
-      flex: 1;
-      height: 5px;
-      border-radius: 999px;
-      background: var(--recessed);
-      border: 1px solid var(--border);
-      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .week-progress-seg.is-active {
-      background: linear-gradient(90deg, #ff8a4c, #ff5a1f);
-      border-color: transparent;
-      box-shadow: 0 0 10px rgba(255, 90, 31, 0.35);
-    }
-
     .ring-detail-note {
       font-size: 0.78rem;
       font-weight: 600;
@@ -2110,25 +1928,6 @@
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .motivation-card,
-      .motivation-icon-badge,
-      .motivation-watermark-icon,
-      .btn-quote-refresh,
-      .ring-card.muscle-ring-card,
-      .ring-progress,
-      .week-progress-seg {
-        transition: none !important;
-        animation: none !important;
-      }
-      .motivation-card:hover,
-      .ring-card.muscle-ring-card:hover,
-      .motivation-card:hover .motivation-icon-badge,
-      .btn-quote-refresh:hover {
-        transform: none !important;
-      }
     }
 
     .progress-header {
@@ -2344,23 +2143,6 @@
         flex-direction: row;
         align-items: center;
       }
-      .motivation-quote-text {
-        font-size: 1.22rem;
-        max-width: 88%;
-      }
-      .motivation-icon-badge {
-        width: 48px;
-        height: 48px;
-        border-radius: 15px;
-      }
-      .motivation-timer-track {
-        left: 16px;
-        right: 16px;
-      }
-      .ring-card.muscle-ring-card {
-        gap: 14px;
-        padding: 18px;
-      }
       .chart-canvas-wrap {
         height: 230px;
       }
@@ -2389,6 +2171,25 @@
     .value-modal-card input { width: 100%; font-size: 16px; }
     .value-modal-error { min-height: 1.3em; margin: 6px 0; font-size: 0.8rem; color: #f87171; }
     .value-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    /* Home dashboard polish */
+    .motivation-card { cursor: pointer; border-left: 5px solid var(--card-accent, var(--accent)); }
+    .motivation-card .motivation-icon-badge {
+      background: var(--card-accent, var(--accent)); color: #fff; border: 0;
+      box-shadow: 0 8px 18px var(--card-tint-soft, rgba(255, 90, 31, 0.3));
+    }
+    .motivation-card:active { transform: scale(0.99); }
+    .muscle-ring-card {
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 0% 50%, rgba(255, 90, 31, 0.13), transparent 55%), var(--card);
+    }
+    .muscle-ring-card .ring-visual, .muscle-ring-card .ring-svg { width: 108px; height: 108px; }
+    .muscle-ring-card .ring-progress-muscle { filter: drop-shadow(0 0 3px var(--accent)); }
+    .muscle-ring-card .ring-pct { font-size: 0.9rem; }
+    .muscle-ring-card .ring-primary-val { font-size: 1.7rem; }
+    .muscle-ring-card .ring-detail-note {
+      display: inline-block; border: 0; border-radius: 10px; padding: 6px 10px;
+      background: rgba(52, 211, 153, 0.1);
+    }
   </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -2494,21 +2295,8 @@
             </div>
 
             <div class="motivation-header">
-              <div class="motivation-header-left">
-                <div class="motivation-kicker">Daily Motivation</div>
-              </div>
-              <div class="motivation-header-actions">
-                <div class="motivation-tag" id="motivationDayBadge">Push</div>
-                <button
-                  type="button"
-                  class="btn-quote-refresh"
-                  id="refreshQuoteBtn"
-                  aria-label="Show another motivation quote"
-                  title="New quote"
-                >
-                  <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
-                </button>
-              </div>
+              <div class="motivation-kicker">Daily Motivation</div>
+              <div class="motivation-tag" id="motivationDayBadge">Push</div>
             </div>
 
             <div class="motivation-body">
@@ -2517,22 +2305,11 @@
                 <i data-lucide="dumbbell" style="width:24px;height:24px;"></i>
               </div>
             </div>
-
-            <div class="motivation-timer-track" aria-hidden="true">
-              <div class="motivation-timer-fill" id="motivationTimerFill"></div>
-            </div>
           </div>
 
           <div class="ring-card muscle-ring-card" id="muscleRingCard">
-            <div class="muscle-ring-glow" aria-hidden="true"></div>
             <div class="ring-visual" id="muscleRingVisual">
               <svg class="ring-svg" viewBox="0 0 100 100" aria-hidden="true">
-                <defs>
-                  <linearGradient id="muscleRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#ff9a5c" />
-                    <stop offset="100%" stop-color="#ff5a1f" />
-                  </linearGradient>
-                </defs>
                 <circle class="ring-track" cx="50" cy="50" r="40"></circle>
                 <circle
                   class="ring-progress ring-progress-muscle"
@@ -2544,16 +2321,15 @@
               </svg>
               <div class="ring-center-label">
                 <span class="ring-icon-wrap" id="musclePumpIcon" aria-hidden="true">
-                  <i data-lucide="dumbbell" style="width:18px;height:18px;"></i>
+                  <i data-lucide="dumbbell" style="width:20px;height:20px;"></i>
                 </span>
                 <span class="ring-pct" id="muscleRingPct">0%</span>
               </div>
             </div>
             <div class="ring-info">
-              <div class="ring-kicker">Est. Muscle Built This Week</div>
-              <div class="ring-primary-val" id="weeklyMuscleText">0g <span class="ring-unit">/ 250g</span></div>
+              <div class="ring-kicker">Muscle This Week · Rough Estimate</div>
+              <div class="ring-primary-val" id="weeklyMuscleText">0g / 250g</div>
               <div class="ring-sub-val" id="weeklySetsText">0 sets (Mon–Sun)</div>
-              <div class="week-progress-track" id="weekProgressTrack" aria-hidden="true"></div>
               <div class="ring-detail-note" id="selectedTargetNote">Selected: Chest &amp; Triceps (Push)</div>
             </div>
           </div>
@@ -3303,7 +3079,6 @@
     const OUTBOX_STORE_NAME = "workout_outbox";
     const WORKOUTS_DB_STORE_NAME = "workouts_local_store";
     const MOTIVATION_ROTATION_MS = 180000;
-    document.documentElement.style.setProperty("--motivation-rotation-ms", `${MOTIVATION_ROTATION_MS}ms`);
 
     let allLogs = [];
     let cloudLogs = [];
@@ -3371,9 +3146,6 @@
     const motivationBadgeIcon = document.getElementById("motivationBadgeIcon");
     const dailyMotivationQuote = document.getElementById("dailyMotivationQuote");
     const motivationDayBadge = document.getElementById("motivationDayBadge");
-    const refreshQuoteBtn = document.getElementById("refreshQuoteBtn");
-    const motivationTimerFill = document.getElementById("motivationTimerFill");
-    const weekProgressTrack = document.getElementById("weekProgressTrack");
     const dailyMotivationImage = document.getElementById("dailyMotivationImage");
     const muscleRingCircle = document.getElementById("muscleRingCircle");
     const muscleRingPct = document.getElementById("muscleRingPct");
@@ -4860,13 +4632,7 @@
       if (motivationBadgeIcon) {
         motivationBadgeIcon.innerHTML = `<i data-lucide="${theme.icon}" style="width:24px;height:24px;"></i>`;
       }
-    }
-
-    function restartMotivationTimerBar() {
-      if (!motivationTimerFill) return;
-      motivationTimerFill.style.animation = "none";
-      void motivationTimerFill.offsetWidth;
-      motivationTimerFill.style.animation = "";
+      renderLucideIcons();
     }
 
     function updateDailyMotivationCard(forceNewFromBag = false) {
@@ -4878,9 +4644,6 @@
       const quoteChanged = activeQuote !== previousQuote;
 
       applyMotivationCardTheme(activeQuote);
-      if (quoteChanged) {
-        restartMotivationTimerBar();
-      }
 
       if (dailyMotivationQuote) {
         if (quoteFadeTimer) {
@@ -4910,19 +4673,21 @@
       }
     }
 
+    // Tap the motivation card for another quote
+    document.getElementById("motivationBadgeIcon")?.closest(".motivation-card")
+      ?.addEventListener("click", () => updateDailyMotivationCard(true));
+
     function updateDashboardVisuals() {
       updateDailyMotivationCard(false);
 
       if (!muscleRingCircle) return;
-      const { startIso, endIso, weekDays } = getCurrentWeekBounds();
-      const setsByDay = new Map();
+      const { startIso, endIso } = getCurrentWeekBounds();
 
       let weeklySets = 0;
       allLogs.forEach((entry) => {
         const entryDate = entry.date || "";
         if (entryDate >= startIso && entryDate <= endIso) {
           weeklySets += 1;
-          setsByDay.set(entryDate, (setsByDay.get(entryDate) || 0) + 1);
         }
       });
 
@@ -4933,22 +4698,12 @@
       const formattedMuscle = Number.isInteger(cappedMuscleGrams)
         ? `${cappedMuscleGrams}g`
         : `${cappedMuscleGrams.toFixed(1)}g`;
-      const formattedCap = `${WEEKLY_MUSCLE_CAP_G}g`;
 
       muscleRingCircle.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
       muscleRingCircle.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - muscleRatio)}`;
       muscleRingPct.textContent = `${musclePct}%`;
-      weeklyMuscleText.innerHTML = `${escapeHtml(formattedMuscle)} <span class="ring-unit">/ ${escapeHtml(formattedCap)}</span>`;
+      weeklyMuscleText.textContent = `${formattedMuscle} / ${WEEKLY_MUSCLE_CAP_G}g`;
       weeklySetsText.textContent = `${weeklySets} ${weeklySets === 1 ? "set" : "sets"} (Mon–Sun)`;
-
-      if (weekProgressTrack) {
-        weekProgressTrack.innerHTML = weekDays
-          .map((day) => {
-            const count = setsByDay.get(day.iso) || 0;
-            return `<span class="week-progress-seg${count > 0 ? " is-active" : ""}" title="${escapeHtml(day.label)}: ${count} ${count === 1 ? "set" : "sets"}"></span>`;
-          })
-          .join("");
-      }
     }
 
     /* Custom weight / plate / rep values, saved on this device */
@@ -6380,13 +6135,6 @@
         closeCustomDropdown();
         const isOpen = profileDropdownMenu.classList.contains("open");
         setProfileDropdownOpen(!isOpen);
-      });
-    }
-
-    if (refreshQuoteBtn) {
-      refreshQuoteBtn.addEventListener("click", () => {
-        updateDailyMotivationCard(true);
-        renderLucideIcons();
       });
     }
 
