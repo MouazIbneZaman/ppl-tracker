@@ -2602,11 +2602,11 @@
   <!-- Shared viewport-aware custom dark dropdown panel -->
   <div class="custom-dd-panel" id="sharedCustomDropdownPanel" role="listbox"></div>
 
-  <!-- Shared custom dark-mode popover menu for set-type (Warmup / Dropset / Superset) -->
+  <!-- Shared custom dark-mode popover menu for set-type (Warmup / Dropset / Failure) -->
   <div class="set-type-menu set-type-popover-menu" id="setTypePopoverMenu" role="menu" aria-label="Set type">
     <button type="button" class="set-type-option set-type-popover-option" role="menuitemradio" data-set-type-choice="Warmup">Warmup</button>
     <button type="button" class="set-type-option set-type-popover-option" role="menuitemradio" data-set-type-choice="Dropset">Dropset</button>
-    <button type="button" class="set-type-option set-type-popover-option" role="menuitemradio" data-set-type-choice="Superset">Superset</button>
+    <button type="button" class="set-type-option set-type-popover-option" role="menuitemradio" data-set-type-choice="Failure">Failure</button>
   </div>
 
   <div class="backup-toast" id="backupToast" role="status" aria-live="polite"></div>
@@ -3482,6 +3482,7 @@
       const val = String(raw || "").trim().toLowerCase();
       if (val === "d" || val === "dropset" || val === "drop set") return "Dropset";
       if (val === "s" || val === "superset" || val === "super set") return "Superset";
+      if (val === "f" || val === "failure") return "Failure";
       if (val === "w" || val === "warmup" || val === "warm up") return "Warmup";
       return "";
     }
@@ -3490,6 +3491,7 @@
       const normalized = normalizeSetType(raw);
       if (normalized === "Dropset") return "D";
       if (normalized === "Superset") return "S";
+      if (normalized === "Failure") return "F";
       if (normalized === "Warmup") return "W";
       return "";
     }
