@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js"></script>
 
   <style>
     :root {
@@ -2171,6 +2171,19 @@
     .value-modal-card input { width: 100%; font-size: 16px; }
     .value-modal-error { min-height: 1.3em; margin: 6px 0; font-size: 0.8rem; color: #f87171; }
     .value-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rest-timer {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(148px + env(safe-area-inset-bottom, 0px)); z-index: 240;
+      display: none; align-items: center; gap: 8px; white-space: nowrap;
+      background: #1a1a1d; color: #fff; border: 1px solid var(--accent);
+      border-radius: 999px; padding: 6px 8px 6px 16px;
+    }
+    .rest-timer.open { display: flex; }
+    .rest-timer strong { min-width: 6.2em; font-variant-numeric: tabular-nums; }
+    .rest-timer button {
+      background: #26262a; color: #fff; border: 0; border-radius: 999px;
+      min-height: 36px; padding: 0 10px; font-family: inherit; font-weight: 600; cursor: pointer;
+    }
   </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -2512,6 +2525,11 @@
               <span>Restore from Cloud</span>
             </button>
 
+            <button type="button" class="calendar-filter-btn" id="exportCsvBtn" title="Download all workouts as a CSV file">
+              <i data-lucide="download" style="width:15px;height:15px;"></i>
+              <span>Export CSV</span>
+            </button>
+
             <div class="exercise-dd" id="exerciseFilterDropdown">
               <button
                 type="button"
@@ -2597,6 +2615,13 @@
         <button type="button" class="btn-primary" id="valueModalSave">Add</button>
       </div>
     </div>
+  </div>
+
+  <div class="rest-timer" id="restTimer">
+    <strong id="restTimerText"></strong>
+    <button type="button" data-rest="-15">-15s</button>
+    <button type="button" data-rest="15">+15s</button>
+    <button type="button" data-rest="stop">Skip</button>
   </div>
 
   <!-- Shared viewport-aware custom dark dropdown panel -->
@@ -6231,6 +6256,73 @@
       }
     });
 
+    /* Rest timer: uses an end time, so it stays accurate after switching apps */
+    let restSeconds = 90;
+    try { restSeconds = Number(localStorage.getItem("restSeconds")) || 90; } catch (e) {}
+    let restEndsAt = 0;
+    let restInterval = null;
+
+    function stopRestTimer() {
+      clearInterval(restInterval);
+      document.getElementById("restTimer").classList.remove("open");
+    }
+
+    function tickRestTimer() {
+      const left = Math.ceil((restEndsAt - Date.now()) / 1000);
+      const text = document.getElementById("restTimerText");
+      if (left > 0) {
+        text.textContent = `Rest ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+        return;
+      }
+      clearInterval(restInterval);
+      text.textContent = "Rest over!";
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      restInterval = setTimeout(stopRestTimer, 4000);
+    }
+
+    function startRestTimer() {
+      clearInterval(restInterval);
+      restEndsAt = Date.now() + restSeconds * 1000;
+      document.getElementById("restTimer").classList.add("open");
+      tickRestTimer();
+      restInterval = setInterval(tickRestTimer, 250);
+    }
+
+    document.getElementById("restTimer").addEventListener("click", (e) => {
+      const action = e.target.closest("[data-rest]")?.dataset.rest;
+      if (!action) return;
+      if (action === "stop") return stopRestTimer();
+      restSeconds = Math.min(600, Math.max(15, restSeconds + Number(action)));
+      try { localStorage.setItem("restSeconds", restSeconds); } catch (err) {}
+      startRestTimer();
+    });
+
+    /* CSV export of every workout, ignoring the history filters */
+    function csvCell(value) {
+      let text = String(value ?? "");
+      if (/^[=+\-@]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (!allLogs.length) {
+        alert("No workouts to export yet.");
+        return;
+      }
+      const rows = [["Date", "Weekday", "Day", "Exercise", "Set", "Weight", "Reps", "Set type"]];
+      [...allLogs]
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)) || getEntryTimestampMs(a) - getEntryTimestampMs(b))
+        .forEach((s) => rows.push([s.date, s.weekday, s.day, s.exercise, s.set, s.weight, s.reps, getEntrySetType(s)]));
+      const csv = "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      link.download = `ppl-workouts-${getTodayInfo().dateStr}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+
     workoutForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!currentUser) {
@@ -6273,6 +6365,7 @@
           refreshAllDataViews(selectedExercise);
           setInput.value = String(setNum + 1);
           updateWorkoutBackupStatus(true);
+          startRestTimer();
           return;
         }
 
@@ -6285,6 +6378,7 @@
         refreshAllDataViews(selectedExercise);
         setInput.value = String(setNum + 1);
         updateWorkoutBackupStatus(true);
+        startRestTimer();
 
         writeOutboxItemToDb(outboxEntry)
           .then(() => {
