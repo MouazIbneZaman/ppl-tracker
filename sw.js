@@ -1,4 +1,4 @@
-const CACHE_NAME = "ppl-tracker-v7";
+const CACHE_NAME = "ppl-tracker-v8";
 const CORE_ASSETS = ["./", "./index.html"];
 // A missing optional file does not stop the install
 const OPTIONAL_ASSETS = ["./manifest.json", "./icon-192.png", "./icon-512.png"];
@@ -91,11 +91,90 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Background sync: ask the open app to send its queued workouts
+// Background sync: upload queued sets even when the app is closed
+const FIREBASE_API_KEY = "AIzaSyBhiGSZkQLaeMWUe4Bi6a5GixvorQg8hN8";
+const PROJECT_ID = "makes-setup-faster";
+
+function openDb(name) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(name);
+    // Never create an empty database: the app has to set it up itself
+    req.onupgradeneeded = () => req.transaction.abort();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function runStore(db, store, mode, action) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, mode);
+    const req = action(tx.objectStore(store));
+    tx.oncomplete = () => resolve(req.result);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// Uses the sign-in that Firebase saved in this browser to get a fresh token
+async function getSignedInUser() {
+  const db = await openDb("firebaseLocalStorageDb");
+  const rows = await runStore(db, "firebaseLocalStorage", "readonly", (s) => s.getAll());
+  db.close();
+  const user = rows.find((r) => String(r.fbase_key).startsWith("firebase:authUser:"))?.value;
+  const refreshToken = user?.stsTokenManager?.refreshToken;
+  if (!refreshToken) return null;
+  const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+    method: "POST",
+    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken })
+  });
+  if (!res.ok) throw new Error(`Token refresh failed: ${res.status}`);
+  return { uid: user.uid, token: (await res.json()).id_token };
+}
+
+function toValue(v) {
+  if (typeof v !== "number") return { stringValue: String(v ?? "") };
+  return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+}
+
+async function uploadQueuedSets() {
+  const db = await openDb("ppl_offline_sync_db");
+  try {
+    const queue = await runStore(db, "workout_outbox", "readonly", (s) => s.getAll());
+    const adds = queue.filter((item) => !item.op);
+    if (!adds.length) return;
+    const user = await getSignedInUser();
+    if (!user) return;
+
+    for (const item of adds.filter((i) => i.userId === user.uid)) {
+      const fields = {};
+      ["clientId", "userId", "day", "exercise", "weight", "reps", "set", "date", "weekday", "setType"]
+        .forEach((key) => {
+          if (item[key] !== undefined) fields[key] = toValue(item[key]);
+        });
+      fields.timestamp = { timestampValue: new Date(item.createdAtMs || Date.now()).toISOString() };
+      const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${k}`).join("&");
+      const res = await fetch(
+        `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/workouts/${encodeURIComponent(item.clientId)}?${mask}`,
+        {
+          method: "PATCH",
+          headers: { Authorization: `Bearer ${user.token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ fields })
+        }
+      );
+      // Throwing tells the browser to try again later
+      if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+      await runStore(db, "workout_outbox", "readwrite", (s) => s.delete(item.clientId));
+    }
+  } finally {
+    db.close();
+  }
+}
+
 self.addEventListener("sync", (event) => {
   if (event.tag !== "ppl-sync-workouts") return;
   event.waitUntil(
-    self.clients.matchAll({ type: "window" }).then((clients) => {
+    uploadQueuedSets().then(async () => {
+      // An open app then refreshes and handles deletes and tags
+      const clients = await self.clients.matchAll({ type: "window" });
       clients.forEach((client) => client.postMessage({ type: "TRIGGER_OUTBOX_SYNC" }));
     })
   );
