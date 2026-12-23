@@ -1,7 +1,8 @@
 {
   "name": "PPL Workout Tracker",
   "short_name": "PPL Tracker",
-  "id": "./index.html",
+  "description": "Log sets, track progress and train offline.",
+  "id": "/ppl-tracker/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
